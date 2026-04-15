@@ -109,11 +109,6 @@
                 <i class="fas fa-info-circle"></i> Please add at least one medicine to the prescription.
             </div>
 
-            <!-- DEBUG: Show medicine count -->
-            <div class="alert alert-warning">
-                <strong>Debug Info:</strong> Total medicines available: <span id="medicineCount">{{ count($medicines) }}</span>
-            </div>
-
             <div class="table-responsive">
                 <table class="table table-hover table-bordered" id="itemsTable">
                     <thead class="table-light">
@@ -185,13 +180,15 @@ $(document).ready(function() {
     // Add Item Button Click
     $(document).on('click', '#addItemBtn', function(e) {
         e.preventDefault();
+        console.log('Button clicked');
         
         // Clone the initial select element which has all 40 medicines
         const initialSelect = $('#items-0-medicine-id');
-        const newSelectHTML = initialSelect.prop('outerHTML')
-            .replace('items-0-medicine-id', 'items-' + itemCount + '-medicine-id')
-            .replace('items[0]', 'items[' + itemCount + ']')
-            .val(''); // Clear the value
+        let newSelectHTML = initialSelect.prop('outerHTML');
+        
+        // Update the IDs and names for the new row
+        newSelectHTML = newSelectHTML.replace('items-0-medicine-id', 'items-' + itemCount + '-medicine-id');
+        newSelectHTML = newSelectHTML.replace('name="items[0]', 'name="items[' + itemCount + ']');
         
         const newRow = '<tr class="item-row">' +
             '<td>' + newSelectHTML + '</td>' +
@@ -203,9 +200,12 @@ $(document).ready(function() {
             '</tr>';
         
         $('#itemsBody').append(newRow);
+        console.log('Row added');
         
         // Initialize Select2 on the new select
-        $('select[name="items[' + itemCount + '][medicine_id]"]').select2();
+        const newSelect = $('select[name="items[' + itemCount + '][medicine_id]"]');
+        console.log('New select found:', newSelect.length);
+        newSelect.select2();
         
         itemCount++;
     });
