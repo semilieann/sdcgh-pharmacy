@@ -12,7 +12,7 @@
         
         body {
             font-family: Arial, sans-serif;
-            font-size: 10px;
+            font-size: 12px;
             line-height: 1.1;
             color: #333;
         }
@@ -48,12 +48,12 @@
 
         .hospital-info p {
             margin: 1px 0;
-            font-size: 9px;
+            font-size: 11px;
         }
 
         .generated-info {
             text-align: right;
-            font-size: 9px;
+            font-size: 11px;
         }
 
         .generated-info p {
@@ -70,7 +70,7 @@
 
         .info-row {
             margin-bottom: 4px;
-            font-size: 9px;
+            font-size: 11px;
         }
 
         .info-row strong {
@@ -81,12 +81,13 @@
             width: 100%;
             border-collapse: collapse;
             margin-bottom: 6px;
-            font-size: 8px;
+            font-size: 10px;
         }
 
         table td {
             border: 1px solid #333;
             padding: 3px 4px;
+            font-size: 10px;
         }
 
         table .label {
@@ -109,7 +110,7 @@
 
         .rx-table td {
             padding: 3px 4px;
-            font-size: 8px;
+            font-size: 10px;
         }
 
         .diagnosis-box {
@@ -117,7 +118,7 @@
             border: 1px solid #ddd;
             padding: 4px;
             margin-bottom: 4px;
-            font-size: 8px;
+            font-size: 10px;
             line-height: 1.2;
         }
 
@@ -126,7 +127,7 @@
             border: 1px solid #999;
             padding: 4px;
             margin-bottom: 4px;
-            font-size: 8px;
+            font-size: 10px;
         }
 
         .notes-box {
@@ -134,12 +135,12 @@
             border: 1px solid #ffc107;
             padding: 4px;
             margin-bottom: 4px;
-            font-size: 8px;
+            font-size: 10px;
         }
 
         .signature {
             margin-top: 8px;
-            font-size: 8px;
+            font-size: 10px;
         }
 
         .sig-line {
@@ -150,7 +151,7 @@
 
         .footer {
             text-align: center;
-            font-size: 7px;
+            font-size: 9px;
             color: #999;
             margin-top: 6px;
             border-top: 1px solid #ddd;
