@@ -14,61 +14,68 @@
             font-family: 'Arial', sans-serif;
             line-height: 1.2;
             color: #333;
-            font-size: 11px;
+            font-size: 10px;
         }
         
         .container {
             max-width: 850px;
             margin: 0 auto;
-            padding: 15px;
+            padding: 12px;
+            page-break-after: avoid;
         }
 
         .header-top {
             display: grid;
-            grid-template-columns: auto 1fr auto;
-            gap: 15px;
+            grid-template-columns: 70px 1fr auto;
+            gap: 12px;
             align-items: flex-start;
-            margin-bottom: 15px;
+            margin-bottom: 12px;
             border-bottom: 2px solid #333;
-            padding-bottom: 10px;
+            padding-bottom: 8px;
         }
 
         .logo {
-            width: 60px;
-            height: 60px;
+            width: 70px;
+            height: 70px;
+        }
+
+        .logo img {
+            width: 100%;
+            height: 100%;
+            object-fit: contain;
         }
 
         .clinic-info {
-            font-size: 11px;
-            line-height: 1.4;
+            font-size: 10px;
+            line-height: 1.3;
         }
 
         .clinic-info h2 {
-            font-size: 14px;
+            font-size: 13px;
             font-weight: bold;
             margin: 0 0 2px 0;
             color: #2c5aa0;
         }
 
         .clinic-info p {
-            margin: 2px 0;
-            font-size: 10px;
+            margin: 1px 0;
+            font-size: 9px;
         }
 
         .generated-at {
             text-align: right;
-            font-size: 10px;
+            font-size: 9px;
         }
 
         .generated-at p {
-            margin: 3px 0;
+            margin: 2px 0;
             font-weight: bold;
         }
 
         .title {
-            font-size: 18px;
+            font-size: 16px;
             font-weight: bold;
-            margin: 12px 0;
+            margin: 10px 0;
             color: #2c5aa0;
         }
 
@@ -76,8 +83,8 @@
             display: grid;
             grid-template-columns: 1fr 1fr;
             gap: 20px;
-            margin-bottom: 12px;
-            font-size: 10px;
+            margin-bottom: 6px;
+            font-size: 9px;
         }
 
         .info-row strong {
@@ -87,13 +94,14 @@
         .patient-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 12px;
-            font-size: 10px;
+            margin-bottom: 8px;
+            font-size: 9px;
         }
 
         .patient-table td {
             border: 1px solid #333;
-            padding: 6px;
+            padding: 4px;
+            font-size: 8px;
         }
 
         .patient-table td strong {
@@ -102,22 +110,22 @@
 
         .patient-table .label {
             font-weight: bold;
-            width: 25%;
+            width: 20%;
             background-color: #f0f0f0;
         }
 
         .rx-title {
-            font-size: 12px;
+            font-size: 11px;
             font-weight: bold;
-            margin: 12px 0 6px 0;
+            margin: 8px 0 4px 0;
             color: #2c5aa0;
         }
 
         .rx-table {
             width: 100%;
             border-collapse: collapse;
-            margin-bottom: 12px;
-            font-size: 10px;
+            margin-bottom: 8px;
+            font-size: 9px;
         }
 
         .rx-table thead {
@@ -126,7 +134,7 @@
 
         .rx-table th, .rx-table td {
             border: 1px solid #333;
-            padding: 6px;
+            padding: 5px;
             text-align: left;
         }
 
@@ -135,70 +143,75 @@
         }
 
         .rx-table td:nth-child(1) {
-            width: 8%;
+            width: 6%;
             text-align: center;
         }
 
         .rx-table td:nth-child(2) {
-            width: 40%;
+            width: 42%;
+            font-size: 8px;
+            line-height: 1.2;
         }
 
         .rx-table td:nth-child(3) {
-            width: 8%;
+            width: 6%;
             text-align: center;
         }
 
         .rx-table td:nth-child(4) {
-            width: 44%;
+            width: 46%;
+            font-size: 8px;
+            line-height: 1.2;
         }
 
         .diagnosis-section {
             background-color: #f9f9f9;
             border: 1px solid #ddd;
-            padding: 8px;
-            margin-bottom: 12px;
-            font-size: 10px;
-            line-height: 1.4;
+            padding: 6px;
+            margin-bottom: 8px;
+            font-size: 9px;
+            line-height: 1.3;
         }
 
         .validity-section {
             background-color: #f0f4f8;
             border: 1px solid #999;
-            padding: 8px;
-            margin-bottom: 12px;
-            font-size: 10px;
+            padding: 6px;
+            margin-bottom: 8px;
+            font-size: 9px;
         }
 
         .validity-section p {
-            margin: 3px 0;
-        }
-
-        .certified-by {
-            margin-top: 15px;
-            font-size: 10px;
-        }
-
-        .certified-by p {
             margin: 2px 0;
         }
 
+        .certified-by {
+            margin-top: 10px;
+            font-size: 9px;
+        }
+
+        .certified-by p {
+            margin: 1px 0;
+        }
+
         .signature-area {
-            height: 50px;
-            margin-bottom: 5px;
+            height: 25px;
+            margin-bottom: 2px;
         }
 
         .doctor-credentials {
             font-weight: bold;
-            margin-top: 5px;
+            margin-top: 3px;
+            font-size: 8px;
         }
 
         .footer {
             text-align: center;
-            font-size: 8px;
+            font-size: 7px;
             color: #999;
-            margin-top: 10px;
+            margin-top: 8px;
             border-top: 1px solid #ddd;
-            padding-top: 8px;
+            padding-top: 5px;
         }
     </style>
 </head>
@@ -207,8 +220,7 @@
         <!-- Header with Clinic Info -->
         <div class="header-top">
             <div class="logo">
-                <!-- Logo placeholder -->
-                <div style="width: 60px; height: 60px; background-color: #f0f0f0; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #999;">LOGO</div>
+                <img src="{{ public_path(config('system.site_logo')) }}" alt="Hospital Logo">
             </div>
             <div class="clinic-info">
                 <h2>{{ config('system.meta_description') }}</h2>
@@ -320,7 +332,6 @@
         <!-- Footer -->
         <div class="footer">
             <p>This is an electronically generated prescription and is valid as per medical regulations.</p>
-            <p>Prescription ID: {{ $prescription->id }} | Generated: {{ now()->format('d M Y H:i') }}</p>
         </div>
     </div>
 </body>
