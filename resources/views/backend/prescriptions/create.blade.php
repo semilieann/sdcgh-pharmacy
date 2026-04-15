@@ -77,9 +77,9 @@
                 </div>
 
                 <div class="mb-3 col-md-12">
-                    <label for="diagnosis" class="form-label">Diagnosis/Medical Condition <span class="text-danger">*</span></label>
+                    <label for="diagnosis" class="form-label">Diagnosis/Medical Condition</label>
                     <textarea class="form-control @error('diagnosis') is-invalid @enderror" 
-                              name="diagnosis" rows="2" placeholder="Enter patient diagnosis or medical condition" required>{{ old('diagnosis') }}</textarea>
+                              name="diagnosis" rows="2" placeholder="Enter patient diagnosis or medical condition">{{ old('diagnosis') }}</textarea>
                     @error('diagnosis')
                     <span class="invalid-feedback">{{ $message }}</span>
                     @enderror

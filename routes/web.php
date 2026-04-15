@@ -124,6 +124,7 @@ Route::prefix('admin')->as('backend.admin.')->middleware(['admin'])->group(funct
     Route::get('api/prescriptions/customer/{customerId}', [PrescriptionController::class, 'getCustomerPrescriptions'])->name('prescriptions.api.customer');
     Route::post('prescriptions/{prescription}/use-refill', [PrescriptionController::class, 'useRefill'])->name('prescriptions.use-refill');
     Route::get('prescriptions/{prescription}/export-pdf', [PrescriptionController::class, 'exportPdf'])->name('prescriptions.exportPdf');
+    Route::get('prescriptions-daily-list', [PrescriptionController::class, 'dailyList'])->name('prescriptions.daily-list');
     
     // Returns Routes
     Route::get('returns', [ReturnsController::class, 'index'])->name('returns.index');

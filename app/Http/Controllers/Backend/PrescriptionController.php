@@ -109,7 +109,7 @@ class PrescriptionController extends Controller
             'issue_date' => 'required|date',
             'expiry_date' => 'required|date|after:issue_date',
             'total_refills' => 'required|integer|min:0',
-            'diagnosis' => 'required|string',
+            'diagnosis' => 'nullable|string',
             'notes' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.medicine_id' => 'required|integer|exists:medicines,id',
@@ -291,5 +291,66 @@ class PrescriptionController extends Controller
         $pdf = Pdf::loadView('backend.prescriptions.pdf', compact('prescription'));
         
         return $pdf->stream('prescription-' . $prescription->prescription_number . '.pdf');
+    }
+
+    /**
+     * Display daily prescriptions report grouped by prescriber and date
+     */
+    public function dailyList(Request $request)
+    {
+        abort_if(!auth()->user()->can('prescription_view'), 403);
+
+        // Get filter parameters
+        $prescriberFilter = $request->input('prescriber_id');
+        $fromDate = $request->input('from_date') ? Carbon::parse($request->input('from_date'))->startOfDay() : Carbon::now()->subDays(30)->startOfDay();
+        $toDate = $request->input('to_date') ? Carbon::parse($request->input('to_date'))->endOfDay() : Carbon::now()->endOfDay();
+
+        // Build base query
+        $query = Prescription::with(['customer', 'prescriber', 'items.medicine'])
+            ->whereBetween('issue_date', [$fromDate, $toDate]);
+
+        // Apply prescriber filter if specified
+        if ($prescriberFilter) {
+            $query->where('prescriber_id', $prescriberFilter);
+        }
+
+        // Get all prescriptions ordered by date and prescriber
+        $prescriptions = $query->orderBy('issue_date', 'desc')
+            ->orderBy('prescriber_id', 'asc')
+            ->get();
+
+        // Group prescriptions by date, then by prescriber
+        $prescriptionsByDate = $prescriptions->groupBy(function ($prescription) {
+            return $prescription->issue_date->format('Y-m-d');
+        })->map(function ($dateGroup) {
+            // Group by prescriber name within each date
+            return $dateGroup->groupBy(function ($prescription) {
+                return $prescription->prescriber->name;
+            });
+        });
+
+        // Get all prescribers for filter dropdown
+        $prescribers = Prescriber::active()
+            ->orderBy('name')
+            ->get();
+
+        // Calculate statistics
+        $totalPrescriptions = $prescriptions->count();
+        $activePrescriptions = $prescriptions->where('status', 'active')->count();
+        $expiredPrescriptions = $prescriptions->where('status', 'expired')
+            ->orWhere(function ($q) {
+                $q->where('status', 'active')
+                    ->where('expiry_date', '<', today());
+            })->count();
+        $uniquePrescriberCount = $prescriptions->unique('prescriber_id')->count();
+
+        return view('backend.prescriptions.daily-list', compact(
+            'prescriptionsByDate',
+            'prescribers',
+            'totalPrescriptions',
+            'activePrescriptions',
+            'expiredPrescriptions',
+            'uniquePrescriberCount'
+        ));
     }
 }
