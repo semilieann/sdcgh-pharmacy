@@ -235,6 +235,16 @@
             border-radius: 3px;
             font-size: 10px;
             margin-left: 10px;
+            border: 1px solid #28a745;
+        }
+        
+        .diagnosis-section {
+            background-color: #f0f4f8;
+            padding: 12px;
+            border-left: 4px solid #2c5aa0;
+            margin-bottom: 15px;
+            font-size: 11px;
+            line-height: 1.6;
         }
     </style>
 </head>
@@ -345,6 +355,14 @@
             </tbody>
         </table>
 
+        <!-- Diagnosis Section (if available) -->
+        @if($prescription->diagnosis)
+        <div class="section-title">Diagnosis / Medical Condition</div>
+        <div style="background-color: #f8f9fa; padding: 12px; border-left: 4px solid #2c5aa0; margin-bottom: 15px; font-size: 11px; line-height: 1.6;">
+            {{ $prescription->diagnosis }}
+        </div>
+        @endif
+
         <!-- Notes Section -->
         @if($prescription->notes)
         <div class="notes-section">
@@ -353,29 +371,32 @@
         </div>
         @endif
 
-        <!-- Validity Information -->
-        <div class="validity-info">
-            <p>
-                <strong>Issue Date:</strong> {{ $prescription->issue_date->format('d M Y') }} &nbsp; 
-                <strong>Expiry Date:</strong> {{ $prescription->expiry_date->format('d M Y') }}
-            </p>
-            <p>
-                <strong>Total Refills:</strong> {{ $prescription->total_refills }}
-                <span class="refill-info">{{ $prescription->getRemainingRefills() }} refills remaining</span>
-            </p>
+        <!-- Prescription Validity and Refills -->
+        <div class="validity-info" style="display: grid; grid-template-columns: 1fr 1fr; gap: 15px; align-items: center;">
+            <div>
+                <p><strong>Issue Date:</strong> {{ $prescription->issue_date->format('d M Y') }}</p>
+                <p><strong>Expiry Date:</strong> {{ $prescription->expiry_date->format('d M Y') }}</p>
+            </div>
+            <div style="text-align: right;">
+                <p><strong>Total Refills:</strong> {{ $prescription->total_refills }}</p>
+                <p>
+                    <span class="refill-info">{{ $prescription->getRemainingRefills() }} refills remaining</span>
+                </p>
+            </div>
         </div>
 
         <!-- Signature Section -->
-        <div class="signature-section">
+        <div class="signature-section" style="margin-top: 50px; border-top: 2px solid #333; padding-top: 40px;">
             <div class="signature-box">
-                <div class="signature-line"></div>
+                <div class="signature-line" style="height: 60px;"></div>
                 <div class="signature-label">Prescriber's Signature</div>
                 <div class="prescriber-credentials">
-                    Authorised Medical Professional
+                    {{ $prescription->prescriber->name }}<br>
+                    {{ $prescription->prescriber->license_number ?? 'Authorised Medical Professional' }}
                 </div>
             </div>
             <div class="signature-box">
-                <div class="signature-line"></div>
+                <div class="signature-line" style="height: 60px;"></div>
                 <div class="signature-label">Patient / Guardian Signature</div>
                 <div class="prescriber-credentials">
                     I acknowledge receipt of this prescription
@@ -384,9 +405,9 @@
         </div>
 
         <!-- Footer -->
-        <div class="footer">
-            <p>This is an electronically generated prescription and is valid as per medical regulations.</p>
-            <p>Prescription ID: {{ $prescription->id }} | Generated: {{ now()->format('d M Y H:i') }}</p>
+        <div class="footer" style="margin-top: 30px; padding-top: 15px;">
+            <p style="font-size: 9px;">This is an electronically generated prescription and is valid as per medical regulations.</p>
+            <p style="font-size: 8px; color: #ccc;">Prescription ID: {{ $prescription->id }} | Generated: {{ now()->format('d M Y H:i') }}</p>
         </div>
     </div>
 </body>
