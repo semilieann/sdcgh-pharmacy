@@ -129,7 +129,7 @@
                     <tbody id="itemsBody">
                         <tr class="item-row">
                             <td>
-                                <select class="form-control form-control-sm medicine-select" name="items[0][medicine_id]" required>
+                                <select class="form-control form-control-sm medicine-select" id="items-0-medicine-id" name="items[0][medicine_id]" required>
                                     <option value="">-- Select Medicine --</option>
                                     @foreach ($medicines as $medicine)
                                     <option value="{{ $medicine->id }}" data-sku="{{ $medicine->sku }}" data-stock="{{ $medicine->quantity }}">
@@ -179,41 +179,22 @@
 $(document).ready(function() {
     let itemCount = 1;
     
-    // Store medicines data as JavaScript array
-    const medicinesData = @json($medicines);
-    
-    console.log('Medicines loaded:', medicinesData);
-    console.log('Number of medicines:', medicinesData.length);
+    // Initialize Select2 on the initial select
+    $('#items-0-medicine-id').select2();
 
-    // Function to generate medicine options HTML
-    function getMedicineOptions() {
-        let html = '<option value="">-- Select Medicine --</option>';
-        if (medicinesData && medicinesData.length > 0) {
-            medicinesData.forEach(function(medicine) {
-                html += '<option value="' + medicine.id + '">' + medicine.name + ' (' + medicine.sku + ')</option>';
-            });
-        } else {
-            html += '<option disabled>No medicines available</option>';
-        }
-        return html;
-    }
-
-    // Initialize Select2 on existing selects
-    $('.medicine-select').select2({
-        placeholder: 'Search & Select Medicine',
-        allowClear: true,
-        width: '100%'
-    });
-
-    // Add Item Button Click - Using event delegation with document
+    // Add Item Button Click
     $(document).on('click', '#addItemBtn', function(e) {
         e.preventDefault();
-        console.log('Add button clicked, item count: ' + itemCount);
+        
+        // Clone the initial select element which has all 40 medicines
+        const initialSelect = $('#items-0-medicine-id');
+        const newSelectHTML = initialSelect.prop('outerHTML')
+            .replace('items-0-medicine-id', 'items-' + itemCount + '-medicine-id')
+            .replace('items[0]', 'items[' + itemCount + ']')
+            .val(''); // Clear the value
         
         const newRow = '<tr class="item-row">' +
-            '<td><select class="form-control form-control-sm medicine-select" name="items[' + itemCount + '][medicine_id]" required>' +
-            getMedicineOptions() +
-            '</select></td>' +
+            '<td>' + newSelectHTML + '</td>' +
             '<td><input type="text" class="form-control form-control-sm" name="items[' + itemCount + '][dosage]" placeholder="e.g., 500mg" required></td>' +
             '<td><input type="text" class="form-control form-control-sm" name="items[' + itemCount + '][frequency]" placeholder="e.g., Twice daily"></td>' +
             '<td><input type="number" class="form-control form-control-sm" name="items[' + itemCount + '][quantity]" min="1" value="1" required></td>' +
@@ -223,17 +204,13 @@ $(document).ready(function() {
         
         $('#itemsBody').append(newRow);
         
-        // Initialize Select2 on new select
-        $('select[name="items[' + itemCount + '][medicine_id]"]').select2({
-            placeholder: 'Search & Select Medicine',
-            allowClear: true,
-            width: '100%'
-        });
+        // Initialize Select2 on the new select
+        $('select[name="items[' + itemCount + '][medicine_id]"]').select2();
         
         itemCount++;
     });
 
-    // Remove Item Button Click - Using event delegation 
+    // Remove Item Button Click
     $(document).on('click', '.removeItemBtn', function(e) {
         e.preventDefault();
         const rowCount = $('#itemsBody tr').length;
@@ -244,7 +221,7 @@ $(document).ready(function() {
         }
     });
 
-    // Form validation before submit
+    // Form validation
     $('#prescriptionForm').on('submit', function(e) {
         let isValid = true;
         
@@ -254,22 +231,19 @@ $(document).ready(function() {
             const quantityInput = $(this).find('input[name*="quantity"]');
 
             if (!medicineSelect.val()) {
-                medicineSelect.addClass('is-invalid');
                 isValid = false;
             }
             if (!dosageInput.val()) {
-                dosageInput.addClass('is-invalid');
                 isValid = false;
             }
             if (!quantityInput.val() || quantityInput.val() < 1) {
-                quantityInput.addClass('is-invalid');
                 isValid = false;
             }
         });
 
         if (!isValid) {
             e.preventDefault();
-            alert('Please fill in all required fields in the medicines table (Medicine, Dosage, Quantity).');
+            alert('Please fill in all required fields: Medicine, Dosage, Quantity, and Frequency.');
         }
     });
 
