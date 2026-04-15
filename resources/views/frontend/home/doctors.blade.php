@@ -79,7 +79,7 @@
                         <!-- Doctor Info -->
                         <div style="padding: 30px;">
                             <h3 style="color: #333; font-size: 1.3rem; margin-bottom: 8px; font-weight: 700;">
-                                Dr. {{ $doctor->name }}
+                                {{ Str::startsWith($doctor->name, 'Dr.') ? $doctor->name : 'Dr. ' . $doctor->name }}
                             </h3>
                             <p style="color: #0066b2; font-size: 1rem; font-weight: 600; margin-bottom: 15px;">
                                 {{ $doctor->specialization ?? 'Medical Professional' }}

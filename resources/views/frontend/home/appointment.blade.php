@@ -104,7 +104,7 @@
                                 <select name="doctor" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; background: white; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
                                     <option value="">-- Any Available Doctor --</option>
                                     @foreach($doctors as $doctor)
-                                    <option value="{{ $doctor->id }}">Dr. {{ $doctor->name }}{{ $doctor->specialization ? ' — '.$doctor->specialization : '' }}</option>
+                                    <option value="{{ $doctor->id }}">{{ Str::startsWith($doctor->name, 'Dr.') ? $doctor->name : 'Dr. ' . $doctor->name }}{{ $doctor->specialization ? ' — '.$doctor->specialization : '' }}</option>
                                     @endforeach
                                 </select>
                             </div>
