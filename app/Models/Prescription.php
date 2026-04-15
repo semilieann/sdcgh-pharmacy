@@ -18,6 +18,7 @@ class Prescription extends Model
         'expiry_date',
         'total_refills',
         'refills_used',
+        'diagnosis',
         'notes',
         'status',
     ];

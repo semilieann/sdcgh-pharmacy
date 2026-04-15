@@ -109,6 +109,7 @@ class PrescriptionController extends Controller
             'issue_date' => 'required|date',
             'expiry_date' => 'required|date|after:issue_date',
             'total_refills' => 'required|integer|min:0',
+            'diagnosis' => 'required|string',
             'notes' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.medicine_id' => 'required|integer|exists:medicines,id',
@@ -125,6 +126,7 @@ class PrescriptionController extends Controller
                 'issue_date' => $validated['issue_date'],
                 'expiry_date' => $validated['expiry_date'],
                 'total_refills' => $validated['total_refills'],
+                'diagnosis' => $validated['diagnosis'],
                 'notes' => $validated['notes'] ?? null,
                 'status' => 'active',
             ]);
