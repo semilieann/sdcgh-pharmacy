@@ -173,6 +173,9 @@
 <script>
 $(document).ready(function() {
     let itemCount = 1;
+    
+    // Store medicines data as JavaScript array
+    const medicinesData = @json($medicines);
 
     // Initialize Select2 on existing medicine selects
     initializeNewSelect('.medicine-select');
@@ -185,20 +188,23 @@ $(document).ready(function() {
         });
     }
 
+    function getMedicineOptions() {
+        let html = '<option value="">-- Select Medicine --</option>';
+        medicinesData.forEach(function(medicine) {
+            html += `<option value="${medicine.id}">${medicine.name} (${medicine.sku})</option>`;
+        });
+        return html;
+    }
+
     // Add Item Button Click
     $('#addItemBtn').click(function() {
-        const medicineHTML = `
-            <select class="form-control form-control-sm medicine-select" name="items[${itemCount}][medicine_id]" required>
-                <option value="">-- Select Medicine --</option>
-                @foreach ($medicines as $medicine)
-                <option value="{{ $medicine->id }}">{{ $medicine->name }} ({{ $medicine->sku }})</option>
-                @endforeach
-            </select>
-        `;
-
         const newRow = `
             <tr class="item-row">
-                <td>${medicineHTML}</td>
+                <td>
+                    <select class="form-control form-control-sm medicine-select" name="items[${itemCount}][medicine_id]" required>
+                        ${getMedicineOptions()}
+                    </select>
+                </td>
                 <td>
                     <input type="text" class="form-control form-control-sm" name="items[${itemCount}][dosage]" 
                            placeholder="e.g., 500mg" required>
@@ -226,7 +232,8 @@ $(document).ready(function() {
         $('#itemsBody').append(newRow);
         
         // Initialize Select2 on the newly added select
-        $('select[name="items[' + itemCount + '][medicine_id]"]').select2({
+        const newSelect = $('select[name="items[' + itemCount + '][medicine_id]"]');
+        newSelect.select2({
             placeholder: 'Search & Select Medicine',
             allowClear: true,
             width: '100%'
