@@ -177,103 +177,65 @@ $(document).ready(function() {
     // Store medicines data as JavaScript array
     const medicinesData = @json($medicines);
 
-    // Initialize Select2 on existing medicine selects
-    initializeNewSelect('.medicine-select');
-
-    function initializeNewSelect(selector) {
-        $(selector).select2({
-            placeholder: 'Search & Select Medicine',
-            allowClear: true,
-            width: '100%'
-        });
-    }
-
+    // Function to generate medicine options HTML
     function getMedicineOptions() {
         let html = '<option value="">-- Select Medicine --</option>';
         medicinesData.forEach(function(medicine) {
-            html += `<option value="${medicine.id}">${medicine.name} (${medicine.sku})</option>`;
+            html += '<option value="' + medicine.id + '">' + medicine.name + ' (' + medicine.sku + ')</option>';
         });
         return html;
     }
 
-    // Add Item Button Click
-    $('#addItemBtn').click(function() {
-        const newRow = `
-            <tr class="item-row">
-                <td>
-                    <select class="form-control form-control-sm medicine-select" name="items[${itemCount}][medicine_id]" required>
-                        ${getMedicineOptions()}
-                    </select>
-                </td>
-                <td>
-                    <input type="text" class="form-control form-control-sm" name="items[${itemCount}][dosage]" 
-                           placeholder="e.g., 500mg" required>
-                </td>
-                <td>
-                    <input type="text" class="form-control form-control-sm" name="items[${itemCount}][frequency]" 
-                           placeholder="e.g., Twice daily">
-                </td>
-                <td>
-                    <input type="number" class="form-control form-control-sm" name="items[${itemCount}][quantity]" 
-                           min="1" value="1" required>
-                </td>
-                <td>
-                    <input type="text" class="form-control form-control-sm" name="items[${itemCount}][instructions]" 
-                           placeholder="e.g., With food">
-                </td>
-                <td>
-                    <button type="button" class="btn btn-sm btn-danger removeItemBtn">
-                        <i class="fas fa-trash"></i>
-                    </button>
-                </td>
-            </tr>
-        `;
+    // Initialize Select2 on existing selects
+    $('.medicine-select').select2({
+        placeholder: 'Search & Select Medicine',
+        allowClear: true,
+        width: '100%'
+    });
+
+    // Add Item Button Click - Using event delegation with document
+    $(document).on('click', '#addItemBtn', function(e) {
+        e.preventDefault();
+        console.log('Add button clicked, item count: ' + itemCount);
+        
+        const newRow = '<tr class="item-row">' +
+            '<td><select class="form-control form-control-sm medicine-select" name="items[' + itemCount + '][medicine_id]" required>' +
+            getMedicineOptions() +
+            '</select></td>' +
+            '<td><input type="text" class="form-control form-control-sm" name="items[' + itemCount + '][dosage]" placeholder="e.g., 500mg" required></td>' +
+            '<td><input type="text" class="form-control form-control-sm" name="items[' + itemCount + '][frequency]" placeholder="e.g., Twice daily"></td>' +
+            '<td><input type="number" class="form-control form-control-sm" name="items[' + itemCount + '][quantity]" min="1" value="1" required></td>' +
+            '<td><input type="text" class="form-control form-control-sm" name="items[' + itemCount + '][instructions]" placeholder="e.g., With food"></td>' +
+            '<td><button type="button" class="btn btn-sm btn-danger removeItemBtn"><i class="fas fa-trash"></i></button></td>' +
+            '</tr>';
         
         $('#itemsBody').append(newRow);
         
-        // Initialize Select2 on the newly added select
-        const newSelect = $('select[name="items[' + itemCount + '][medicine_id]"]');
-        newSelect.select2({
+        // Initialize Select2 on new select
+        $('select[name="items[' + itemCount + '][medicine_id]"]').select2({
             placeholder: 'Search & Select Medicine',
             allowClear: true,
             width: '100%'
         });
         
         itemCount++;
-        attachRemoveHandler();
     });
 
-    function attachRemoveHandler() {
-        $('.removeItemBtn').off('click').on('click', function(e) {
-            e.preventDefault();
-            const rowCount = $('#itemsBody tr').length;
-            if (rowCount > 1) {
-                $(this).closest('tr').remove();
-            } else {
-                alert('You must have at least one medicine in the prescription.');
-            }
-        });
-    }
-
-    // Initialize remove handlers
-    attachRemoveHandler();
-
-    // Initialize Select2 for basic form dropdowns
-    $('.select2').select2({
-        allowClear: true,
-        width: '100%'
+    // Remove Item Button Click - Using event delegation 
+    $(document).on('click', '.removeItemBtn', function(e) {
+        e.preventDefault();
+        const rowCount = $('#itemsBody tr').length;
+        if (rowCount > 1) {
+            $(this).closest('tr').remove();
+        } else {
+            alert('You must have at least one medicine in the prescription.');
+        }
     });
 
     // Form validation before submit
     $('#prescriptionForm').on('submit', function(e) {
-        const rowCount = $('#itemsBody tr').length;
-        if (rowCount === 0) {
-            e.preventDefault();
-            alert('Please add at least one medicine to the prescription.');
-            return false;
-        }
-
-        let hasError = false;
+        let isValid = true;
+        
         $('#itemsBody tr').each(function() {
             const medicineSelect = $(this).find('select[name*="medicine_id"]');
             const dosageInput = $(this).find('input[name*="dosage"]');
@@ -281,31 +243,28 @@ $(document).ready(function() {
 
             if (!medicineSelect.val()) {
                 medicineSelect.addClass('is-invalid');
-                hasError = true;
-            } else {
-                medicineSelect.removeClass('is-invalid');
+                isValid = false;
             }
-            
             if (!dosageInput.val()) {
                 dosageInput.addClass('is-invalid');
-                hasError = true;
-            } else {
-                dosageInput.removeClass('is-invalid');
+                isValid = false;
             }
-            
             if (!quantityInput.val() || quantityInput.val() < 1) {
                 quantityInput.addClass('is-invalid');
-                hasError = true;
-            } else {
-                quantityInput.removeClass('is-invalid');
+                isValid = false;
             }
         });
 
-        if (hasError) {
+        if (!isValid) {
             e.preventDefault();
-            alert('Please fill in all required fields (Medicine, Dosage, Quantity).');
-            return false;
+            alert('Please fill in all required fields in the medicines table (Medicine, Dosage, Quantity).');
         }
+    });
+
+    // Initialize Select2 for other dropdowns
+    $('.select2').select2({
+        allowClear: true,
+        width: '100%'
     });
 });
 </script>
