@@ -173,47 +173,32 @@
 <script>
 $(document).ready(function() {
     let itemCount = 1;
-    const medicinesData = @json($medicines ?? []);
 
-    // Initialize Select2 on existing selects
-    initializeSelect2();
+    // Initialize Select2 on existing medicine selects
+    initializeNewSelect('.medicine-select');
 
-    function initializeSelect2() {
-        $('.medicine-select').select2({
-            placeholder: '-- Search & Select Medicine --',
+    function initializeNewSelect(selector) {
+        $(selector).select2({
+            placeholder: 'Search & Select Medicine',
             allowClear: true,
-            width: '100%',
-            matcher: function(params, data) {
-                if ($.trim(params.term) === '') {
-                    return data;
-                }
-                if (typeof data.text === 'undefined') {
-                    return null;
-                }
-                const searchTerm = params.term.toLowerCase();
-                if (data.text.toLowerCase().indexOf(searchTerm) > -1) {
-                    return data;
-                }
-                return null;
-            }
+            width: '100%'
         });
     }
 
+    // Add Item Button Click
     $('#addItemBtn').click(function() {
-        const medicineOptions = medicinesData.map(medicine => 
-            `<option value="${medicine.id}" data-sku="${medicine.sku}" data-stock="${medicine.quantity}">
-                ${medicine.name} (${medicine.sku})
-            </option>`
-        ).join();
+        const medicineHTML = `
+            <select class="form-control form-control-sm medicine-select" name="items[${itemCount}][medicine_id]" required>
+                <option value="">-- Select Medicine --</option>
+                @foreach ($medicines as $medicine)
+                <option value="{{ $medicine->id }}">{{ $medicine->name }} ({{ $medicine->sku }})</option>
+                @endforeach
+            </select>
+        `;
 
         const newRow = `
             <tr class="item-row">
-                <td>
-                    <select class="form-control form-control-sm medicine-select" name="items[${itemCount}][medicine_id]" required>
-                        <option value="">-- Select Medicine --</option>
-                        ${medicineOptions}
-                    </select>
-                </td>
+                <td>${medicineHTML}</td>
                 <td>
                     <input type="text" class="form-control form-control-sm" name="items[${itemCount}][dosage]" 
                            placeholder="e.g., 500mg" required>
@@ -231,33 +216,34 @@ $(document).ready(function() {
                            placeholder="e.g., With food">
                 </td>
                 <td>
-                    <button type="button" class="btn btn-sm btn-danger removeItemBtn" title="Remove medicine">
+                    <button type="button" class="btn btn-sm btn-danger removeItemBtn">
                         <i class="fas fa-trash"></i>
                     </button>
                 </td>
             </tr>
         `;
-        $('#itemsBody').append(newRow);
-        itemCount++;
         
-        // Initialize Select2 on the new select
-        $('.medicine-select').last().select2({
-            placeholder: '-- Search & Select Medicine --',
+        $('#itemsBody').append(newRow);
+        
+        // Initialize Select2 on the newly added select
+        $('select[name="items[' + itemCount + '][medicine_id]"]').select2({
+            placeholder: 'Search & Select Medicine',
             allowClear: true,
             width: '100%'
         });
         
+        itemCount++;
         attachRemoveHandler();
     });
 
     function attachRemoveHandler() {
-        $('.removeItemBtn').off('click').on('click', function() {
+        $('.removeItemBtn').off('click').on('click', function(e) {
+            e.preventDefault();
             const rowCount = $('#itemsBody tr').length;
             if (rowCount > 1) {
                 $(this).closest('tr').remove();
             } else {
                 alert('You must have at least one medicine in the prescription.');
-                return false;
             }
         });
     }
@@ -265,13 +251,13 @@ $(document).ready(function() {
     // Initialize remove handlers
     attachRemoveHandler();
 
-    // Initialize Select2 for basic dropdowns
+    // Initialize Select2 for basic form dropdowns
     $('.select2').select2({
         allowClear: true,
         width: '100%'
     });
 
-    // Form validation
+    // Form validation before submit
     $('#prescriptionForm').on('submit', function(e) {
         const rowCount = $('#itemsBody tr').length;
         if (rowCount === 0) {
@@ -280,9 +266,8 @@ $(document).ready(function() {
             return false;
         }
 
-        // Validate all required fields in rows
         let hasError = false;
-        $('#itemsBody tr').each(function(index) {
+        $('#itemsBody tr').each(function() {
             const medicineSelect = $(this).find('select[name*="medicine_id"]');
             const dosageInput = $(this).find('input[name*="dosage"]');
             const quantityInput = $(this).find('input[name*="quantity"]');
@@ -290,20 +275,28 @@ $(document).ready(function() {
             if (!medicineSelect.val()) {
                 medicineSelect.addClass('is-invalid');
                 hasError = true;
+            } else {
+                medicineSelect.removeClass('is-invalid');
             }
+            
             if (!dosageInput.val()) {
                 dosageInput.addClass('is-invalid');
                 hasError = true;
+            } else {
+                dosageInput.removeClass('is-invalid');
             }
+            
             if (!quantityInput.val() || quantityInput.val() < 1) {
                 quantityInput.addClass('is-invalid');
                 hasError = true;
+            } else {
+                quantityInput.removeClass('is-invalid');
             }
         });
 
         if (hasError) {
             e.preventDefault();
-            alert('Please fill in all required fields in the medicines table.');
+            alert('Please fill in all required fields (Medicine, Dosage, Quantity).');
             return false;
         }
     });
