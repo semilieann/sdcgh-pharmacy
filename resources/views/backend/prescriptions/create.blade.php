@@ -109,6 +109,11 @@
                 <i class="fas fa-info-circle"></i> Please add at least one medicine to the prescription.
             </div>
 
+            <!-- DEBUG: Show medicine count -->
+            <div class="alert alert-warning">
+                <strong>Debug Info:</strong> Total medicines available: <span id="medicineCount">{{ count($medicines) }}</span>
+            </div>
+
             <div class="table-responsive">
                 <table class="table table-hover table-bordered" id="itemsTable">
                     <thead class="table-light">
