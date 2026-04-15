@@ -258,7 +258,13 @@
         <!-- Signature Section -->
         <div class="signature">
             <strong>Certified By:</strong>
+            @if($prescription->e_signature)
+            <div style="margin-top: 4px; margin-bottom: 6px;">
+                <img src="{{ $prescription->e_signature }}" alt="Signature" style="max-height: 50px; border-bottom: 1px solid #333;">
+            </div>
+            @else
             <div class="sig-line"></div>
+            @endif
             <div>
                 <strong>{{ $prescription->prescriber->name }}</strong><br>
                 License No: {{ $prescription->prescriber->license_number ?? 'N/A' }}<br>

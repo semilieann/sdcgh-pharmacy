@@ -93,6 +93,23 @@
                     <span class="invalid-feedback">{{ $message }}</span>
                     @enderror
                 </div>
+
+                <div class="mb-3 col-md-12">
+                    <label class="form-label">Prescriber's E-Signature <span class="text-danger">*</span></label>
+                    <div class="border rounded p-3" style="background-color: #f9f9f9;">
+                        <canvas id="signaturePad" class="w-100 border rounded" style="border: 2px solid #dee2e6 !important; display: block; cursor: crosshair; background-color: white; min-height: 150px;"></canvas>
+                        <small class="text-muted d-block mt-2">Sign in the box above by clicking and dragging your mouse</small>
+                        <div class="mt-2">
+                            <button type="button" class="btn btn-sm btn-warning" id="clearSignature">
+                                <i class="fas fa-trash"></i> Clear Signature
+                            </button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="signatureData" name="e_signature" value="">
+                    <div class="invalid-feedback d-block" id="signatureError" style="display: none;">
+                        Please provide a signature for the prescription
+                    </div>
+                </div>
             </div>
 
             <hr>
@@ -168,6 +185,7 @@
 </div>
 
 @push('script')
+<script src="https://cdn.jsdelivr.net/npm/signature_pad@4.1.7/dist/signature_pad.umd.min.js"></script>
 <script>
 $(document).ready(function() {
     let itemCount = 1;
@@ -176,6 +194,33 @@ $(document).ready(function() {
     const initialSelectHTML = document.getElementById('items-0-medicine-id').outerHTML;
     
     console.log('Initial setup complete');
+
+    // Initialize Signature Pad
+    const canvas = document.getElementById('signaturePad');
+    const signatureData = document.getElementById('signatureData');
+    
+    // Set canvas size to match display size
+    function resizeCanvas() {
+        const ratio = Math.max(window.devicePixelRatio || 1, 1);
+        canvas.width = canvas.offsetWidth * ratio;
+        canvas.height = canvas.offsetHeight * ratio;
+        canvas.getContext('2d').scale(ratio, ratio);
+    }
+    resizeCanvas();
+    window.addEventListener('resize', resizeCanvas);
+    
+    const signaturePad = new SignaturePad(canvas, {
+        penColor: '#000000',
+        minWidth: 1.5,
+        maxWidth: 2.5,
+    });
+
+    // Clear Signature Button
+    $('#clearSignature').click(function(e) {
+        e.preventDefault();
+        signaturePad.clear();
+        signatureData.value = '';
+    });
 
     // Add Item Button Click
     $(document).on('click', '#addItemBtn', function(e) {
@@ -217,6 +262,15 @@ $(document).ready(function() {
     $('#prescriptionForm').on('submit', function(e) {
         let isValid = true;
         
+        // Check if signature is empty
+        if (signaturePad.isEmpty()) {
+            isValid = false;
+            $('#signatureError').show();
+        } else {
+            signatureData.value = signaturePad.toDataURL('image/png');
+            $('#signatureError').hide();
+        }
+        
         $('#itemsBody tr').each(function() {
             const medicineSelect = $(this).find('select[name*="medicine_id"]');
             const dosageInput = $(this).find('input[name*="dosage"]');
@@ -235,7 +289,11 @@ $(document).ready(function() {
 
         if (!isValid) {
             e.preventDefault();
-            alert('Please fill in all required fields: Medicine, Dosage, and Quantity.');
+            if (signaturePad.isEmpty()) {
+                alert('Please provide a signature and fill in all required fields.');
+            } else {
+                alert('Please fill in all required fields: Medicine, Dosage, and Quantity.');
+            }
         }
     });
 

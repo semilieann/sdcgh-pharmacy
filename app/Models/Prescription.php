@@ -20,6 +20,7 @@ class Prescription extends Model
         'refills_used',
         'diagnosis',
         'notes',
+        'e_signature',
         'status',
     ];
 

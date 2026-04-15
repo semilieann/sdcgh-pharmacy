@@ -111,6 +111,7 @@ class PrescriptionController extends Controller
             'total_refills' => 'required|integer|min:0',
             'diagnosis' => 'nullable|string',
             'notes' => 'nullable|string',
+            'e_signature' => 'nullable|string',
             'items' => 'required|array|min:1',
             'items.*.medicine_id' => 'required|integer|exists:medicines,id',
             'items.*.dosage' => 'required|string',
@@ -128,6 +129,7 @@ class PrescriptionController extends Controller
                 'total_refills' => $validated['total_refills'],
                 'diagnosis' => $validated['diagnosis'],
                 'notes' => $validated['notes'] ?? null,
+                'e_signature' => $validated['e_signature'] ?? null,
                 'status' => 'active',
             ]);
 
