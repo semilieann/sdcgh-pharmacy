@@ -124,12 +124,10 @@
                     <tbody id="itemsBody">
                         <tr class="item-row">
                             <td>
-                                <select class="form-control form-control-sm medicine-select" id="items-0-medicine-id" name="items[0][medicine_id]" required>
+                                <select class="form-control form-control-sm" id="items-0-medicine-id" name="items[0][medicine_id]" required>
                                     <option value="">-- Select Medicine --</option>
                                     @foreach ($medicines as $medicine)
-                                    <option value="{{ $medicine->id }}" data-sku="{{ $medicine->sku }}" data-stock="{{ $medicine->quantity }}">
-                                        {{ $medicine->name }} ({{ $medicine->sku }})
-                                    </option>
+                                    <option value="{{ $medicine->id }}">{{ $medicine->name }} ({{ $medicine->sku }})</option>
                                     @endforeach
                                 </select>
                             </td>
@@ -174,21 +172,20 @@
 $(document).ready(function() {
     let itemCount = 1;
     
-    // Initialize Select2 on the initial select
-    $('#items-0-medicine-id').select2();
+    // Store HTML of initial row medicine select
+    const initialSelectHTML = document.getElementById('items-0-medicine-id').outerHTML;
+    
+    console.log('Initial setup complete');
 
     // Add Item Button Click
     $(document).on('click', '#addItemBtn', function(e) {
         e.preventDefault();
-        console.log('Button clicked');
         
-        // Clone the initial select element which has all 40 medicines
-        const initialSelect = $('#items-0-medicine-id');
-        let newSelectHTML = initialSelect.prop('outerHTML');
-        
-        // Update the IDs and names for the new row
-        newSelectHTML = newSelectHTML.replace('items-0-medicine-id', 'items-' + itemCount + '-medicine-id');
-        newSelectHTML = newSelectHTML.replace('name="items[0]', 'name="items[' + itemCount + ']');
+        // Create new select HTML by replacing IDs
+        let newSelectHTML = initialSelectHTML
+            .replace(/items-0-medicine-id/g, 'items-' + itemCount + '-medicine-id')
+            .replace(/items\[0\]/g, 'items[' + itemCount + ']')
+            .replace(/id="items-\d+-medicine-id"/g, ''); // Remove ID from clones
         
         const newRow = '<tr class="item-row">' +
             '<td>' + newSelectHTML + '</td>' +
@@ -200,12 +197,7 @@ $(document).ready(function() {
             '</tr>';
         
         $('#itemsBody').append(newRow);
-        console.log('Row added');
-        
-        // Initialize Select2 on the new select
-        const newSelect = $('select[name="items[' + itemCount + '][medicine_id]"]');
-        console.log('New select found:', newSelect.length);
-        newSelect.select2();
+        console.log('New row ' + itemCount + ' added');
         
         itemCount++;
     });
@@ -243,11 +235,11 @@ $(document).ready(function() {
 
         if (!isValid) {
             e.preventDefault();
-            alert('Please fill in all required fields: Medicine, Dosage, Quantity, and Frequency.');
+            alert('Please fill in all required fields: Medicine, Dosage, and Quantity.');
         }
     });
 
-    // Initialize Select2 for other dropdowns
+    // Initialize Select2 for other dropdowns (not medicine selects)
     $('.select2').select2({
         allowClear: true,
         width: '100%'
