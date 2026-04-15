@@ -12,6 +12,333 @@
         
         body {
             font-family: 'Arial', sans-serif;
+            line-height: 1.2;
+            color: #333;
+            font-size: 11px;
+        }
+        
+        .container {
+            max-width: 850px;
+            margin: 0 auto;
+            padding: 15px;
+        }
+
+        .header-top {
+            display: grid;
+            grid-template-columns: auto 1fr auto;
+            gap: 15px;
+            align-items: flex-start;
+            margin-bottom: 15px;
+            border-bottom: 2px solid #333;
+            padding-bottom: 10px;
+        }
+
+        .logo {
+            width: 60px;
+            height: 60px;
+        }
+
+        .clinic-info {
+            font-size: 11px;
+            line-height: 1.4;
+        }
+
+        .clinic-info h2 {
+            font-size: 14px;
+            font-weight: bold;
+            margin: 0 0 2px 0;
+            color: #2c5aa0;
+        }
+
+        .clinic-info p {
+            margin: 2px 0;
+            font-size: 10px;
+        }
+
+        .generated-at {
+            text-align: right;
+            font-size: 10px;
+        }
+
+        .generated-at p {
+            margin: 3px 0;
+            font-weight: bold;
+        }
+
+        .title {
+            font-size: 18px;
+            font-weight: bold;
+            margin: 12px 0;
+            color: #2c5aa0;
+        }
+
+        .info-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 20px;
+            margin-bottom: 12px;
+            font-size: 10px;
+        }
+
+        .info-row strong {
+            font-weight: bold;
+        }
+
+        .patient-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+            font-size: 10px;
+        }
+
+        .patient-table td {
+            border: 1px solid #333;
+            padding: 6px;
+        }
+
+        .patient-table td strong {
+            font-weight: bold;
+        }
+
+        .patient-table .label {
+            font-weight: bold;
+            width: 25%;
+            background-color: #f0f0f0;
+        }
+
+        .rx-title {
+            font-size: 12px;
+            font-weight: bold;
+            margin: 12px 0 6px 0;
+            color: #2c5aa0;
+        }
+
+        .rx-table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-bottom: 12px;
+            font-size: 10px;
+        }
+
+        .rx-table thead {
+            background-color: #e8e8e8;
+        }
+
+        .rx-table th, .rx-table td {
+            border: 1px solid #333;
+            padding: 6px;
+            text-align: left;
+        }
+
+        .rx-table th {
+            font-weight: bold;
+        }
+
+        .rx-table td:nth-child(1) {
+            width: 8%;
+            text-align: center;
+        }
+
+        .rx-table td:nth-child(2) {
+            width: 40%;
+        }
+
+        .rx-table td:nth-child(3) {
+            width: 8%;
+            text-align: center;
+        }
+
+        .rx-table td:nth-child(4) {
+            width: 44%;
+        }
+
+        .diagnosis-section {
+            background-color: #f9f9f9;
+            border: 1px solid #ddd;
+            padding: 8px;
+            margin-bottom: 12px;
+            font-size: 10px;
+            line-height: 1.4;
+        }
+
+        .validity-section {
+            background-color: #f0f4f8;
+            border: 1px solid #999;
+            padding: 8px;
+            margin-bottom: 12px;
+            font-size: 10px;
+        }
+
+        .validity-section p {
+            margin: 3px 0;
+        }
+
+        .certified-by {
+            margin-top: 15px;
+            font-size: 10px;
+        }
+
+        .certified-by p {
+            margin: 2px 0;
+        }
+
+        .signature-area {
+            height: 50px;
+            margin-bottom: 5px;
+        }
+
+        .doctor-credentials {
+            font-weight: bold;
+            margin-top: 5px;
+        }
+
+        .footer {
+            text-align: center;
+            font-size: 8px;
+            color: #999;
+            margin-top: 10px;
+            border-top: 1px solid #ddd;
+            padding-top: 8px;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <!-- Header with Clinic Info -->
+        <div class="header-top">
+            <div class="logo">
+                <!-- Logo placeholder -->
+                <div style="width: 60px; height: 60px; background-color: #f0f0f0; border: 1px solid #ddd; display: flex; align-items: center; justify-content: center; font-size: 9px; color: #999;">LOGO</div>
+            </div>
+            <div class="clinic-info">
+                <h2>{{ config('system.meta_description') }}</h2>
+                <p>{{ config('system.contact_address') }}</p>
+                <p>{{ config('system.contact_email') }}</p>
+            </div>
+            <div class="generated-at">
+                <p>Generated at: {{ now()->format('d M Y, H:i A') }}</p>
+                <p>PHT</p>
+            </div>
+        </div>
+
+        <!-- E-PRESCRIPTION Title -->
+        <div class="title">E-PRESCRIPTION</div>
+
+        <!-- Consultation ID and Date -->
+        <div class="info-row">
+            <div><strong>Consultation Id:</strong> {{ $prescription->prescription_number }}</div>
+            <div><strong>Date of Consultation:</strong> {{ $prescription->issue_date->format('d M Y H:i:s') }}</div>
+        </div>
+
+        <!-- Patient Information Table -->
+        <table class="patient-table">
+            <tr>
+                <td class="label"><strong>Patient Name:</strong></td>
+                <td>{{ $prescription->customer->name }}</td>
+                <td class="label"><strong>Contact No:</strong></td>
+                <td>{{ $prescription->customer->phone ?? 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td class="label"><strong>DOB / Age:</strong></td>
+                <td>{{ $prescription->customer->date_of_birth ?? 'N/A' }} / {{ $prescription->customer->customer_type }}</td>
+                <td class="label"><strong>Email:</strong></td>
+                <td>{{ $prescription->customer->email ?? 'N/A' }}</td>
+            </tr>
+            <tr>
+                <td class="label"><strong>Address:</strong></td>
+                <td colspan="3">{{ $prescription->customer->address ?? 'N/A' }}</td>
+            </tr>
+        </table>
+
+        <!-- Diagnosis Section -->
+        @if($prescription->diagnosis)
+        <div class="diagnosis-section">
+            <strong>Diagnosis / Medical Condition:</strong><br>
+            {{ $prescription->diagnosis }}
+        </div>
+        @endif
+
+        <!-- Rx (Medicines) Section -->
+        <div class="rx-title">Rx</div>
+        <table class="rx-table">
+            <thead>
+                <tr>
+                    <th>No</th>
+                    <th>Generic Name (Brand Name)</th>
+                    <th>Qty</th>
+                    <th>Sig (Instructions)</th>
+                </tr>
+            </thead>
+            <tbody>
+                @forelse($prescription->items as $index => $item)
+                <tr>
+                    <td>{{ $index + 1 }}</td>
+                    <td>
+                        <strong>{{ $item->medicine->name }}</strong>
+                        @if($item->dosage)
+                            <br><small>Dosage: {{ $item->dosage }}</small>
+                        @endif
+                        @if($item->frequency)
+                            <br><small>Frequency: {{ $item->frequency }}</small>
+                        @endif
+                    </td>
+                    <td style="text-align: center;">{{ $item->quantity }}</td>
+                    <td>{{ $item->instructions ?? '-' }}</td>
+                </tr>
+                @empty
+                <tr>
+                    <td colspan="4" style="text-align: center; padding: 10px;">No medicines prescribed</td>
+                </tr>
+                @endforelse
+            </tbody>
+        </table>
+
+        <!-- Validity Information -->
+        <div class="validity-section">
+            <p><strong>Issue Date:</strong> {{ $prescription->issue_date->format('d M Y') }} | <strong>Expiry Date:</strong> {{ $prescription->expiry_date->format('d M Y') }}</p>
+            <p><strong>Total Refills:</strong> {{ $prescription->total_refills }} | <strong>Refills Remaining:</strong> {{ $prescription->getRemainingRefills() }}</p>
+        </div>
+
+        <!-- Notes (if any) -->
+        @if($prescription->notes)
+        <div style="background-color: #fff3cd; border: 1px solid #ffc107; padding: 8px; margin-bottom: 12px; font-size: 10px;">
+            <strong>Notes:</strong> {{ $prescription->notes }}
+        </div>
+        @endif
+
+        <!-- Certified By / Signature -->
+        <div class="certified-by">
+            <p style="margin-bottom: 8px;"><strong>Certified By:</strong></p>
+            <div class="signature-area"></div>
+            <div class="doctor-credentials">
+                <p>{{ $prescription->prescriber->name }}</p>
+                <p>License No: {{ $prescription->prescriber->license_number ?? 'N/A' }}</p>
+                <p>{{ $prescription->prescriber->clinic_name ?? 'SDCGH' }}</p>
+            </div>
+        </div>
+
+        <!-- Footer -->
+        <div class="footer">
+            <p>This is an electronically generated prescription and is valid as per medical regulations.</p>
+            <p>Prescription ID: {{ $prescription->id }} | Generated: {{ now()->format('d M Y H:i') }}</p>
+        </div>
+    </div>
+</body>
+</html>
+<!DOCTYPE html>
+<html>
+<head>
+    <meta charset="UTF-8">
+    <title>E-PRESCRIPTION #{{ $prescription->prescription_number }}</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        body {
+            font-family: 'Arial', sans-serif;
             line-height: 1.4;
             color: #333;
         }
