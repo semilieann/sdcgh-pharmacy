@@ -91,7 +91,7 @@ class PrescriptionController extends Controller
 
         $customers = Customer::where('customer_type', '!=', 'retail')->get();
         $prescribers = Prescriber::active()->get();
-        $medicines = Medicine::where('requires_prescription', 1)->active()->get();
+        $medicines = Medicine::active()->get(); // Get all active medicines
 
         return view('backend.prescriptions.create', compact('customers', 'prescribers', 'medicines'));
     }

@@ -176,13 +176,20 @@ $(document).ready(function() {
     
     // Store medicines data as JavaScript array
     const medicinesData = @json($medicines);
+    
+    console.log('Medicines loaded:', medicinesData);
+    console.log('Number of medicines:', medicinesData.length);
 
     // Function to generate medicine options HTML
     function getMedicineOptions() {
         let html = '<option value="">-- Select Medicine --</option>';
-        medicinesData.forEach(function(medicine) {
-            html += '<option value="' + medicine.id + '">' + medicine.name + ' (' + medicine.sku + ')</option>';
-        });
+        if (medicinesData && medicinesData.length > 0) {
+            medicinesData.forEach(function(medicine) {
+                html += '<option value="' + medicine.id + '">' + medicine.name + ' (' + medicine.sku + ')</option>';
+            });
+        } else {
+            html += '<option disabled>No medicines available</option>';
+        }
         return html;
     }
 
