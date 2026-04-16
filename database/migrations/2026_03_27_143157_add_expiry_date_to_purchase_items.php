@@ -12,7 +12,7 @@ return new class extends Migration
     public function up(): void
     {
         Schema::table('purchase_items', function (Blueprint $table) {
-            $table->date('expiry_date')->nullable()->after('batch_number');
+            $table->date('expiry_date')->nullable();
         });
     }
 
