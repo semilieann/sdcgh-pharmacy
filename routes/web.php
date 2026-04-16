@@ -33,6 +33,10 @@ use App\Http\Controllers\Backend\WebsiteContentController;
 use App\Http\Controllers\Backend\ServiceController;
 use App\Models\Supplier;
 
+Route::get('/healthcheck', function () {
+    return response('OK', 200);
+});
+
 /*
 |--------------------------------------------------------------------------
 | Web Routes
