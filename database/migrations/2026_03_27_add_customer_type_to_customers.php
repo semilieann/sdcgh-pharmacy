@@ -11,6 +11,10 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasColumn('customers', 'customer_type')) {
+            return;
+        }
+
         Schema::table('customers', function (Blueprint $table) {
             $table->enum('customer_type', ['in-patient', 'out-patient'])
                   ->default('out-patient')

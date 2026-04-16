@@ -11,12 +11,11 @@ return new class extends Migration
      */
     public function up(): void
     {
+        if (Schema::hasColumn('customers', 'customer_type')) {
+            return;
+        }
+
         Schema::table('customers', function (Blueprint $table) {
-            if (Schema::hasColumn('customers', 'customer_type')) {
-                // Drop existing column to recreate with correct ENUM values
-                $table->dropColumn('customer_type');
-            }
-            // Create with correct ENUM values matching validation rules
             $table->enum('customer_type', ['retail', 'inpatient', 'outpatient'])->default('retail')->after('name');
         });
     }
