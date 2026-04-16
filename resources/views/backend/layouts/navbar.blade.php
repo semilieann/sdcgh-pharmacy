@@ -37,7 +37,7 @@
         </li>
         @endcan
         <li class="nav-item">
-            <a class="nav-link btn bg-gradient-info text-white" href="http://127.0.0.1:8000/" target="_blank" style="margin: 0 8px; border-radius: 4px; padding: 5px 12px;">
+            <a class="nav-link btn bg-gradient-info text-white" href="{{ url('/') }}" target="_blank" style="margin: 0 8px; border-radius: 4px; padding: 5px 12px;">
                 <i class="fas fa-globe"></i>
             </a>
         </li>
