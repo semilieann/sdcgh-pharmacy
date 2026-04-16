@@ -13,7 +13,7 @@
               @forelse($doctors as $doctor)
                    <div class="col-md-4 col-sm-6">
                         <div class="team-thumb wow fadeInUp" data-wow-delay="0.2s">
-                             <img src="{{ asset($doctor->image ?? 'frontend/assets/images/team_1.jpg') }}" class="img-responsive" alt="{{ $doctor->name }}">
+                             <img src="{{ $doctor->image ? asset('storage/' . $doctor->image) : asset('frontend/assets/images/team_1.jpg') }}" class="img-responsive" alt="{{ $doctor->name }}">
 
                                   <div class="team-info">
                                        <h3>{{ $doctor->name }}</h3>

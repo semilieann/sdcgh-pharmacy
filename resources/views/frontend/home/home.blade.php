@@ -59,16 +59,17 @@
                         <p>Our mission is to deliver quality medical care, compassion, and support to our patients, ensuring their well-being and recovery with the highest standards of excellence.</p>
                     </div>
                     <figure class="profile wow fadeInUp" data-wow-delay="1s">
-                        <img src="images/author-image.jpg" class="img-responsive" alt="Hospital Director">
+                        <img src="{{ asset('/admin-assets/assets/images/author-image.jpg') }}" class="img-responsive" alt="Hospital Director">
                         <figcaption>
-                            <h3>Dr. Neil Jackson</h3>
+                            <h3>Dr. Joselito V. Casipit, MD.</h3>
                             <p>Medical Director</p>
                         </figcaption>
                     </figure>
                 </div>
             </div>
 
-            <div class="col-md-6 col-sm-6 wow fadeInRight" data-wow-delay="0.6s" style="display: flex; align-items: center; justify-content: center;">
+            <div class="col-md-6 col-sm-6 wow fadeInRight" data-wow-delay="0.6s" style="display: flex; align-items: flex-end; justify-content: center; overflow: hidden; max-height: 650px;">
+                <img src="{{ asset('/admin-assets/assets/images/about-bg.jpg') }}" alt="Hospital Director" style="transform: scale(1.4); transform-origin: top center; object-fit: cover; width: 100%;">
             </div>
         </div>
     </div>
