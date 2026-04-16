@@ -38,16 +38,16 @@ resource storageAccount 'Microsoft.Storage/storageAccounts@2023-01-01' = {
   }
 }
 
-// Application Insights (simplified)
-resource appInsights 'Microsoft.Insights/components@2020-02-02-preview' = {
-  name: appInsightsName
-  location: location
-  kind: 'web'
-  properties: {
-    Application_Type: 'web'
-    RetentionInDays: 30
-  }
-}
+// Application Insights (commented out - optional)
+// resource appInsights 'Microsoft.Insights/components@2020-02-02-preview' = {
+//   name: appInsightsName
+//   location: location
+//   kind: 'web'
+//   properties: {
+//     Application_Type: 'web'
+//     RetentionInDays: 30
+//   }
+// }
 
 // App Service Plan (Linux)
 resource appServicePlan 'Microsoft.Web/serverfarms@2022-03-01' = {
@@ -153,4 +153,3 @@ resource appServiceLogs 'Microsoft.Web/sites/config@2022-03-01' = {
 output appServiceUrl string = 'https://${appService.properties.defaultHostName}'
 output appServiceName string = appService.name
 output storageAccountName string = storageAccount.name
-output appInsightsInstrumentationKey string = appInsights.properties.InstrumentationKey
