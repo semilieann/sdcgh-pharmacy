@@ -18,21 +18,23 @@ class StartUpSeeder extends Seeder
     public function run(): void
     {
 
-        $user = User::create([
-            'name' => 'Mr Admin',
-            'email' => 'demo@qtecsolution.net',
-            'password' => bcrypt(87654321),
-            'username' => uniqid()
-        ]);
-        Customer::create([
+        $user = User::firstOrCreate(
+            ['email' => 'admin12@gmail.com'],
+            [
+                'name' => 'Mr Admin',
+                'password' => bcrypt('P@ssw0rd!123'),
+                'username' => uniqid()
+            ]
+        );
+        Customer::firstOrCreate([
             'name' => "Walking Customer",
             'phone' => "012345678",
         ]);
-        Supplier::create([
+        Supplier::firstOrCreate([
             'name' => "Own Supplier",
             'phone' => "012345678",
         ]);
-        $role = Role::create(['name' => 'Admin']);
+        $role = Role::firstOrCreate(['name' => 'Admin']);
         $user->syncRoles($role);
         $this->call([
             UnitSeeder::class,
