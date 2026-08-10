@@ -1,0 +1,33 @@
+{
+  "$schema": "https://schema.management.azure.com/schemas/2019-04-01/deploymentParameters.json#",
+  "contentVersion": "1.0.0.0",
+  "parameters": {
+    "location": {
+      "value": "Southeast Asia"
+    },
+    "environment": {
+      "value": "prod"
+    },
+    "applicationName": {
+      "value": "sdcgh-pharmacy"
+    },
+    "phpVersion": {
+      "value": "8.3"
+    },
+    "mysqlServerName": {
+      "value": "sdcgh-pharmacy-mysql"
+    },
+    "mysqlDatabaseName": {
+      "value": "sdcgh-pharma"
+    },
+    "mysqlAdminUser": {
+      "value": "adminuser"
+    },
+    "mysqlAdminPassword": {
+      "value": "YourSecurePassword2026!"
+    },
+    "appServicePlanSku": {
+      "value": "B1"
+    }
+  }
+}

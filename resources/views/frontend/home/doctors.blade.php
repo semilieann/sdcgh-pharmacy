@@ -13,7 +13,7 @@
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb" style="background: transparent; margin-bottom: 0; padding: 0;">
                         <li class="breadcrumb-item"><a href="{{ route('frontend.home') }}" style="color: #0066b2;">Home</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Doctors</li>
+                        <li class="breadcrumb-item active" aria-current="page">Our Staff</li>
                     </ol>
                 </nav>
             </div>
@@ -25,8 +25,8 @@
 <section class="page-title" style="padding: 0; background-color: #f9f9f9; text-align: center; position: relative; min-height: 400px; display: flex; align-items: center; justify-content: center; background-image: url('{{ asset('frontend/assets/images/doctors_banner.jpg') }}'); background-size: cover; background-position: center; background-attachment: fixed;">
     <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 102, 178, 0.7);"></div>
     <div class="container" style="position: relative; z-index: 1;">
-        <h1 style="color: white; font-size: 3rem; margin: 0; font-weight: 700;">Our Doctors</h1>
-        <p style="color: rgba(255,255,255,0.9); font-size: 1.3rem; margin: 20px 0 0 0;">Expert medical professionals dedicated to your health</p>
+        <h1 style="color: white; font-size: 3rem; margin: 0; font-weight: 700;">Our Staff</h1>
+        <p style="color: rgba(255,255,255,0.9); font-size: 1.3rem; margin: 20px 0 0 0;">Dedicated healthcare professionals working together for your care</p>
     </div>
 </section>
 
@@ -37,9 +37,9 @@
         <!-- Section Title -->
         <div class="row" style="text-align: center; margin-bottom: 60px;">
             <div class="col-md-12">
-                <h2 style="color: #333; font-size: 2.5rem; margin-bottom: 20px; font-weight: 700;">Meet Our Medical Team</h2>
+                <h2 style="color: #333; font-size: 2.5rem; margin-bottom: 20px; font-weight: 700;">Meet Our Medical Staff</h2>
                 <p style="color: #666; font-size: 1.1rem; max-width: 600px; margin: 0 auto; line-height: 1.8;">
-                    Our team of highly qualified and experienced doctors are committed to providing excellent medical care and patient satisfaction.
+                    Our team of highly qualified and experienced professionals is committed to providing excellent medical care and patient satisfaction.
                 </p>
             </div>
         </div>

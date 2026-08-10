@@ -287,10 +287,10 @@
 
                         <div class="form-group">
                             <label>
-                                <i class="fab fa-whatsapp"></i>
-                                &nbsp; Whatsapp
+                                <i class="fab fa-facebook-messenger"></i>
+                                &nbsp; Facebook Messenger
                             </label>
-                            <input placeholder="Whatsapp" class="form-control" name="whatsapp_link" type="url"
+                            <input placeholder="https://m.me/your_page_username" class="form-control" name="whatsapp_link" type="url"
                                 value="{{ readConfig('whatsapp_link') }}">
                         </div>
                     </div>

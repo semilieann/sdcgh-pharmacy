@@ -33,7 +33,7 @@ class CustomerController extends Controller
 
                     // Check if the user has permission to update customers
                     if (auth()->user()->can('customer_update')) {
-                        $actionHtml .= '<a class="dropdown-item" href="' . route('backend.admin.customers.edit', $data->id) . '" ' . ($data->id == 1 ? 'onclick="event.preventDefault();"' : '') . '>
+                        $actionHtml .= '<a class="dropdown-item" href="' . route('backend.admin.customers.edit', $data->id) . '">
             <i class="fas fa-edit"></i> Edit
         </a>';
                         $actionHtml .= '<div class="dropdown-divider"></div>';

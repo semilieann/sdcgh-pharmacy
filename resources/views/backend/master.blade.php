@@ -9,14 +9,21 @@
         @yield('title', 'Dashboard') | {{ readConfig('site_name') }}
     </title>
 
+    @php
+        $favicon = assetImage(readConfig('favicon_icon'));
+        $appleFavicon = assetImage(readConfig('favicon_icon_apple'));
+    @endphp
+
     <!-- FAVICON ICON -->
-    <link rel="shortcut icon" href="{{ assetImage(readconfig('favicon_icon')) }}" type="image/svg+xml">
+    <link rel="icon" href="{{ $favicon }}">
+    <link rel="shortcut icon" href="{{ $favicon }}">
+    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
 
     <!-- FAVICON ICON APPLE -->
-    <link href="{{ assetImage(readconfig('favicon_icon_apple')) }}" rel="apple-touch-icon">
-    <link href="{{ assetImage(readconfig('favicon_icon_apple')) }}" rel="apple-touch-icon" sizes="72x72">
-    <link href="{{ assetImage(readconfig('favicon_icon_apple')) }}" rel="apple-touch-icon" sizes="114x114">
-    <link href="{{ assetImage(readconfig('favicon_icon_apple')) }}" rel="apple-touch-icon" sizes="144x144">
+    <link href="{{ $appleFavicon }}" rel="apple-touch-icon">
+    <link href="{{ $appleFavicon }}" rel="apple-touch-icon" sizes="72x72">
+    <link href="{{ $appleFavicon }}" rel="apple-touch-icon" sizes="114x114">
+    <link href="{{ $appleFavicon }}" rel="apple-touch-icon" sizes="144x144">
 
     <!-- Google Font: Source Sans Pro -->
     <link rel="stylesheet"

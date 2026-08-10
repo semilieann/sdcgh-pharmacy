@@ -71,6 +71,9 @@ Route::get('/doctors', [PageController::class, 'doctors'])->name('frontend.docto
 // appointment
 Route::get('/appointment', [PageController::class, 'appointment'])->name('frontend.appointment');
 
+// organizational chart
+Route::get('/organizational-chart', [PageController::class, 'organizationalChart'])->name('frontend.organizational-chart');
+
 //authentication
 Route::match(['get', 'post'], 'login', [AuthController::class, 'login'])->name('login');
 

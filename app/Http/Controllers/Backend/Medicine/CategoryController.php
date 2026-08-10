@@ -75,7 +75,8 @@ class CategoryController extends Controller
             'category_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'required|boolean',
         ]);
-        $category = Category::create($request->except('category_image'));
+        $data = collect($validated)->except('category_image')->toArray();
+        $category = Category::create($data);
         if ($request->hasFile("category_image")) {
             $category->image = $this->fileHandler->fileUploadAndGetPath($request->file("category_image"), "/public/media/categories");
             $category->save();
@@ -117,7 +118,8 @@ class CategoryController extends Controller
         ]);
         $category = Category::findOrFail($id);
         $oldImage = $category->image;
-        $category->update($request->except('category_image'));
+        $data = collect($validated)->except('category_image')->toArray();
+        $category->update($data);
         if ($request->hasFile("category_image")) {
             $category->image = $this->fileHandler->fileUploadAndGetPath($request->file("category_image"), "/public/media/categories");
             $category->save();

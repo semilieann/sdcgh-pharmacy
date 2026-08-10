@@ -91,7 +91,8 @@ class BrandController extends Controller
             'brand_image' => 'nullable|image|mimes:jpeg,png,jpg,gif|max:2048',
             'status' => 'required|boolean',
         ]);
-        $brand = Brand::create($request->except('brand_image'));
+        $data = collect($validated)->except('brand_image')->toArray();
+        $brand = Brand::create($data);
         if ($request->hasFile("brand_image")) {
             $brand->image = $this->fileHandler->fileUploadAndGetPath($request->file("brand_image"), "/public/media/brands");
             $brand->save();
@@ -140,12 +141,16 @@ class BrandController extends Controller
             'status' => 'required|boolean',
         ]);
 
-        $brandToUpdate->update($request->except(['brand_image']));
-
+        $data = collect($validated)->except('brand_image')->toArray();
+        $oldImage = $brandToUpdate->image;
+        $brandToUpdate->update($data);
 
         if ($request->hasFile("brand_image")) {
             $brandToUpdate->image = $this->fileHandler->fileUploadAndGetPath($request->file("brand_image"), "/public/media/brands");
             $brandToUpdate->save();
+            if ($oldImage) {
+                $this->fileHandler->secureUnlink($oldImage);
+            }
         }
 
         return redirect()->route('backend.admin.brands.index')->with('success', 'Brand updated successfully!');

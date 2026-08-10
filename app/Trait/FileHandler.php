@@ -54,14 +54,22 @@ class FileHandler
 
     public function secureUnlink($path)
     {
+        $deleted = false;
         $absolute_path = storage_path() . '/app/public/' . $path;
 
         if (file_exists($absolute_path) && is_file($absolute_path)) {
             unlink($absolute_path);
-            return true;
-        } else {
-            return false;
+            $deleted = true;
         }
+
+        // Also remove from public/storage/ (Azure workaround)
+        $public_path = public_path('storage/' . $path);
+        if (file_exists($public_path) && is_file($public_path)) {
+            unlink($public_path);
+            $deleted = true;
+        }
+
+        return $deleted;
     }
 
     public function fileUploadAndGetPath($file, $path = "/public/media/others")
@@ -73,7 +81,19 @@ class FileHandler
 
         $file->storeAs(ltrim($diskPath, '/'), $file_name, 'public');
 
+        // Also copy to public/storage/ for Azure (symlinks not supported)
+        $relativePath = ltrim($diskPath, '/') . '/' . $file_name;
+        $sourcePath = storage_path('app/public/' . $relativePath);
+        $destPath = public_path('storage/' . $relativePath);
+        $destDir = dirname($destPath);
+        if (!is_dir($destDir)) {
+            mkdir($destDir, 0755, true);
+        }
+        if (file_exists($sourcePath)) {
+            copy($sourcePath, $destPath);
+        }
+
         // Return path relative to storage/app/public (e.g. 'media/medicines/filename.jpg')
-        return ltrim($diskPath, '/') . '/' . $file_name;
+        return $relativePath;
     }
 }

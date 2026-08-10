@@ -1,0 +1,67 @@
+version: "3.8"
+
+services:
+    n8n:
+        image: n8n:latest
+        container_name: n8n
+        restart: unless-stopped
+        ports:
+            - "5678:5678"
+        environment:
+            - N8N_SECURE_COOKIE=false
+            - DB_TYPE=mysqldb
+            - DB_MYSQL_HOST=n8n-db
+            - DB_MYSQL_PORT=3306
+            - DB_MYSQL_DATABASE=n8n
+            - DB_MYSQL_USER=n8n_user
+            - DB_MYSQL_PASSWORD=n8n_secure_password
+            - N8N_HOST=n8n.yourdomain.com
+            - N8N_PORT=5678
+            - N8N_PROTOCOL=https
+            - NODE_ENV=production
+            - WEBHOOK_TUNNEL_URL=https://n8n.yourdomain.com/
+        volumes:
+            - n8n-data:/home/node/.n8n
+        depends_on:
+            - n8n-db
+        networks:
+            - n8n-network
+
+    n8n-db:
+        image: mysql:8.0
+        container_name: n8n-db
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: root_password
+            MYSQL_DATABASE: n8n
+            MYSQL_USER: n8n_user
+            MYSQL_PASSWORD: n8n_secure_password
+        ports:
+            - "3307:3306"
+        volumes:
+            - n8n-db-data:/var/lib/mysql
+        networks:
+            - n8n-network
+
+    n8n-nginx:
+        image: nginx:alpine
+        container_name: n8n-nginx
+        restart: unless-stopped
+        ports:
+            - "80:80"
+            - "443:443"
+        volumes:
+            - ./nginx.conf:/etc/nginx/conf.d/default.conf:ro
+            - ./ssl:/etc/nginx/ssl:ro
+        depends_on:
+            - n8n
+        networks:
+            - n8n-network
+
+networks:
+    n8n-network:
+        driver: bridge
+
+volumes:
+    n8n-data:
+    n8n-db-data:

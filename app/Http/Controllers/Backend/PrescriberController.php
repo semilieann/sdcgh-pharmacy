@@ -4,11 +4,19 @@ namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
 use App\Models\Prescriber;
+use App\Trait\FileHandler;
 use Illuminate\Http\Request;
 use Yajra\DataTables\DataTables;
 
 class PrescriberController extends Controller
 {
+    protected $fileHandler;
+
+    public function __construct(FileHandler $fileHandler)
+    {
+        $this->fileHandler = $fileHandler;
+    }
+
     /**
      * Display a listing of the resource.
      */
@@ -85,8 +93,7 @@ class PrescriberController extends Controller
 
         // Handle image upload
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('doctors', 'public');
-            $validated['image'] = $imagePath;
+            $validated['image'] = $this->fileHandler->fileUploadAndGetPath($request->file('image'), '/public/doctors');
         }
 
         Prescriber::create($validated);
@@ -126,8 +133,11 @@ class PrescriberController extends Controller
 
         // Handle image upload
         if ($request->hasFile('image')) {
-            $imagePath = $request->file('image')->store('doctors', 'public');
-            $validated['image'] = $imagePath;
+            $oldImage = $prescriber->image;
+            $validated['image'] = $this->fileHandler->fileUploadAndGetPath($request->file('image'), '/public/doctors');
+            if ($oldImage) {
+                $this->fileHandler->secureUnlink($oldImage);
+            }
         }
 
         $prescriber->update($validated);

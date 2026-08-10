@@ -1,58 +1,58 @@
-/* ========= CUSTOM BUTTON STYLES - DARK BLUE THEME ========= */
+﻿/* ========= CUSTOM BUTTON STYLES - DARK BLUE THEME ========= */
 
 /* Navbar Brand Logo Icon */
 .navbar-default .navbar-brand .fa {
-  color: #003d7a !important;
+  color: #1565d8 !important;
 }
 
 /* Header Icons (Phone, Calendar, Email) */
 header span i {
-  color: #003d7a !important;
+  color: #1565d8 !important;
 }
 
 /* Section Buttons (Hero and CTA buttons) */
 .section-btn {
-  background-color: #003d7a !important;
-  border-color: #002147 !important;
+  background-color: #1565d8 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
 .section-btn:hover {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
 /* Appointment Navigation Button */
 .navbar-default .navbar-nav li.appointment-btn a {
-  background-color: #003d7a !important;
-  border-color: #002147 !important;
+  background-color: #1565d8 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
 .navbar-default .navbar-nav li.appointment-btn a:hover {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
 /* Appointment specific button */
 #appointment button#cf-submit {
-  background-color: #003d7a !important;
-  border-color: #002147 !important;
+  background-color: #1565d8 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
 #appointment button#cf-submit:hover {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
 /* Primary Buttons */
 .btn-primary {
-  background-color: #003d7a !important;
-  border-color: #002147 !important;
+  background-color: #1565d8 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
@@ -62,21 +62,21 @@ header span i {
 .btn-primary:active,
 .btn-primary.active,
 .open > .dropdown-toggle.btn-primary {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
 .btn-primary:disabled,
 .btn-primary[disabled] {
-  background-color: #001f3f !important;
-  border-color: #000d14 !important;
+  background-color: #0f4aa0 !important;
+  border-color: #0a3d8f !important;
 }
 
 /* Success Buttons (Change to dark blue) */
 .btn-success {
-  background-color: #003d7a !important;
-  border-color: #002147 !important;
+  background-color: #1565d8 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
@@ -86,15 +86,15 @@ header span i {
 .btn-success:active,
 .btn-success.active,
 .open > .dropdown-toggle.btn-success {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
 /* Info Buttons */
 .btn-info {
-  background-color: #003d7a !important;
-  border-color: #002147 !important;
+  background-color: #1565d8 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
@@ -104,15 +104,15 @@ header span i {
 .btn-info:active,
 .btn-info.active,
 .open > .dropdown-toggle.btn-info {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
 }
 
 /* Warning Buttons */
 .btn-warning {
-  background-color: #001f3f !important;
-  border-color: #000d14 !important;
+  background-color: #0f4aa0 !important;
+  border-color: #0a3d8f !important;
   color: #ffffff !important;
 }
 
@@ -122,8 +122,8 @@ header span i {
 .btn-warning:active,
 .btn-warning.active,
 .open > .dropdown-toggle.btn-warning {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
   color: #ffffff !important;
   text-decoration: none;
 }
@@ -143,8 +143,8 @@ button,
 input[type="button"],
 input[type="submit"],
 input[type="reset"] {
-  background-color: #001f3f !important;
-  border-color: #000d14 !important;
+  background-color: #0f4aa0 !important;
+  border-color: #0a3d8f !important;
   color: #ffffff !important;
 }
 
@@ -152,8 +152,8 @@ button:hover,
 input[type="button"]:hover,
 input[type="submit"]:hover,
 input[type="reset"]:hover {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
 }
 
 /* Links that look like buttons */
@@ -170,22 +170,22 @@ a.button:hover {
 
 /* Badge colors */
 .label-primary {
-  background-color: #001f3f !important;
+  background-color: #0f4aa0 !important;
 }
 
 .badge-primary {
-  background-color: #001f3f !important;
+  background-color: #0f4aa0 !important;
 }
 
 /* Alert buttons */
 .alert .btn-primary {
-  background-color: #001f3f !important;
-  border-color: #000d14 !important;
+  background-color: #0f4aa0 !important;
+  border-color: #0a3d8f !important;
 }
 
 .alert .btn-primary:hover {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
 }
 
 /* Modal buttons */
@@ -194,13 +194,13 @@ a.button:hover {
 }
 
 .modal-footer .btn-primary {
-  background-color: #001f3f !important;
-  border-color: #000d14 !important;
+  background-color: #0f4aa0 !important;
+  border-color: #0a3d8f !important;
 }
 
 .modal-footer .btn-primary:hover {
-  background-color: #8b9ee9 !important;
-  border-color: #6a7dd4 !important;
+  background-color: #1158c7 !important;
+  border-color: #0d52b5 !important;
 }
 
 .btn-info:hover,
@@ -297,3 +297,4 @@ a.button:hover {
   background-color: #0066cc !important;
   border-color: #0052a3 !important;
 }
+

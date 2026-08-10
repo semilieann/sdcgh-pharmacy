@@ -56,4 +56,12 @@ class PageController extends Controller
         $doctors = Prescriber::where('status', true)->get();
         return view('frontend.home.appointment', compact('doctors'));
     }
+
+    /**
+     * Display the organizational chart page
+     */
+    public function organizationalChart()
+    {
+        return view('frontend.home.organizational-chart');
+    }
 }
