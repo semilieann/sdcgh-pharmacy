@@ -171,9 +171,9 @@
             <div class="col-md-4 col-sm-6">
                 <h4 class="sdcgh-footer-title">Contact</h4>
                 <div class="sdcgh-footer-contact">
-                    <a href="tel:+630755426610"><i class="fa fa-phone"></i> +63 (075) 542-6610</a>
+                    <a href="tel:+63075292295"><i class="fa fa-phone"></i> +63 (075) 529-2295</a>
                     <a href="mailto:info@sgh.com"><i class="fa fa-envelope-o"></i> info@sgh.com</a>
-                    <span><i class="fa fa-clock-o"></i> 6:00 AM - 10:00 PM (Mon-Sun)</span>
+                    <span><i class="fa fa-clock-o"></i> Hospital: 24/7 | Pharmacy: 8AM-6PM | Lab: 6AM-6PM</span>
                     <a href="<?php echo e(route('frontend.appointment')); ?>"><i class="fa fa-calendar-check-o"></i> Book an Appointment</a>
                 </div>
             </div>

@@ -147,7 +147,7 @@
                     </p>
                     <p style="color: #666; line-height: 1.8; margin-bottom: 15px;">
                         <i class="fa fa-phone" style="color: #0066b2; margin-right: 10px;"></i>
-                        +63 (075) 542-6610
+                        +63 (075) 529-2295
                     </p>
                     <p style="color: #666; line-height: 1.8;">
                         <i class="fa fa-envelope" style="color: #0066b2; margin-right: 10px;"></i>

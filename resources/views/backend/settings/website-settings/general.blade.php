@@ -290,8 +290,8 @@
                                 <i class="fab fa-facebook-messenger"></i>
                                 &nbsp; Facebook Messenger
                             </label>
-                            <input placeholder="https://m.me/your_page_username" class="form-control" name="whatsapp_link" type="url"
-                                value="{{ readConfig('whatsapp_link') }}">
+                            <input placeholder="https://m.me/your_page_username" class="form-control" name="messenger_link" type="url"
+                                value="{{ readConfig('messenger_link') }}">
                         </div>
                     </div>
                 </form>

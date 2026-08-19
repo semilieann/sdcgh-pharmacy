@@ -291,164 +291,218 @@
 
     .landing-chatbot {
         position: fixed;
-        right: 0;
+        right: 24px;
         bottom: 24px;
         z-index: 9999;
-        font-family: 'Manrope', sans-serif;
+        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     .landing-chatbot-toggle {
-        width: 58px;
-        height: 58px;
+        width: 60px;
+        height: 60px;
         border: 0;
         border-radius: 50%;
-        background: linear-gradient(135deg, #0f7a5b, #0b5b44);
+        background: linear-gradient(135deg, #0078FF 0%, #A334FA 60%, #FF5C62 100%);
         color: #fff;
-        font-size: 24px;
-        box-shadow: 0 12px 24px rgba(15, 72, 54, 0.28);
+        box-shadow: 0 4px 14px rgba(0, 120, 255, 0.45);
         cursor: pointer;
         display: grid;
         place-items: center;
-        transition: transform 0.25s ease, box-shadow 0.25s ease;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
     }
 
     .landing-chatbot-toggle:hover {
-        transform: translateY(-2px);
-        box-shadow: 0 16px 28px rgba(15, 72, 54, 0.32);
+        transform: scale(1.08);
+        box-shadow: 0 6px 18px rgba(0, 120, 255, 0.55);
     }
 
     .landing-chatbot-panel {
         position: absolute;
-        right: 72px;
-        bottom: 0;
-        width: min(360px, calc(100vw - 24px));
+        right: 0;
+        bottom: 72px;
+        width: min(360px, calc(100vw - 32px));
         background: #fff;
         border-radius: 16px;
-        border: 1px solid rgba(159, 203, 189, 0.5);
-        box-shadow: 0 20px 38px rgba(10, 43, 33, 0.22);
+        box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18), 0 1px 4px rgba(0,0,0,0.08);
         overflow: hidden;
-        margin-bottom: 0;
         opacity: 0;
-        transform: translateY(10px);
+        transform: translateY(12px) scale(0.97);
         pointer-events: none;
-        transition: opacity 0.2s ease, transform 0.2s ease;
+        transition: opacity 0.22s ease, transform 0.22s ease;
     }
 
     .landing-chatbot.is-open .landing-chatbot-panel {
         opacity: 1;
-        transform: translateY(0);
+        transform: translateY(0) scale(1);
         pointer-events: auto;
     }
 
     .landing-chatbot-head {
-        padding: 12px 14px;
-        background: #0f7a5b;
+        padding: 14px 16px;
+        background: linear-gradient(135deg, #0084FF 0%, #0062CC 100%);
         color: #fff;
+        display: flex;
+        align-items: center;
+        gap: 12px;
+    }
+
+    .landing-chatbot-head-avatar {
+        width: 42px;
+        height: 42px;
+        border-radius: 50%;
+        background: rgba(255, 255, 255, 0.25);
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        font-size: 20px;
+        flex-shrink: 0;
+        border: 2px solid rgba(255,255,255,0.4);
+    }
+
+    .landing-chatbot-head-info {
+        flex: 1;
+        min-width: 0;
     }
 
     .landing-chatbot-head strong {
         display: block;
-        font-size: 0.98rem;
+        font-size: 0.97rem;
+        font-weight: 700;
         letter-spacing: 0.01em;
     }
 
-    .landing-chatbot-head span {
-        display: block;
-        opacity: 0.9;
-        font-size: 0.82rem;
-        margin-top: 3px;
+    .landing-chatbot-head-status {
+        display: flex;
+        align-items: center;
+        gap: 5px;
+        font-size: 0.78rem;
+        opacity: 0.92;
+        margin-top: 2px;
+    }
+
+    .landing-chatbot-head-dot {
+        width: 8px;
+        height: 8px;
+        background: #44D362;
+        border-radius: 50%;
+        flex-shrink: 0;
     }
 
     .landing-chatbot-messages {
         height: 300px;
         overflow-y: auto;
-        background: #f4f8f6;
-        padding: 12px;
-        display: grid;
-        gap: 10px;
+        background: #fff;
+        padding: 14px 12px;
+        display: flex;
+        flex-direction: column;
+        gap: 6px;
     }
 
+    .landing-chatbot-messages::-webkit-scrollbar { width: 4px; }
+    .landing-chatbot-messages::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
+
     .landing-chatbot-msg {
-        max-width: 88%;
-        padding: 9px 11px;
-        border-radius: 10px;
-        line-height: 1.35;
-        font-size: 0.9rem;
+        max-width: 78%;
+        padding: 10px 14px;
+        border-radius: 20px;
+        line-height: 1.45;
+        font-size: 0.875rem;
+        word-break: break-word;
     }
 
     .landing-chatbot-msg.bot {
-        background: #e1f3ec;
-        color: #16322a;
-        border-top-left-radius: 4px;
+        background: #F0F0F0;
+        color: #1C1E21;
+        border-bottom-left-radius: 4px;
+        align-self: flex-start;
     }
 
     .landing-chatbot-msg.user {
-        margin-left: auto;
-        background: #0f7a5b;
+        background: #0084FF;
         color: #fff;
-        border-top-right-radius: 4px;
-    }
-
-    .landing-chatbot-form {
-        padding: 10px;
-        background: #fff;
-        border-top: 1px solid #d6e7e1;
-        display: grid;
-        grid-template-columns: 1fr auto;
-        gap: 8px;
-    }
-
-    .landing-chatbot-input {
-        border: 1px solid #bfd8cf;
-        border-radius: 10px;
-        padding: 10px 12px;
-        font-size: 0.9rem;
-        color: #17312a;
-        outline: none;
-    }
-
-    .landing-chatbot-input:focus {
-        border-color: #0f7a5b;
-        box-shadow: 0 0 0 3px rgba(15, 122, 91, 0.15);
-    }
-
-    .landing-chatbot-send {
-        border: 0;
-        border-radius: 10px;
-        background: #0f7a5b;
-        color: #fff;
-        padding: 0 14px;
-        font-weight: 700;
-        cursor: pointer;
+        border-bottom-right-radius: 4px;
+        align-self: flex-end;
     }
 
     .landing-chatbot-hints {
-        padding: 0 12px 12px;
+        padding: 8px 12px 10px;
         background: #fff;
         display: flex;
         gap: 6px;
         flex-wrap: wrap;
+        border-top: 1px solid #F0F2F5;
     }
 
     .landing-chatbot-hint {
-        border: 1px solid #cbe1d9;
+        border: 1.5px solid #0084FF;
         background: #fff;
-        color: #23473b;
+        color: #0084FF;
         border-radius: 999px;
-        padding: 5px 9px;
-        font-size: 0.76rem;
+        padding: 5px 13px;
+        font-size: 0.77rem;
+        font-weight: 600;
         cursor: pointer;
+        transition: background 0.15s, color 0.15s;
     }
+
+    .landing-chatbot-hint:hover {
+        background: #0084FF;
+        color: #fff;
+    }
+
+    .landing-chatbot-form {
+        padding: 10px 12px;
+        background: #fff;
+        border-top: 1px solid #F0F2F5;
+        display: flex;
+        align-items: center;
+        gap: 8px;
+    }
+
+    .landing-chatbot-input {
+        flex: 1;
+        border: 1.5px solid #E4E6EB;
+        border-radius: 999px;
+        padding: 9px 16px;
+        font-size: 0.875rem;
+        color: #1C1E21;
+        background: #F0F2F5;
+        outline: none;
+        transition: border-color 0.15s, background 0.15s;
+    }
+
+    .landing-chatbot-input:focus {
+        border-color: #0084FF;
+        background: #fff;
+    }
+
+    .landing-chatbot-input::placeholder { color: #65676B; }
+
+    .landing-chatbot-send {
+        border: 0;
+        border-radius: 50%;
+        width: 38px;
+        height: 38px;
+        background: #0084FF;
+        color: #fff;
+        display: grid;
+        place-items: center;
+        cursor: pointer;
+        flex-shrink: 0;
+        transition: background 0.15s;
+        padding: 0;
+    }
+
+    .landing-chatbot-send:hover { background: #006FD6; }
 
     @media (max-width: 767px) {
         .landing-chatbot {
-            right: 0;
+            right: 12px;
             bottom: 12px;
         }
 
         .landing-chatbot-panel {
-            right: 64px;
-            width: min(300px, calc(100vw - 84px));
+            width: min(320px, calc(100vw - 24px));
         }
     }
 </style>
@@ -576,8 +630,14 @@
 <div class="landing-chatbot" id="landing-chatbot">
     <div class="landing-chatbot-panel" aria-live="polite">
         <div class="landing-chatbot-head">
-            <strong>SDCG Assistant</strong>
-            <span>Ask about departments, schedule, and contact details.</span>
+            <div class="landing-chatbot-head-avatar">🏥</div>
+            <div class="landing-chatbot-head-info">
+                <strong>SDCG Assistant</strong>
+                <div class="landing-chatbot-head-status">
+                    <span class="landing-chatbot-head-dot"></span>
+                    <span>Active now</span>
+                </div>
+            </div>
         </div>
         <div class="landing-chatbot-messages" id="landing-chatbot-messages">
             <div class="landing-chatbot-msg bot">
@@ -595,14 +655,24 @@
                 type="text"
                 id="landing-chatbot-input"
                 class="landing-chatbot-input"
-                placeholder="Type your message..."
+                placeholder="Aa"
                 autocomplete="off"
             >
-            <button type="submit" class="landing-chatbot-send">Send</button>
+            <button type="submit" class="landing-chatbot-send" aria-label="Send">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 2L11 13" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
         </form>
     </div>
     <button type="button" class="landing-chatbot-toggle" id="landing-chatbot-toggle" aria-label="Open chat assistant">
-        <span id="landing-chatbot-toggle-icon">💬</span>
+        <span id="landing-chatbot-toggle-icon">
+            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
+                <path d="M14 2C7.373 2 2 7.07 2 13.3c0 3.44 1.613 6.52 4.154 8.6V26l3.79-2.08C11.2 24.29 12.57 24.5 14 24.5c6.627 0 12-5.07 12-11.2C26 7.07 20.627 2 14 2z" fill="white"/>
+                <path d="M7.5 17L13 10.5l3 3.5 5.5-4.5" stroke="#0084FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+            </svg>
+        </span>
     </button>
 </div>
 
@@ -652,7 +722,9 @@
 
         toggle.addEventListener('click', function () {
             var open = root.classList.toggle('is-open');
-            toggleIcon.textContent = open ? '✕' : '💬';
+            toggleIcon.innerHTML = open
+                ? '<svg width="22" height="22" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M18 6L6 18M6 6l12 12" stroke="white" stroke-width="2.5" stroke-linecap="round"/></svg>'
+                : '<svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg"><path d="M14 2C7.373 2 2 7.07 2 13.3c0 3.44 1.613 6.52 4.154 8.6V26l3.79-2.08C11.2 24.29 12.57 24.5 14 24.5c6.627 0 12-5.07 12-11.2C26 7.07 20.627 2 14 2z" fill="white"/><path d="M7.5 17L13 10.5l3 3.5 5.5-4.5" stroke="#0084FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/></svg>';
             toggle.setAttribute('aria-label', open ? 'Close chat assistant' : 'Open chat assistant');
             if (open) {
                 input.focus();
@@ -668,6 +740,24 @@
 
             appendMessage('user', text);
             input.value = '';
+
+            // Send message to Facebook Messenger via n8n
+            fetch('https://n8n.sdgh.info/webhook/website-messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    senderName: 'Website Visitor',
+                    senderEmail: 'visitor@website.local',
+                    senderPhone: '',
+                    message: text,
+                    messageType: 'chat',
+                    sourceUrl: window.location.href
+                })
+            }).catch(function(error) {
+                console.error('Error sending to Messenger:', error);
+            });
 
             window.setTimeout(function () {
                 appendMessage('bot', buildReply(text));

@@ -20,6 +20,7 @@ echo "deb [arch=amd64 signed-by=/usr/share/keyrings/docker-archive-keyring.gpg] 
 
 # Install Docker from official repository
 sudo apt update
+
 sudo apt install -y docker-ce docker-ce-cli docker-compose-plugin
 
 # Install standalone Docker Compose

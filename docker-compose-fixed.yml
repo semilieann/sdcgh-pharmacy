@@ -1,0 +1,58 @@
+version: "3.8"
+
+services:
+    app:
+        build:
+            context: .
+            dockerfile: Dockerfile
+        image: sdcgh-pharmacy-pos
+        container_name: sdcgh-pharmacy-pos-app
+        restart: unless-stopped
+        working_dir: /var/www
+        volumes:
+            - .:/var/www
+            - ./docker-compose/php/local.ini:/usr/local/etc/php/conf.d/local.ini
+        networks:
+            - sdcgh-pharmacy-pos-network
+        depends_on:
+            - db
+        environment:
+            SERVICE_NAME: app
+            SERVICE_TAGS: dev
+
+    db:
+        image: mysql:8.0
+        container_name: sdcgh-pharmacy-pos-db
+        restart: unless-stopped
+        environment:
+            MYSQL_ROOT_PASSWORD: root
+            MYSQL_DATABASE: sdcgh_pharmacy_pos
+            MYSQL_USER: user
+            MYSQL_PASSWORD: pass123
+        ports:
+            - "3306:3306"
+        volumes:
+            - db-data:/var/lib/mysql
+        networks:
+            - sdcgh-pharmacy-pos-network
+
+    nginx:
+        image: nginx:alpine
+        container_name: sdcgh-pharmacy-pos-nginx
+        restart: unless-stopped
+        ports:
+            - "80:80"
+        volumes:
+            - .:/var/www:cached
+            - ./docker-compose/nginx:/etc/nginx/conf.d
+        depends_on:
+            - app
+        networks:
+            - sdcgh-pharmacy-pos-network
+
+networks:
+    sdcgh-pharmacy-pos-network:
+        driver: bridge
+
+volumes:
+    db-data:

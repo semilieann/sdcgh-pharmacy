@@ -44,13 +44,14 @@
     <div class="container">
         <div class="topbar-left" style="margin-right: auto; display:none;"></div>
         <div class="topbar-left" style="font-size:11.5px;">
-            <i class="fa fa-envelope-o"></i><a href="mailto:info@sgh.com" style="font-size:11.5px;">info@sgh.com</a>
+            <i class="fa fa-envelope-o"></i><a href="mailto:sdgh.info.admin018@gmail.com" style="font-size:11.5px;">sdgh.info.admin018@gmail.com</a>
         </div>
         <div class="topbar-right">
-            <a href="#"><i class="fa fa-facebook"></i></a>
-            <a href="#"><i class="fa fa-twitter"></i></a>
-            <a href="#"><i class="fa fa-instagram"></i></a>
-            <a href="#"><i class="fa fa-linkedin"></i></a>
+            <a href="<?php echo e(readConfig('facebook_link') ?? '#'); ?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-facebook"></i></a>
+            <a href="<?php echo e(readConfig('twitter_link') ?? '#'); ?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-twitter"></i></a>
+            <a href="<?php echo e(readConfig('instagram_link') ?? '#'); ?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-instagram"></i></a>
+            <a href="<?php echo e(readConfig('linkedin_link') ?? '#'); ?>" target="_blank" rel="noopener noreferrer"><i class="fa fa-linkedin"></i></a>
+            <a href="<?php echo e(readConfig('messenger_link') ?? '#'); ?>" target="_blank" rel="noopener noreferrer" title="Messenger"><i class="fa fa-facebook-messenger"></i></a>
         </div>
     </div>
 </div><?php /**PATH C:\laragon\www\sdcgh-pharmacy\resources\views/frontend/home/layouts/header.blade.php ENDPATH**/ ?>

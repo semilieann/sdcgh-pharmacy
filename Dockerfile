@@ -1,5 +1,5 @@
 # Use the official PHP image as a base image
-FROM php:8.2-fpm
+FROM php:8.3-fpm
 
 # Set the working directory inside the container
 WORKDIR /var/www
@@ -20,6 +20,9 @@ COPY --from=composer:latest /usr/bin/composer /usr/bin/composer
 
 # Copy the application code into the container
 COPY . .
+
+# Copy PHP-FPM configuration
+COPY docker-compose/php/www.conf /usr/local/etc/php-fpm.d/www.conf
 
 # Install application dependencies without interaction and optimize autoload files
 RUN composer install --no-interaction --optimize-autoloader

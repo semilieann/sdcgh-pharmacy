@@ -702,11 +702,11 @@
             var q = userText.toLowerCase();
 
             if (q.includes('hour') || q.includes('open') || q.includes('schedule')) {
-                return 'Our regular schedule is Monday to Saturday, 8:00 AM to 5:00 PM. For urgent care, please call the hotline listed in our contact page.';
+                return 'Our operating hours:\n🏥 Hospital: 24/7\n💊 Pharmacy: 8:00 AM - 6:00 PM\n🧪 Laboratory: 6:00 AM - 6:00 PM';
             }
 
             if (q.includes('contact') || q.includes('phone') || q.includes('email')) {
-                return 'You can reach us through our front desk and official contact channels. Please check the website footer or contact section for the latest numbers.';
+                return 'You can reach us at +63 (075) 529-2295 for all departments. Visit our contact page for more information.';
             }
 
             if (q.includes('department') || q.includes('service') || q.includes('doctor')) {
@@ -740,6 +740,24 @@
 
             appendMessage('user', text);
             input.value = '';
+
+            // Send message to Facebook Messenger via n8n
+            fetch('https://n8n.sdgh.info/webhook/website-messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    senderName: 'Website Visitor',
+                    senderEmail: 'visitor@website.local',
+                    senderPhone: '',
+                    message: text,
+                    messageType: 'chat',
+                    sourceUrl: window.location.href
+                })
+            }).catch(function(error) {
+                console.error('Error sending to Messenger:', error);
+            });
 
             window.setTimeout(function () {
                 appendMessage('bot', buildReply(text));

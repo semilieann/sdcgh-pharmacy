@@ -1,0 +1,119 @@
+{
+  "name": "Website to Facebook Messenger",
+  "description": "Forwards messages from website forms and chatbot to Facebook Messenger admin inbox",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "website-messages",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "website-webhook",
+      "name": "Website Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract message data from website\nconst data = $input.first().json.body;\n\n// Validate required fields\nif (!data.message || !data.senderName) {\n  return [];\n}\n\nreturn [{\n  json: {\n    senderName: data.senderName,\n    senderEmail: data.senderEmail || 'not-provided',\n    senderPhone: data.senderPhone || '',\n    message: data.message,\n    messageType: data.messageType || 'chat', // 'chat', 'appointment', 'contact'\n    timestamp: new Date().toISOString(),\n    sourceUrl: data.sourceUrl || 'website'\n  }\n}];"
+      },
+      "id": "extract-website-data",
+      "name": "Extract Website Data",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format message for Facebook\nconst data = $input.first().json;\nconst type = data.messageType || 'chat';\n\nlet formattedMessage = '';\n\nif (type === 'appointment') {\n  formattedMessage = `\n🗓️ **APPOINTMENT REQUEST**\n\nFrom: ${data.senderName}\nEmail: ${data.senderEmail}\nPhone: ${data.senderPhone}\n\nMessage: ${data.message}\n\n[Respond in Messenger or Admin Panel]\n  `.trim();\n} else if (type === 'contact') {\n  formattedMessage = `\n📧 **CONTACT FORM SUBMISSION**\n\nFrom: ${data.senderName}\nEmail: ${data.senderEmail}\nPhone: ${data.senderPhone}\n\nMessage: ${data.message}\n  `.trim();\n} else {\n  // Regular chat message\n  formattedMessage = `\n💬 **CHAT MESSAGE**\n\nFrom: ${data.senderName} (${data.senderEmail})\n\n${data.message}\n  `.trim();\n}\n\nreturn [{\n  json: {\n    ...data,\n    formattedMessage: formattedMessage\n  }\n}];"
+      },
+      "id": "format-message",
+      "name": "Format Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [750, 300]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v18.0/me/messages",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "body": "={\n  \"recipient\": {\n    \"id\": \"61593313252810\"\n  },\n  \"messaging_type\": \"MESSAGE_TAG\",\n  \"message_tag\": \"CUSTOMER_SUPPORT\",\n  \"message\": {\n    \"text\": \"{{ $input.json.formattedMessage }}\"\n  },\n  \"access_token\": \"EAAOnZA9PKDEUBSUefK3AX4RXBAUHuXb9UQXCSzBFMvOZAgFMqHOxmVS9Oy3tzFnJZBhBva8wZAuiMgNExjdfDUZB7482jc5uYKVzeOCUZASIYhZAfnicyQcXYZCSaKCQn0HkxFzOWZCNRoMQqoZArs9WE3xYZCZBsn7k0wL7RZBJbCuOVEJLiYCpwfH3qR3zvpZA63Amgt1pk0eLOBk8E2NHaZB0uMMel7DAQZDZD\"\n}"
+      },
+      "id": "send-to-messenger",
+      "name": "Send to Messenger",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [950, 300]
+    },
+    {
+      "parameters": {
+        "responseCode": 200,
+        "body": "={\"success\": true, \"message\": \"Message received and forwarded to Messenger\"}"
+      },
+      "id": "respond-to-website",
+      "name": "Respond to Website",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [1150, 300]
+    }
+  ],
+  "connections": {
+    "website-webhook": {
+      "main": [
+        [
+          {
+            "node": "extract-website-data",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract-website-data": {
+      "main": [
+        [
+          {
+            "node": "format-message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "format-message": {
+      "main": [
+        [
+          {
+            "node": "send-to-messenger",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "send-to-messenger": {
+      "main": [
+        [
+          {
+            "node": "respond-to-website",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

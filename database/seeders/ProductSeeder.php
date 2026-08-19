@@ -3,7 +3,7 @@
 namespace Database\Seeders;
 
 use Illuminate\Database\Seeder;
-use App\Models\Product;
+use App\Models\Medicine;
 use App\Models\Category;
 use App\Models\Brand;
 use App\Models\Unit;
@@ -31,7 +31,7 @@ class ProductSeeder extends Seeder
 
         // Create random products
         for ($i = 0; $i < 50; $i++) {
-            Product::create([
+            Medicine::create([
                 'image' => '',
                 'name' => $faker->name(),
                 'slug' => $faker->slug(),

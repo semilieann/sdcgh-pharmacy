@@ -1,0 +1,1 @@
+<?php /**PATH C:\laragon\www\sdcgh-pharmacy\resources\views\frontend\dashboard\layouts\menu.blade.php ENDPATH**/ ?>

@@ -5,15 +5,15 @@ services:
         build:
             context: .
             dockerfile: Dockerfile
-        image: qpos-app
-        container_name: qpos-app
+        image: sdcgh-pharmacy-pos
+        container_name: sdcgh-pharmacy-pos-app
         restart: unless-stopped
         working_dir: /var/www
         volumes:
             - .:/var/www
-            - ./docker-compose/php/local.ini:/usr/local/etc/php/conf.d/local.ini # PHP config if needed
+            - ./docker-compose/php/local.ini:/usr/local/etc/php/conf.d/local.ini
         networks:
-            - qpos-network
+            - sdcgh-pharmacy-pos-network
         depends_on:
             - db
         environment:
@@ -22,11 +22,11 @@ services:
 
     db:
         image: mysql:8.0
-        container_name: qpos-db
+        container_name: sdcgh-pharmacy-pos-db
         restart: unless-stopped
         environment:
             MYSQL_ROOT_PASSWORD: root
-            MYSQL_DATABASE: qpos
+            MYSQL_DATABASE: sdcgh_pharmacy_pos
             MYSQL_USER: user
             MYSQL_PASSWORD: pass
         ports:
@@ -34,45 +34,36 @@ services:
         volumes:
             - db-data:/var/lib/mysql
         networks:
-            - qpos-network
+            - sdcgh-pharmacy-pos-network
 
     nginx:
         image: nginx:alpine
-        container_name: qpos-nginx
+        container_name: sdcgh-pharmacy-pos-nginx
         restart: unless-stopped
         ports:
-            - "80:80" # HTTP port
-            # - "443:443" # Uncomment this for HTTPS (SSL) support
+            - "8080:80"
         volumes:
             - .:/var/www:cached
             - ./docker-compose/nginx:/etc/nginx/conf.d
         depends_on:
             - app
+        labels:
+            - "traefik.enable=true"
+            - "traefik.docker.network=debian_traefik-network"
+            - "traefik.http.routers.pharmacy.rule=Host(`sdgh.info`) || Host(`www.sdgh.info`)"
+            - "traefik.http.routers.pharmacy.entrypoints=websecure"
+            - "traefik.http.routers.pharmacy.tls=true"
+            - "traefik.http.routers.pharmacy.tls.certresolver=letsencrypt"
+            - "traefik.http.services.pharmacy.loadbalancer.server.port=80"
         networks:
-            - qpos-network
-
-    node:
-        # Optional platform flag for Mac Silicon (M1/M2/M3)
-        platform: linux/amd64
-        build:
-            context: .
-            dockerfile: Dockerfile.node
-        image: qpos-node
-        container_name: qpos-node
-        ports:
-            - "3000:3000"
-            - "3001:3001"
-        restart: unless-stopped
-        working_dir: /var/www
-        volumes:
-            - ./:/var/www
-            - /var/www/node_modules
-        networks:
-            - qpos-network
+            - sdcgh-pharmacy-pos-network
+            - debian_traefik-network
 
 networks:
-    qpos-network:
+    sdcgh-pharmacy-pos-network:
         driver: bridge
+    debian_traefik-network:
+        external: true
 
 volumes:
     db-data:

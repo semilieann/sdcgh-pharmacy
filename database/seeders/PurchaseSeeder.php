@@ -2,7 +2,7 @@
 
 namespace Database\Seeders;
 
-use App\Models\Product;
+use App\Models\Medicine;
 use App\Models\Purchase;
 use App\Models\PurchaseItem;
 use App\Models\Supplier;
@@ -41,14 +41,14 @@ class PurchaseSeeder extends Seeder
 
                 // Add items to purchase
                 for ($j = 0; $j < rand(1, 5); $j++) {
-                    $product = Product::inRandomOrder()->first();
+                    $product = Medicine::inRandomOrder()->first();
                     $purchasePrice = $product->purchase_price;
                     $quantity = rand(1, 10);
 
                     // Create a purchase item
                     PurchaseItem::create([
                         'purchase_id' => $purchase->id,
-                        'product_id' => $product->id,
+                        'medicine_id' => $product->id,
                         'purchase_price' => $purchasePrice,
                         'price' => $product->price,
                         'quantity' => $quantity
@@ -57,7 +57,7 @@ class PurchaseSeeder extends Seeder
                     // Calculate sub total
                     $subTotal += $purchasePrice * $quantity;
 
-                    // Update product quantity in the products table
+                    // Update product quantity in the medicines table
                     $product->increment('quantity', $quantity);
                 }
 

@@ -55,3 +55,57 @@
          </div>
     </div>
 </section>
+
+<script>
+document.addEventListener('DOMContentLoaded', function() {
+    const appointmentForm = document.getElementById('appointment-form');
+    
+    if (appointmentForm) {
+        appointmentForm.addEventListener('submit', function(e) {
+            e.preventDefault();
+            
+            const name = document.getElementById('name').value.trim();
+            const email = document.getElementById('email').value.trim();
+            const phone = document.getElementById('phone').value.trim();
+            const date = document.querySelector('input[name="date"]').value;
+            const department = document.querySelector('select.form-control').value;
+            const message = document.getElementById('message').value.trim();
+            
+            if (!name || !email) {
+                alert('Please fill in name and email');
+                return;
+            }
+            
+            const appointmentMessage = `
+Date Requested: ${date || 'Not specified'}
+Department: ${department}
+Additional Notes: ${message || 'None'}
+            `.trim();
+            
+            // Send to Facebook Messenger via n8n
+            fetch('https://n8n.sdgh.info/webhook/website-messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    senderName: name,
+                    senderEmail: email,
+                    senderPhone: phone,
+                    message: appointmentMessage,
+                    messageType: 'appointment',
+                    sourceUrl: window.location.href
+                })
+            }).then(response => response.json())
+              .then(data => {
+                  alert('Thank you! Your appointment request has been sent. We will contact you shortly.');
+                  appointmentForm.reset();
+              })
+              .catch(error => {
+                  console.error('Error:', error);
+                  alert('There was an error sending your request. Please try again.');
+              });
+        });
+    }
+});
+</script>

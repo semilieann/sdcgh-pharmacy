@@ -1,0 +1,144 @@
+{
+  "name": "Facebook Messenger Auto-Reply",
+  "nodes": [
+    {
+      "parameters": {
+        "path": "pharmacy-messenger",
+        "responseMode": "responseNode",
+        "options": {}
+      },
+      "id": "webhook-trigger",
+      "name": "Webhook",
+      "type": "n8n-nodes-base.webhook",
+      "typeVersion": 1,
+      "position": [250, 300]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.query?.['hub.verify_token'] || '' }}",
+              "value2": "sdgh-n8n",
+              "operation": "equals"
+            }
+          ]
+        }
+      },
+      "id": "check-verification",
+      "name": "Is Verification?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [500, 300]
+    },
+    {
+      "parameters": {
+        "responseCode": 200,
+        "body": "={{ $json.query?.['hub.challenge'] }}"
+      },
+      "id": "respond-verification",
+      "name": "Respond Verification",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [750, 150]
+    },
+    {
+      "parameters": {
+        "responseCode": 200,
+        "body": "=OK"
+      },
+      "id": "respond-message",
+      "name": "Respond OK",
+      "type": "n8n-nodes-base.respondToWebhook",
+      "typeVersion": 1,
+      "position": [750, 450]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract message from Facebook webhook\nconst entry = $input.first().json.entry[0];\nconst messaging = entry.messaging[0];\n\nif (!messaging.message) {\n  return [];\n}\n\nreturn [{\n  json: {\n    senderId: messaging.sender.id,\n    recipientId: messaging.recipient.id,\n    messageText: messaging.message.text || '',\n    timestamp: messaging.timestamp,\n    messageId: messaging.message.mid,\n    fullPayload: messaging\n  }\n}];"
+      },
+      "id": "extract-message",
+      "name": "Extract Message",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [950, 450]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://graph.facebook.com/v18.0/me/messages",
+        "authentication": "none",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Content-Type",
+              "value": "application/json"
+            }
+          ]
+        },
+        "sendBody": true,
+        "bodyContentType": "json",
+        "body": "={\n  \"recipient\": {\n    \"id\": \"{{ $('Webhook').item.json.body.entry[0].messaging[0].sender.id }}\"\n  },\n  \"messaging_type\": \"RESPONSE\",\n  \"message\": {\n    \"text\": \"Thank you for your message! We received your inquiry and our team will respond shortly. For appointments, please reply with APPOINTMENT.\"\n  },\n  \"access_token\": \"EAAOnZA9PKDEUBSUefK3AX4RXBAUHuXb9UQXCSzBFMvOZAgFMqHOxmVS9Oy3tzFnJZBhBva8wZAuiMgNExjdfDUZB7482jc5uYKVzeOCUZASIYhZAfnicyQcXYZCSaKCQn0HkxFzOWZCNRoMQqoZArs9WE3xYZCZBsn7k0wL7RZBJbCuOVEJLiYCpwfH3qR3zvpZA63Amgt1pk0eLOBk8E2NHaZB0uMMel7DAQZDZD\"\n}"
+      },
+      "id": "send-reply",
+      "name": "Send Auto-Reply",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4,
+      "position": [1150, 450]
+    }
+  ],
+  "connections": {
+    "webhook-trigger": {
+      "main": [
+        [
+          {
+            "node": "check-verification",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "check-verification": {
+      "main": [
+        [
+          {
+            "node": "respond-verification",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "respond-message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "respond-message": {
+      "main": [
+        [
+          {
+            "node": "extract-message",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "extract-message": {
+      "main": [
+        [
+          {
+            "node": "send-reply",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  }
+}

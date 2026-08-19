@@ -308,7 +308,7 @@
                 </div>
                 <div class="hotline-text">
                     <small>Hotline:</small>
-                    <strong>+63 (075) 542-6610</strong>
+                    <strong>+63 (075) 529-2295</strong>
                 </div>
             </div>
             <a href="<?php echo e(route('frontend.appointment')); ?>" class="sdcgh-appt-btn">

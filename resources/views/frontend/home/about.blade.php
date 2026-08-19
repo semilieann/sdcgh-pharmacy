@@ -235,7 +235,7 @@
                     </p>
                     <p style="color: #666; margin-bottom: 15px;">
                         <strong>Phone:</strong><br>
-                        <a href="tel:+63075542661" style="color: #0066b2; text-decoration: none;">+63 (075) 542-6610</a>
+                        <a href="tel:+63075292295" style="color: #0066b2; text-decoration: none;">+63 (075) 529-2295</a>
                     </p>
                 </div>
             </div>

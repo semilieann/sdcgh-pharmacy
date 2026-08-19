@@ -187,13 +187,165 @@
     </div>
 </section>
 
+
+<div class="landing-chatbot" id="landing-chatbot">
+    <div class="landing-chatbot-panel" aria-live="polite">
+        <!-- Messenger-style header -->
+        <div class="landing-chatbot-head">
+            <div class="landing-chatbot-head-avatar">🏥</div>
+            <div class="landing-chatbot-head-info">
+                <strong>Sto. Niño De Casipit Hospital</strong>
+                <div class="landing-chatbot-head-status">
+                    <span class="landing-chatbot-head-dot"></span>
+                    <span>Active now</span>
+                </div>
+            </div>
+        </div>
+        <div class="landing-chatbot-messages" id="landing-chatbot-messages">
+            <div class="landing-chatbot-msg bot">
+                Hello! How can we assist you today?
+            </div>
+        </div>
+        <div class="landing-chatbot-hints">
+            <button type="button" class="landing-chatbot-hint" data-hint="What are your contact details?">Contact info</button>
+            <button type="button" class="landing-chatbot-hint" data-hint="How do I make an appointment?">Appointment</button>
+        </div>
+        <div class="landing-chatbot-messenger-btn-container">
+            <a href="<?php echo e(readConfig('messenger_link')); ?>" target="_blank" rel="noopener noreferrer" class="landing-chatbot-messenger-btn">
+                <i class="fa fa-facebook-messenger"></i> Message us on Messenger
+            </a>
+        </div>
+        <form class="landing-chatbot-form" id="landing-chatbot-form">
+            <label for="landing-chatbot-input" class="sr-only" style="position:absolute;left:-9999px;">Chat message</label>
+            <input
+                type="text"
+                id="landing-chatbot-input"
+                class="landing-chatbot-input"
+                placeholder="Type a message..."
+                autocomplete="off"
+            >
+            <!-- Messenger send icon -->
+            <button type="submit" class="landing-chatbot-send" aria-label="Send">
+                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <path d="M22 2L11 13" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                    <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
+                </svg>
+            </button>
+        </form>
+    </div>
+    <!-- Messenger toggle button -->
+    <button type="button" class="landing-chatbot-toggle" id="landing-chatbot-toggle" aria-label="Open chat">
+        <span id="landing-chatbot-toggle-icon">
+            <i class="fa fa-facebook-messenger" style="font-size: 28px; color: white;"></i>
+        </span>
+    </button>
+</div>
+
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        var root = document.getElementById('landing-chatbot');
+        if (!root) return;
+
+        var toggle = document.getElementById('landing-chatbot-toggle');
+        var form = document.getElementById('landing-chatbot-form');
+        var input = document.getElementById('landing-chatbot-input');
+        var messages = document.getElementById('landing-chatbot-messages');
+        var hints = root.querySelectorAll('.landing-chatbot-hint');
+
+        function appendMessage(role, text) {
+            var node = document.createElement('div');
+            node.className = 'landing-chatbot-msg ' + role;
+            node.textContent = text;
+            messages.appendChild(node);
+            messages.scrollTop = messages.scrollHeight;
+        }
+
+        function buildReply(userText) {
+            var q = userText.toLowerCase();
+            
+            if (q.includes('message') || q.includes('chat')) {
+                return 'Feel free to message us on Messenger anytime. We are here to help! Click the button to continue on Messenger.';
+            }
+            if (q.includes('contact') || q.includes('phone') || q.includes('email')) {
+                return 'You can reach us at +63 (075) 542-6610 or info@sgh.com';
+            }
+            if (q.includes('appoint') || q.includes('book')) {
+                return 'To book an appointment, click the Appointment button in the top menu or call us at +63 (075) 542-6610.';
+            }
+            return 'Thanks for your message! For faster assistance, please message us directly on Messenger.';
+        }
+
+        toggle.addEventListener('click', function () {
+            var open = root.classList.toggle('is-open');
+            if (open) {
+                input.focus();
+            }
+        });
+
+        form.addEventListener('submit', function (event) {
+            event.preventDefault();
+            var text = input.value.trim();
+            if (!text) return;
+
+            appendMessage('user', text);
+            input.value = '';
+
+            // Send message to Facebook Messenger via n8n
+            fetch('https://n8n.sdgh.info/webhook/website-messages', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json'
+                },
+                body: JSON.stringify({
+                    senderName: 'Pharmacy Website Visitor',
+                    senderEmail: 'pharmacy-visitor@website.local',
+                    senderPhone: '',
+                    message: text,
+                    messageType: 'chat',
+                    sourceUrl: window.location.href
+                })
+            }).catch(function(error) {
+                console.error('Error sending to Messenger:', error);
+            });
+
+            window.setTimeout(function () {
+                appendMessage('bot', buildReply(text));
+            }, 250);
+        });
+
+        hints.forEach(function (hint) {
+            hint.addEventListener('click', function () {
+                input.value = hint.getAttribute('data-hint') || '';
+                form.dispatchEvent(new Event('submit', { cancelable: true }));
+            });
+        });
+    });
+</script>
+
 <style>
-    .landing-chatbot {
+    .messenger-floating-button {
         position: fixed;
-        right: 24px;
-        bottom: 24px;
+        right: 20px;
+        bottom: 96px;
+        width: 60px;
+        height: 60px;
+        background: linear-gradient(135deg, #0084ff 0%, #00c2ff 100%);
+        border-radius: 50%;
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        color: #fff;
+        font-size: 30px;
+        box-shadow: 0 12px 26px rgba(0, 132, 255, 0.35);
         z-index: 9999;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
+        text-decoration: none;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+    }
+
+    .messenger-floating-button:hover {
+        transform: translateY(-2px) scale(1.03);
+        box-shadow: 0 16px 30px rgba(0, 132, 255, 0.45);
+        color: #fff;
     }
 
     /* Messenger gradient toggle button */
@@ -355,6 +507,40 @@
         color: #fff;
     }
 
+    /* Messenger button container and link */
+    .landing-chatbot-messenger-btn-container {
+        padding: 10px 12px;
+        background: #f0f2f5;
+        border-top: 1px solid #e5e7eb;
+        display: flex;
+        justify-content: center;
+    }
+
+    .landing-chatbot-messenger-btn {
+        display: inline-flex;
+        align-items: center;
+        gap: 8px;
+        background: linear-gradient(135deg, #0084FF 0%, #0084FF 100%);
+        color: white;
+        padding: 10px 20px;
+        border-radius: 20px;
+        text-decoration: none;
+        font-weight: 600;
+        font-size: 0.875rem;
+        transition: transform 0.2s ease, box-shadow 0.2s ease;
+        box-shadow: 0 2px 8px rgba(0, 132, 255, 0.3);
+    }
+
+    .landing-chatbot-messenger-btn:hover {
+        transform: translateY(-1px);
+        box-shadow: 0 4px 12px rgba(0, 132, 255, 0.4);
+        color: white;
+    }
+
+    .landing-chatbot-messenger-btn i {
+        font-size: 1.1rem;
+    }
+
     /* Input row */
     .landing-chatbot-form {
         padding: 10px 12px;
@@ -402,6 +588,13 @@
 
     .landing-chatbot-send:hover { background: #006FD6; }
 
+    .landing-chatbot {
+        position: fixed;
+        right: 20px;
+        bottom: 20px;
+        z-index: 9999;
+    }
+
     @media (max-width: 767px) {
         .landing-chatbot {
             right: 12px;
@@ -413,135 +606,6 @@
         }
     }
 </style>
-
-<div class="landing-chatbot" id="landing-chatbot">
-    <div class="landing-chatbot-panel" aria-live="polite">
-        <!-- Messenger-style header -->
-        <div class="landing-chatbot-head">
-            <div class="landing-chatbot-head-avatar">🏥</div>
-            <div class="landing-chatbot-head-info">
-                <strong>SDCG Assistant</strong>
-                <div class="landing-chatbot-head-status">
-                    <span class="landing-chatbot-head-dot"></span>
-                    <span>Active now</span>
-                </div>
-            </div>
-        </div>
-        <div class="landing-chatbot-messages" id="landing-chatbot-messages">
-            <div class="landing-chatbot-msg bot">
-                Hello! I am your SDCG landing page assistant. How can I help you today?
-            </div>
-        </div>
-        <div class="landing-chatbot-hints">
-            <button type="button" class="landing-chatbot-hint" data-hint="What are your visiting hours?">Visiting hours</button>
-            <button type="button" class="landing-chatbot-hint" data-hint="How do I contact the hospital?">Contact info</button>
-            <button type="button" class="landing-chatbot-hint" data-hint="Which departments do you have?">Departments</button>
-        </div>
-        <form class="landing-chatbot-form" id="landing-chatbot-form">
-            <label for="landing-chatbot-input" class="sr-only" style="position:absolute;left:-9999px;">Chat message</label>
-            <input
-                type="text"
-                id="landing-chatbot-input"
-                class="landing-chatbot-input"
-                placeholder="Aa"
-                autocomplete="off"
-            >
-            <!-- Messenger send icon -->
-            <button type="submit" class="landing-chatbot-send" aria-label="Send">
-                <svg width="18" height="18" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
-                    <path d="M22 2L11 13" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                    <path d="M22 2L15 22L11 13L2 9L22 2Z" stroke="white" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"/>
-                </svg>
-            </button>
-        </form>
-    </div>
-    <!-- Messenger lightning bolt toggle -->
-    <button type="button" class="landing-chatbot-toggle" id="landing-chatbot-toggle" aria-label="Open chat assistant">
-        <span id="landing-chatbot-toggle-icon">
-            <svg width="28" height="28" viewBox="0 0 28 28" fill="none" xmlns="http://www.w3.org/2000/svg">
-                <path d="M14 2C7.373 2 2 7.07 2 13.3c0 3.44 1.613 6.52 4.154 8.6V26l3.79-2.08C11.2 24.29 12.57 24.5 14 24.5c6.627 0 12-5.07 12-11.2C26 7.07 20.627 2 14 2z" fill="white"/>
-                <path d="M7.5 17L13 10.5l3 3.5 5.5-4.5" stroke="#0084FF" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
-            </svg>
-        </span>
-    </button>
-</div>
-
-<script>
-    document.addEventListener('DOMContentLoaded', function () {
-        var root = document.getElementById('landing-chatbot');
-        if (!root) {
-            return;
-        }
-
-        var toggle = document.getElementById('landing-chatbot-toggle');
-        var toggleIcon = document.getElementById('landing-chatbot-toggle-icon');
-        var form = document.getElementById('landing-chatbot-form');
-        var input = document.getElementById('landing-chatbot-input');
-        var messages = document.getElementById('landing-chatbot-messages');
-        var hints = root.querySelectorAll('.landing-chatbot-hint');
-
-        function appendMessage(role, text) {
-            var node = document.createElement('div');
-            node.className = 'landing-chatbot-msg ' + role;
-            node.textContent = text;
-            messages.appendChild(node);
-            messages.scrollTop = messages.scrollHeight;
-        }
-
-        function buildReply(userText) {
-            var q = userText.toLowerCase();
-
-            if (q.includes('hour') || q.includes('open') || q.includes('schedule')) {
-                return 'Our regular schedule is Monday to Sunday, 6:00 AM to 10:00 PM. For urgent care, please call our hotline.';
-            }
-
-            if (q.includes('contact') || q.includes('phone') || q.includes('email')) {
-                return 'You can reach us at +63 (075) 542-6610 or email info@sgh.com.';
-            }
-
-            if (q.includes('department') || q.includes('service') || q.includes('doctor')) {
-                return 'We have Medical, Nursing, Pharmacy and Supply, Finance and Admin, Laboratory and Imaging, and Support Services departments.';
-            }
-
-            if (q.includes('appointment') || q.includes('book')) {
-                return 'To book an appointment, click the Make an appointment button in the top menu.';
-            }
-
-            return 'Thanks for your message. I can help with visiting hours, departments, contact info, and appointment guidance.';
-        }
-
-        toggle.addEventListener('click', function () {
-            var open = root.classList.toggle('is-open');
-            toggleIcon.textContent = open ? '✕' : '💬';
-            toggle.setAttribute('aria-label', open ? 'Close chat assistant' : 'Open chat assistant');
-            if (open) {
-                input.focus();
-            }
-        });
-
-        form.addEventListener('submit', function (event) {
-            event.preventDefault();
-            var text = input.value.trim();
-            if (!text) {
-                return;
-            }
-
-            appendMessage('user', text);
-            input.value = '';
-
-            window.setTimeout(function () {
-                appendMessage('bot', buildReply(text));
-            }, 250);
-        });
-
-        hints.forEach(function (hint) {
-            hint.addEventListener('click', function () {
-                input.value = hint.getAttribute('data-hint') || '';
-                form.dispatchEvent(new Event('submit', { cancelable: true }));
-            });
-        });
-    });
-</script>
 
 <?php $__env->stopSection(); ?>
 
