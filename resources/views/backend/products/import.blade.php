@@ -47,4 +47,21 @@
 @endpush
 @push('script')
 <script src="{{ asset('js/image-field.js') }}"></script>
+<script>
+  // Update file input label with selected filename
+  document.addEventListener('DOMContentLoaded', function() {
+    const fileInput = document.getElementById('exampleInputFile');
+    const fileLabel = document.querySelector('.custom-file-label');
+    
+    if (fileInput && fileLabel) {
+      fileInput.addEventListener('change', function() {
+        if (this.files && this.files.length > 0) {
+          fileLabel.textContent = this.files[0].name;
+        } else {
+          fileLabel.textContent = 'Choose file';
+        }
+      });
+    }
+  });
+</script>
 @endpush

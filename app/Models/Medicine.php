@@ -16,6 +16,7 @@ class Medicine extends Model
     protected $fillable = [
         'image',
         'name',
+        'generic_name',
         'slug',
         'sku',
         'batch_number',

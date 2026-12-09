@@ -20,6 +20,13 @@
               value="{{ old('name', $medicine->name) }}" required>
           </div>
           <div class="mb-3 col-md-6">
+            <label for="generic_name" class="form-label">
+              Generic Name
+            </label>
+            <input type="text" class="form-control" placeholder="Enter generic name" name="generic_name"
+              value="{{ old('generic_name', $medicine->generic_name) }}">
+          </div>
+          <div class="mb-3 col-md-6">
             <label for="sku" class="form-label">
               Sku
               <span class="text-danger">*</span>

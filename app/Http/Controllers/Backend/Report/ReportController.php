@@ -81,118 +81,205 @@ class ReportController extends Controller
 
         return view('backend.reports.sale-summery', $data);
     }
-    function inventoryReport(Request $request)
-    {
-
-        abort_if(!auth()->user()->can('reports_inventory'), 403);
-        if ($request->ajax()) {
-            $products = Product::latest()->active()->get();
-            return DataTables::of($products)
-                ->addIndexColumn()
-                ->addColumn('name', fn($data) => $data->name)
-                ->addColumn('sku', fn($data) => $data->sku)
-                ->addColumn(
-                    'price',
-                    fn($data) => $data->discounted_price .
-                        ($data->price > $data->discounted_price
-                            ? '<br><del>' . $data->price . '</del>'
-                            : '')
-                )
-                ->addColumn('quantity', fn($data) => $data->quantity . ' ' . optional($data->unit)->short_name)
-                ->rawColumns(['name', 'sku', 'price', 'quantity', 'status'])
-                ->toJson();
-        }
-        return view('backend.reports.inventory');
+   public function inventoryReport(Request $request)
+{
+    abort_if(!auth()->user()->can('reports_inventory'), 403);
+ 
+    if ($request->ajax()) {
+        $medicines = Medicine::with(['batchStocks', 'unit'])
+            ->latest()
+            ->get();
+ 
+        return DataTables::of($medicines)
+            ->addIndexColumn()
+            ->addColumn('name', fn($medicine) => $medicine->name)
+            ->addColumn('sku', fn($medicine) => $medicine->sku)
+            ->addColumn('price', function ($medicine) {
+                $price = $medicine->getAttribute('discounted_price');
+                $regularPrice = $medicine->getAttribute('price');
+                $displayPrice = $price ?? $regularPrice ?? '';
+ 
+                if (
+                    $regularPrice !== null &&
+                    $displayPrice !== '' &&
+                    (float) $regularPrice > (float) $displayPrice
+                ) {
+                    return $displayPrice . '<br><del>' . $regularPrice . '</del>';
+                }
+ 
+                return $displayPrice;
+            })
+            ->addColumn('quantity', function ($medicine) {
+                $quantity = $medicine->batchStocks->sum('quantity');
+                $unit = optional($medicine->unit)->short_name;
+ 
+                return $quantity . ($unit ? ' ' . $unit : '');
+            })
+            ->rawColumns(['price'])
+            ->toJson();
     }
+ 
+    return view('backend.reports.inventory');
+}
 
-    public function batchStockReport(Request $request)
-    {
-        abort_if(!auth()->user()->can('reports_inventory'), 403);
-        
-        if ($request->ajax() || $request->wantsJson() || $request->has('search') || $request->has('filter')) {
-            $batchStocks = BatchStock::with(['medicine' => function ($query) {
-                $query->select('id', 'name', 'sku', 'unit_id');
-            }])->active();
 
-            // Filter by search term (product name, batch number, or expiry status)
-            if ($request->has('search') && $request->search) {
-                $search = $request->search;
-                $batchStocks->where(function($q) use ($search) {
-                    $q->where('batch_number', 'LIKE', "%{$search}%")
-                      ->orWhereHas('product', function($pq) use ($search) {
-                          $pq->where('name', 'LIKE', "%{$search}%");
-                      });
-                });
-            }
 
-            // Filter by status
-            if ($request->has('filter') && $request->filter) {
-                if ($request->filter == 'expired') {
-                    $batchStocks->expired();
-                } elseif ($request->filter == 'expiring_soon') {
-                    $batchStocks->expiringSoon();
-                } elseif ($request->filter == 'valid') {
-                    $batchStocks->inStock();
-                }
-            }
+public function batchStockReport(Request $request)
 
-            $data = $batchStocks->latest()->get();
+{
 
-            // Format data for the response
-            $formatted = $data->map(function($batch) {
-                if ($batch->isExpired()) {
-                    $status_class = 'danger';
-                    $status_text = 'EXPIRED';
-                } elseif ($batch->isExpiringSoon()) {
-                    $status_class = 'warning';
-                    $status_text = 'NEAR EXPIRY';
-                } else {
-                    $status_class = 'success';
-                    $status_text = 'VALID';
-                }
+    abort_if(!auth()->user()->can('reports_inventory'), 403);
+ 
+    if ($request->ajax() || $request->wantsJson() || $request->has('search') || $request->has('filter')) {
 
-                // Get sold quantity for this batch
-                $sold_quantity = OrderMedicine::where('batch_stock_id', $batch->id)->sum('quantity');
-                $available_quantity = $batch->quantity - $sold_quantity;
+        $batchStocks = BatchStock::with(['medicine' => function ($query) {
 
-                // Get sales history for this batch
-                $sales = OrderMedicine::where('batch_stock_id', $batch->id)
-                    ->with(['order' => function($q) {
-                        $q->select('id', 'invoice_number', 'created_at', 'customer_id');
-                    }, 'order.customer' => function($q) {
-                        $q->select('id', 'name', 'phone');
-                    }])
-                    ->get();
+            $query->select('id', 'name', 'sku', 'unit_id');
 
-                $sales_history = $sales->map(function($sale) {
-                    return [
-                        'invoice' => $sale->order->invoice_number,
-                        'customer' => $sale->order->customer ? $sale->order->customer->name : 'N/A',
-                        'quantity' => $sale->quantity,
-                        'date' => $sale->order->created_at->format('Y-m-d H:i')
-                    ];
-                })->toArray();
+        }])->active();
+ 
+        if ($request->has('search') && $request->search) {
 
-                return [
-                    'product_id' => $batch->product_id,
-                    'product_name' => $batch->product->name,
-                    'sku' => $batch->product->sku,
-                    'batch_number' => $batch->batch_number,
-                    'quantity' => $batch->quantity,
-                    'sold_quantity' => $sold_quantity,
-                    'available_quantity' => $available_quantity,
-                    'expire_date_formatted' => $batch->expire_date ? $batch->expire_date->format('Y-m-d') : 'N/A',
-                    'status_class' => $status_class,
-                    'status_text' => $status_text,
-                    'sales_history' => $sales_history
-                ];
+            $search = $request->search;
+ 
+            $batchStocks->where(function ($q) use ($search) {
+
+                $q->where('batch_number', 'LIKE', "%{$search}%")
+
+                    ->orWhereHas('medicine', function ($query) use ($search) {
+
+                        $query->where('name', 'LIKE', "%{$search}%");
+
+                    });
+
             });
 
-            return response()->json($formatted->toArray());
         }
+ 
+        if ($request->has('filter') && $request->filter) {
 
-        return view('backend.reports.batch-stock');
+            if ($request->filter == 'expired') {
+
+                $batchStocks->expired();
+
+            } elseif ($request->filter == 'expiring_soon') {
+
+                $batchStocks->expiringSoon();
+
+            } elseif ($request->filter == 'valid') {
+
+                $batchStocks->inStock();
+
+            }
+
+        }
+ 
+        $data = $batchStocks->latest()->get();
+ 
+        $formatted = $data->map(function ($batch) {
+
+            if ($batch->isExpired()) {
+
+                $status_class = 'danger';
+
+                $status_text = 'EXPIRED';
+
+            } elseif ($batch->isExpiringSoon()) {
+
+                $status_class = 'warning';
+
+                $status_text = 'NEAR EXPIRY';
+
+            } else {
+
+                $status_class = 'success';
+
+                $status_text = 'VALID';
+
+            }
+ 
+            $sold_quantity = OrderMedicine::where('batch_stock_id', $batch->id)
+
+                ->sum('quantity');
+ 
+            $available_quantity = $batch->quantity - $sold_quantity;
+ 
+            $sales = OrderMedicine::where('batch_stock_id', $batch->id)
+
+                ->with([
+
+                    'order' => function ($q) {
+
+                        $q->select('id', 'invoice_number', 'created_at', 'customer_id');
+
+                    },
+
+                    'order.customer' => function ($q) {
+
+                        $q->select('id', 'name', 'phone');
+
+                    },
+
+                ])
+
+                ->get();
+ 
+            $sales_history = $sales->map(function ($sale) {
+
+                return [
+
+                    'invoice' => $sale->order->invoice_number,
+
+                    'customer' => $sale->order->customer ? $sale->order->customer->name : 'N/A',
+
+                    'quantity' => $sale->quantity,
+
+                    'date' => $sale->order->created_at->format('Y-m-d H:i'),
+
+                ];
+
+            })->toArray();
+ 
+            return [
+
+                'product_id' => $batch->medicine->id,
+
+                'product_name' => $batch->medicine->name,
+
+                'sku' => $batch->medicine->sku,
+
+                'batch_number' => $batch->batch_number,
+
+                'quantity' => $batch->quantity,
+
+                'sold_quantity' => $sold_quantity,
+
+                'available_quantity' => $available_quantity,
+
+                'expire_date_formatted' => $batch->expire_date
+
+                    ? $batch->expire_date->format('Y-m-d')
+
+                    : 'N/A',
+
+                'status_class' => $status_class,
+
+                'status_text' => $status_text,
+
+                'sales_history' => $sales_history,
+
+            ];
+
+        });
+ 
+        return response()->json($formatted->toArray());
+
     }
+ 
+    return view('backend.reports.batch-stock');
+
+}
+ 
 
     public function returnsReport(Request $request)
     {
@@ -279,11 +366,12 @@ class ReportController extends Controller
             ->get()
             ->map(function($medicine) {
                 $totalQty = $medicine->batchStocks->sum('quantity');
-                $soldQty = OrderMedicine::whereHas('order.medicines', function($q) use ($medicine) {
-                    // Get sold quantities for this medicine
-                })->where('medicine_id', $medicine->id)->sum('quantity');
-                $availableQty = $totalQty - $soldQty;
+                $soldQty = OrderMedicine::where('medicine_id', $medicine->id)
+                 ->sum('quantity');
                 
+                $availableQty = $totalQty - $soldQty;
+
+
                 return [
                     'id' => $medicine->id,
                     'name' => $medicine->name,
@@ -328,3 +416,4 @@ class ReportController extends Controller
         return view('backend.inventory.global-stock-overview', $data);
     }
 }
+?>
