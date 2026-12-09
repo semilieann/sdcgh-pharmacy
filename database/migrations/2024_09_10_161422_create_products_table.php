@@ -21,7 +21,7 @@ return new class extends Migration
             $table->string('slug')->unique();
             $table->string('sku')->unique();
             $table->text('description')->nullable();
-            $table->foreignIdForC(Category::class)->nullable()->constrained()->nullOnDelete();
+            $table->foreignIdFor(Category::class)->nullable()->constrained()->nullOnDelete();
             $table->foreignIdForB(Brand::class)->nullable()->constrained()->nullOnDelete();
             $table->foreignIdFor(Unit::class)->nullable()->constrained()->nullOnDelete();
             $table->double('price',10,2)->default(0);
