@@ -39,9 +39,12 @@ class ServiceController extends Controller
             'is_active' => 'boolean'
         ]);
 
+        $validated['is_active'] = $request->boolean('is_active');
+        $validated['order'] = $validated['order'] ?? 0;
+
         Service::create($validated);
 
-        return redirect()->route('backend.services.index')
+        return redirect()->route('backend.admin.services.index')
             ->with('success', 'Service created successfully!');
     }
 
@@ -75,9 +78,12 @@ class ServiceController extends Controller
             'is_active' => 'boolean'
         ]);
 
+        $validated['is_active'] = $request->boolean('is_active');
+        $validated['order'] = $validated['order'] ?? 0;
+
         $service->update($validated);
 
-        return redirect()->route('backend.services.index')
+        return redirect()->route('backend.admin.services.index')
             ->with('success', 'Service updated successfully!');
     }
 
@@ -88,7 +94,7 @@ class ServiceController extends Controller
     {
         $service->delete();
 
-        return redirect()->route('backend.services.index')
+        return redirect()->route('backend.admin.services.index')
             ->with('success', 'Service deleted successfully!');
     }
 
