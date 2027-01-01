@@ -239,7 +239,12 @@ class AuthController extends Controller
                     'name' => $findUser->name,
                 ];
 
-                Mail::to($findUser->email)->send(new PasswordReset($mailData));
+                try {
+                    Mail::to($findUser->email)->send(new PasswordReset($mailData));
+                } catch (\Throwable $e) {
+                    \Log::error('Password reset email failed: ' . $e->getMessage());
+                    return back()->withInput()->with('error', 'We could not send the reset code right now. Please try again later or contact the administrator.');
+                }
 
                 return redirect()->route('password.reset')->with('success', 'Check your inbox for otp code');
             } else {
@@ -270,7 +275,12 @@ class AuthController extends Controller
                 'otp' => $otp,
                 'name' => $user->name,
             ];
-            Mail::to($findUser->email)->send(new PasswordReset($mailData));
+            try {
+                Mail::to($findUser->email)->send(new PasswordReset($mailData));
+            } catch (\Throwable $e) {
+                \Log::error('Password reset email failed: ' . $e->getMessage());
+                return back()->with('error', 'We could not resend the code right now. Please try again later.');
+            }
 
             return back()->with('success', 'Otp resent successfully');
         } else {

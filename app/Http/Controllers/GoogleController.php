@@ -33,6 +33,7 @@ class GoogleController extends Controller
                     $findUserEmail->update([
                         'google_id' => $user->id,
                     ]);
+                    $newUser = $findUserEmail;
                 } else {
                     $newUser = User::create([
                         'name' => $user->name,
