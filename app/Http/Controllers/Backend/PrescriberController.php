@@ -29,7 +29,7 @@ class PrescriberController extends Controller
             return DataTables::of($prescribers)
                 ->addIndexColumn()
                 ->addColumn('image', fn($data) => $data->image 
-                    ? '<img src="' . asset('storage/' . $data->image) . '" alt="' . $data->name . '" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">'
+                    ? '<img src="' . uploadUrl($data->image) . '" alt="' . $data->name . '" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">'
                     : '')
                 ->addColumn('status', fn($data) => $data->status
                     ? '<span class="badge bg-success">Active</span>'

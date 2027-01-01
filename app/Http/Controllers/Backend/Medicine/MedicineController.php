@@ -41,7 +41,7 @@ class MedicineController extends Controller
                 ->addColumn('checkbox', function($data) {
                     return '<input type="checkbox" class="row-checkbox" value="' . $data->id . '">';
                 })
-                ->addColumn('image', fn($data) => '<img src="' . asset('storage/' . $data->image) . '" loading="lazy" alt="' . $data->name . '" class="img-thumb img-fluid" onerror="this.onerror=null; this.src=\'' . asset('assets/images/no-image.png') . '\';" height="80" width="60" />')
+                ->addColumn('image', fn($data) => '<img src="' . uploadUrl($data->image) . '" loading="lazy" alt="' . $data->name . '" class="img-thumb img-fluid" onerror="this.onerror=null; this.src=\'' . asset('assets/images/no-image.png') . '\';" height="80" width="60" />')
                 ->addColumn('name', fn($data) => $data->name)
                 ->addColumn('generic_name', fn($data) => $data->generic_name ?? '-')
                 ->addColumn('batch_number', function($data) {

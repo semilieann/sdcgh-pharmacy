@@ -28,7 +28,7 @@ class BrandController extends Controller
             $brands = Brand::with('category')->latest()->get();
             return DataTables::of($brands)
                 ->addIndexColumn()
-                ->addColumn('image', fn($data) => '<img src="' . asset('storage/' . $data->image) . '" loading="lazy" alt="' . $data->name . '" class="img-thumb img-fluid" onerror="this.onerror=null; this.src=\'' . asset('assets/images/no-image.png') . '\';" height="80" width="60" />')
+                ->addColumn('image', fn($data) => '<img src="' . uploadUrl($data->image) . '" loading="lazy" alt="' . $data->name . '" class="img-thumb img-fluid" onerror="this.onerror=null; this.src=\'' . asset('assets/images/no-image.png') . '\';" height="80" width="60" />')
                 ->addColumn('name', fn($data) => $data->name)
                 ->addColumn('generic_name', fn($data) => $data->generic_name ?? '-')
                 ->addColumn('category', fn($data) => optional($data->category)->name ?? '-')

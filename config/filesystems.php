@@ -16,6 +16,13 @@ return [
     'default' => env('FILESYSTEM_DISK', 'local'),
 
     /*
+    | Disk used for user uploads (medicine, doctor, user, brand, category images).
+    | Locally this is the 'public' disk. On Laravel Cloud set UPLOAD_DISK to the
+    | disk name of the attached Object Storage bucket so uploads survive deploys.
+    */
+    'uploads' => env('UPLOAD_DISK', 'public'),
+
+    /*
     |--------------------------------------------------------------------------
     | Filesystem Disks
     |--------------------------------------------------------------------------

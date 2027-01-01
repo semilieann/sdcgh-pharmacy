@@ -54,6 +54,22 @@ class FileHandler
 
     public function secureUnlink($path)
     {
+        if ($path == null || $path === '') {
+            return false;
+        }
+
+        $disk = config('filesystems.uploads', 'public');
+
+        // Files on a Cloud bucket (or any non-local disk)
+        if ($disk !== 'public') {
+            try {
+                return Storage::disk($disk)->delete(ltrim($path, '/'));
+            } catch (\Throwable $e) {
+                \Log::warning('Could not delete upload ' . $path . ': ' . $e->getMessage());
+                return false;
+            }
+        }
+
         $deleted = false;
         $absolute_path = storage_path() . '/app/public/' . $path;
 
@@ -76,24 +92,32 @@ class FileHandler
     {
         $file_name = time() . "_" . $file->getClientOriginalName();
 
-        // Strip leading '/public' since we store on the 'public' disk (root: storage/app/public)
-        $diskPath = preg_replace('#^/public#', '', $path);
+        // Strip leading '/public' since paths are stored relative to the disk root
+        $diskPath = ltrim(preg_replace('#^/public#', '', $path), '/');
+        $relativePath = $diskPath . '/' . $file_name;
 
-        $file->storeAs(ltrim($diskPath, '/'), $file_name, 'public');
+        $disk = config('filesystems.uploads', 'public');
 
-        // Also copy to public/storage/ for Azure (symlinks not supported)
-        $relativePath = ltrim($diskPath, '/') . '/' . $file_name;
+        // Cloud bucket: store there and we are done (survives deployments)
+        if ($disk !== 'public') {
+            $file->storeAs($diskPath, $file_name, $disk);
+            return $relativePath;
+        }
+
+        $file->storeAs($diskPath, $file_name, 'public');
+
+        // Also copy to public/storage/ for hosts without symlinks (Azure)
         $sourcePath = storage_path('app/public/' . $relativePath);
         $destPath = public_path('storage/' . $relativePath);
         $destDir = dirname($destPath);
         if (!is_dir($destDir)) {
             mkdir($destDir, 0755, true);
         }
-        if (file_exists($sourcePath)) {
+        if (file_exists($sourcePath) && realpath($sourcePath) !== realpath($destPath)) {
             copy($sourcePath, $destPath);
         }
 
-        // Return path relative to storage/app/public (e.g. 'media/medicines/filename.jpg')
+        // Return path relative to the disk root (e.g. 'media/medicines/filename.jpg')
         return $relativePath;
     }
 }

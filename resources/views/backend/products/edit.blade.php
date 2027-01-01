@@ -156,7 +156,7 @@
             <div class="image-upload-container" id="imageUploadContainer">
               <input type="file" class="form-control" name="medicine_image" id="thumbnailInput" accept="image/*" style="display: none;">
               <div class="thumb-preview" id="thumbPreviewContainer">
-                <img src="{{ asset('storage/' . $medicine->image) }}" alt="Thumbnail Preview"
+                <img src="{{ uploadUrl($medicine->image) }}" alt="Thumbnail Preview"
                   class="img-thumbnail" id="thumbnailPreview" onerror="this.onerror=null; this.src='{{ asset('assets/images/no-image.png') }}'">
                 <div class="upload-text d-none">
                   <i class="fas fa-plus-circle"></i>

@@ -54,7 +54,7 @@
                         <!-- Doctor Image -->
                         <div style="position: relative; height: 300px; overflow: hidden; background-color: #f0f0f0; display: flex; align-items: center; justify-content: center;">
                             @if($doctor->image)
-                                <img src="{{ asset('storage/' . $doctor->image) }}" alt="{{ $doctor->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                <img src="{{ uploadUrl($doctor->image) }}" alt="{{ $doctor->name }}" style="width: 100%; height: 100%; object-fit: cover;">
                             @else
                                 <div style="width: 100%; height: 100%; background: linear-gradient(135deg, #0066b2 0%, #004f8f 100%); display: flex; align-items: center; justify-content: center;">
                                     <i class="fa fa-user-md" style="font-size: 5rem; color: white; opacity: 0.8;"></i>

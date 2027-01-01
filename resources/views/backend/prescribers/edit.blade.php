@@ -82,7 +82,7 @@
                     @if($prescriber->image)
                         <div class="mb-2">
                             <small class="text-muted">Current Image:</small><br>
-                            <img src="{{ asset('storage/' . $prescriber->image) }}" alt="{{ $prescriber->name }}" style="max-width: 150px; max-height: 150px;">
+                            <img src="{{ uploadUrl($prescriber->image) }}" alt="{{ $prescriber->name }}" style="max-width: 150px; max-height: 150px;">
                         </div>
                     @endif
                     <input type="file" class="form-control @error('image') is-invalid @enderror" 

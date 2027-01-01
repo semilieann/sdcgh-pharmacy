@@ -5,17 +5,58 @@ use App\Models\Currency;
 use Illuminate\Support\Str;
 use Illuminate\Support\Facades\Cache;
 
+if (!function_exists('uploadDisk')) {
+    /** Name of the disk that holds user uploads (see config/filesystems.php 'uploads'). */
+    function uploadDisk()
+    {
+        return config('filesystems.uploads', 'public');
+    }
+}
+
+if (!function_exists('uploadUrl')) {
+    /** Public URL of an uploaded file, on the local public disk or the Cloud bucket. */
+    function uploadUrl($path)
+    {
+        if ($path == null || $path === '') {
+            return asset('assets/images/no-image.png');
+        }
+        $path = ltrim($path, '/');
+        $disk = uploadDisk();
+        if ($disk === 'public') {
+            return asset('storage/' . $path);
+        }
+        try {
+            return \Illuminate\Support\Facades\Storage::disk($disk)->url($path);
+        } catch (\Throwable $e) {
+            return asset('storage/' . $path);
+        }
+    }
+}
+
+if (!function_exists('uploadExists')) {
+    /** Whether an uploaded file exists. Remote buckets are not checked, to avoid a network call per image. */
+    function uploadExists($path)
+    {
+        if ($path == null || $path === '') {
+            return false;
+        }
+        $disk = uploadDisk();
+        if ($disk !== 'public') {
+            return true;
+        }
+        return \Illuminate\Support\Facades\Storage::disk('public')->exists(ltrim($path, '/'));
+    }
+}
+
 if (!function_exists('imageRecover')) {
 
     function imageRecover($path)
     {
-        if ($path == null || !\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+        if (!uploadExists($path)) {
             return asset('dist/img/default-150x150.png');
         }
 
-        $storage_link = \Illuminate\Support\Facades\Storage::url($path);
-
-        return asset($storage_link);
+        return uploadUrl($path);
     }
 }
 
@@ -23,13 +64,11 @@ if (!function_exists('imageRecoverNull')) {
 
     function imageRecoverNull($path)
     {
-        if ($path == null || !\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+        if (!uploadExists($path)) {
             return 'data:image/gif;base64,R0lGODlhAQABAAD/ACwAAAAAAQABAAACADs=';
         }
 
-        $storage_link = \Illuminate\Support\Facades\Storage::url($path);
-
-        return asset($storage_link);
+        return uploadUrl($path);
     }
 }
 
@@ -38,13 +77,11 @@ if (!function_exists('docRecover')) {
 
     function docRecover($path)
     {
-        if ($path == null || !\Illuminate\Support\Facades\Storage::disk('public')->exists($path)) {
+        if (!uploadExists($path)) {
             return null;
         }
 
-        $storage_link = \Illuminate\Support\Facades\Storage::url($path);
-
-        return asset($storage_link);
+        return uploadUrl($path);
     }
 }
 

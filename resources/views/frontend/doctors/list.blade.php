@@ -58,7 +58,7 @@
                                 overflow: hidden;
                             ">
                                 @if($doctor->image)
-                                    <img src="{{ asset('storage/' . $doctor->image) }}" alt="{{ $doctor->name }}" style="width: 100%; height: 100%; object-fit: cover;">
+                                    <img src="{{ uploadUrl($doctor->image) }}" alt="{{ $doctor->name }}" style="width: 100%; height: 100%; object-fit: cover;">
                                 @else
                                     <i class="fa fa-user-md" style="font-size: 5rem; color: white; opacity: 0.5;"></i>
                                 @endif
