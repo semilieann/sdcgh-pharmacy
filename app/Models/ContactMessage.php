@@ -14,5 +14,17 @@ class ContactMessage extends Model
         'phone',
         'email',
         'message',
+        'reply',
+        'replied_at',
+        'replied_by',
     ];
+
+    protected $casts = [
+        'replied_at' => 'datetime',
+    ];
+
+    public function repliedBy()
+    {
+        return $this->belongsTo(User::class, 'replied_by');
+    }
 }

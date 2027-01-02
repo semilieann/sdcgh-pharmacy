@@ -46,14 +46,34 @@
                 </td>
                 <td class="col-wide" data-label="Contact">
                     @if ($item->phone)
-                    <div>{{ $item->phone }}</div>
+                    <div><a href="tel:{{ preg_replace('/[^0-9+]/', '', $item->phone) }}">{{ $item->phone }}</a></div>
                     @endif
                     @if ($item->email)
                     <div>{{ $item->email }}</div>
                     @endif
                 </td>
                 @if ($tab === 'questions')
-                <td class="col-wide" data-label="Message"><div class="list-note">{{ $item->message }}</div></td>
+                <td class="col-wide" data-label="Message"><div class="list-note">{{ $item->message }}</div>
+                    @if ($canReply && $item->replied_at)
+                    <div class="reply-sent">
+                        <small>Replied {{ $item->replied_at->format('M d, Y h:i A') }}{{ $item->repliedBy ? ' by ' . $item->repliedBy->name : '' }}</small>
+                        <div class="list-note">{{ $item->reply }}</div>
+                    </div>
+                    @elseif ($canReply && $item->email)
+                    @php $key = "reply_{$item->id}"; @endphp
+                    <details class="reply" @if ($errors->has($key)) open @endif>
+                        <summary class="list-btn"><i class="fas fa-reply"></i> Reply by email</summary>
+                        <form method="POST" action="{{ route('backend.admin.appointments.messages.reply', $item) }}">
+                            @csrf
+                            <label for="{{ $key }}">Your reply to {{ $item->email }}</label>
+                            <textarea id="{{ $key }}" name="{{ $key }}" rows="5" maxlength="5000" required>{{ old($key) }}</textarea>
+                            <button type="submit" class="list-btn">Send reply</button>
+                        </form>
+                    </details>
+                    @elseif ($canReply)
+                    <small class="reply-none">No email address was given. Please call or text instead.</small>
+                    @endif
+                </td>
                 <td class="col-wide" data-label="Sent">{{ $item->created_at->format('M d, Y h:i A') }}</td>
                 @else
                 <td data-label="Preferred Schedule">{{ $item->preferred_date->format('M d, Y') }}<br>{{ $item->preferred_time }}</td>
@@ -73,3 +93,70 @@
     <div class="list-foot">{{ $requests->links() }}</div>
 </div>
 @endsection
+
+@push('style')
+<style>
+    .reply,
+    .reply-sent {
+        margin-top: 12px;
+    }
+
+    .reply summary {
+        cursor: pointer;
+        list-style: none;
+    }
+
+    .reply summary::-webkit-details-marker {
+        display: none;
+    }
+
+    .reply[open] summary {
+        display: none;
+    }
+
+    .reply label {
+        margin-bottom: 6px;
+        font-size: 13px;
+        font-weight: 400 !important;
+        color: var(--muted);
+        overflow-wrap: anywhere;
+    }
+
+    .reply textarea {
+        display: block;
+        width: 100%;
+        margin-bottom: 10px;
+        padding: 10px 12px;
+        font-size: 16px;
+        color: var(--text);
+        background: var(--surface);
+        border: 1px solid var(--line);
+        border-radius: 8px;
+    }
+
+    .reply-sent {
+        padding: 10px 12px;
+        background: var(--page);
+        border-radius: 8px;
+    }
+
+    .reply-sent small,
+    .reply-none {
+        display: block;
+        color: var(--muted);
+    }
+
+    .reply-none {
+        margin-top: 8px;
+    }
+</style>
+@endpush
+
+@push('script')
+<script>
+    // One click sends one email
+    document.querySelectorAll('.reply form').forEach((form) => {
+        form.addEventListener('submit', () => form.querySelector('button').disabled = true);
+    });
+</script>
+@endpush

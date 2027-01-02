@@ -233,6 +233,7 @@ Route::prefix('admin')->as('backend.admin.')->middleware(['admin'])->group(funct
 
     // Appointment requests from the public website
     Route::get('appointments', [AppointmentController::class, 'index'])->name('appointments.index');
+    Route::post('appointments/messages/{message}/reply', [AppointmentController::class, 'reply'])->name('appointments.messages.reply');
 
     // Services Management Routes
     Route::resource('services', ServiceController::class);
