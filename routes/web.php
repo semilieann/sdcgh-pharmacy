@@ -78,6 +78,9 @@ Route::post('/contact', [PageController::class, 'sendContactMessage'])->middlewa
 // website chat (forwards messages to n8n)
 Route::post('/chat', [ChatController::class, 'send'])->middleware('throttle:10,1')->name('frontend.chat.send');
 
+// hospital and medicine facts for the Messenger bot in n8n
+Route::get('/chat/facts', [ChatController::class, 'facts'])->middleware('throttle:60,1')->name('frontend.chat.facts');
+
 // organizational chart
 Route::get('/organizational-chart', [PageController::class, 'organizationalChart'])->name('frontend.organizational-chart');
 

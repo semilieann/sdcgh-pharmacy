@@ -48,4 +48,15 @@ class ChatController extends Controller
             'reply' => is_string($reply) ? $reply : null,
         ]);
     }
+
+    /**
+     * The same public facts as plain text, for the Messenger bot in n8n.
+     */
+    public function facts()
+    {
+        return response(ChatFactsService::build(), 200, [
+            'Content-Type' => 'text/plain; charset=UTF-8',
+            'X-Robots-Tag' => 'noindex',
+        ]);
+    }
 }
