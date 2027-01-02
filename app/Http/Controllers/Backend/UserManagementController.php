@@ -165,7 +165,7 @@ class UserManagementController extends Controller
                 'name' => 'required',
                 'email' => 'required|email|unique:users,email,' . $id,
                 'role' => 'required',
-                'password' => 'required',
+                'password' => 'nullable|string|min:6',
                 'profile_image' => ['file', new ValidImageType]
             ]);
 

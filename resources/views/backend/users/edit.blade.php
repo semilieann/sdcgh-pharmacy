@@ -40,8 +40,8 @@
                     <div class="col-lg-6">
                         <div class="form-group">
                             <label for="password" class="form-label">Login password</label>
-                            <input type="password" class="form-control" id="password" placeholder="Enter your password"
-                                name="password" value="{{ $user->password }}" required>
+                            <input type="password" class="form-control" id="password" placeholder="Leave blank to keep the current password"
+                                name="password" autocomplete="new-password">
                         </div>
                     </div>
                     <div class="col-12">
