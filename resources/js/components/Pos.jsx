@@ -548,7 +548,7 @@ export default function Pos() {
                                             )}
                                             <div className="text-center">
                                                 <img
-                                                    src={`${fullDomainWithPort}/storage/${product.image}`}
+                                                    src={product.image_url || `${fullDomainWithPort}/storage/${product.image}`}
                                                     alt={product.name}
                                                     className="mr-2 img-thumb"
                                                     onError={(e) => {

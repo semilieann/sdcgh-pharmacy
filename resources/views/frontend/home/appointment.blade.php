@@ -6,14 +6,14 @@
 @include('frontend.home.layouts.menu')
 
 <!-- BREADCRUMB -->
-<section class="breadcrumb-section" style="background-color: #f5f5f5; padding: 30px 0; margin-top: 20px;">
+<section class="breadcrumb-section" style="background-color: #f9f9f9; padding: 20px 0; margin-top: 20px;">
     <div class="container">
         <div class="row">
             <div class="col-md-12">
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb" style="background: transparent; margin-bottom: 0; padding: 0;">
                         <li class="breadcrumb-item"><a href="{{ route('frontend.home') }}" style="color: #0066b2;">Home</a></li>
-                        <li class="breadcrumb-item active" aria-current="page">Appointment</li>
+                        <li class="breadcrumb-item active" aria-current="page" style="color: #666;">Appointment</li>
                     </ol>
                 </nav>
             </div>
@@ -21,11 +21,11 @@
     </div>
 </section>
 
-<!-- PAGE BANNER -->
-<section style="padding: 0; position: relative; min-height: 300px; display: flex; align-items: center; justify-content: center; background: linear-gradient(135deg, #0066b2 0%, #004f8f 100%);">
-    <div class="container" style="position: relative; z-index: 1; text-align: center;">
-        <h1 style="color: white; font-size: 2.8rem; margin: 0; font-weight: 700;">Book an Appointment</h1>
-        <p style="color: rgba(255,255,255,0.9); font-size: 1.2rem; margin: 15px 0 0 0;">Schedule a consultation with our expert medical team</p>
+<!-- PAGE HEADER (same style as Shop page) -->
+<section style="padding: 40px 0; background: linear-gradient(135deg, #e8f4f8 0%, #f0f8ff 100%); color: #333; text-align: center;">
+    <div class="container">
+        <h1 style="font-size: 2.5rem; margin: 0; font-weight: 700; color: #333;">Book an Appointment</h1>
+        <p style="margin: 15px 0 0 0; font-size: 1.1rem; color: #666;">Schedule a consultation with our expert medical team</p>
     </div>
 </section>
 

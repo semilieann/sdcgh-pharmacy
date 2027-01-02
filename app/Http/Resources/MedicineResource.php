@@ -29,6 +29,7 @@ class MedicineResource extends JsonResource
             'name' => $this->name,
             'description' => $this->description,
             'image' => $this->image,
+            'image_url' => uploadUrl($this->image),
             'sku' => $this->sku,
             'batch_number' => $batchNumber,
             'price' => $this->price,

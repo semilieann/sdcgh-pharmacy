@@ -7,7 +7,7 @@
 @include('frontend.home.layouts.menu')
 
 <!-- BREADCRUMB -->
-<section class="breadcrumb-section" style="background-color: #f5f5f5; padding: 30px 0; margin-top: 20px;">
+<section class="breadcrumb-section" style="background-color: #f9f9f9; padding: 20px 0; margin-top: 20px;">
     <div class="container">
         <div class="row">
             <div class="col-md-12">
@@ -22,12 +22,11 @@
     </div>
 </section>
 
-<!-- PAGE TITLE WITH BANNER -->
-<section class="page-title" style="padding: 0; background-color: #f9f9f9; text-align: center; position: relative; min-height: 400px; display: flex; align-items: center; justify-content: center; background-image: url('{{ asset('frontend/assets/images/services_banner.jpg') }}'); background-size: cover; background-position: center; background-attachment: fixed;">
-    <div style="position: absolute; top: 0; left: 0; right: 0; bottom: 0; background: rgba(0, 102, 178, 0.7);"></div>
-    <div class="container" style="position: relative; z-index: 1;">
-        <h1 style="color: white; font-size: 3rem; margin: 0; font-weight: 700;">{{ $content->title ?? 'Our Services' }}</h1>
-        <p style="color: rgba(255,255,255,0.9); font-size: 1.3rem; margin: 20px 0 0 0;">{{ $content->subtitle ?? 'We Provide Complete Medical Solutions' }}</p>
+<!-- PAGE HEADER (same style as Shop page) -->
+<section style="padding: 40px 0; background: linear-gradient(135deg, #e8f4f8 0%, #f0f8ff 100%); color: #333; text-align: center;">
+    <div class="container">
+        <h1 style="font-size: 2.5rem; margin: 0; font-weight: 700; color: #333;">{{ $content->title ?? 'Our Services' }}</h1>
+        <p style="margin: 15px 0 0 0; font-size: 1.1rem; color: #666;">{{ $content->subtitle ?? 'We Provide Complete Medical Solutions' }}</p>
     </div>
 </section>
 

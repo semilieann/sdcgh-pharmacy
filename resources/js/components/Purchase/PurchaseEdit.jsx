@@ -6,6 +6,14 @@ import toast, { Toaster } from "react-hot-toast";
 import DatePicker from "react-datepicker";
 import "react-datepicker/dist/react-datepicker.css";
 
+// Today's date as YYYY-MM-DD in the computer's local time (Asia/Manila)
+const todayLocal = () => {
+    const d = new Date();
+    return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+};
+const formatLocalDate = (d) =>
+    d ? `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}` : null;
+
 export default function PurchaseEdit() {
     console.log("PurchaseEdit component mounted!");
     const [searchTerm, setSearchTerm] = useState("");
@@ -14,7 +22,7 @@ export default function PurchaseEdit() {
         label: "Own Supplier",
     });
     const [purchaseId, setPurchaseId] = useState(null);
-    const [date, setDate] = useState(null);
+    const [date, setDate] = useState(todayLocal());
     const [invoiceNumber, setInvoiceNumber] = useState("");
     const [supplierId, setSupplierId] = useState(null);
     const [tax, setTax] = useState(0);
@@ -84,7 +92,7 @@ export default function PurchaseEdit() {
             }));
             console.log("✅ Mapped products:", purchaseProducts);
             setProducts(purchaseProducts || []);
-            setDate(purchaseData?.date ? purchaseData.date.split(" ")[0] : "");
+            setDate(purchaseData?.date ? purchaseData.date.split(" ")[0] : todayLocal());
             setInvoiceNumber(purchaseData?.invoice_number || "");
             setSelectedSupplier({
                 value: purchaseData?.supplier_id,
@@ -332,11 +340,7 @@ export default function PurchaseEdit() {
                                         selected={date ? new Date(date) : null}
                                         dateFormat="yyyy-MM-dd"
                                         onChange={(date) => {
-                                            const formattedDate = date
-                                                ? date
-                                                      .toISOString()
-                                                      .split("T")[0]
-                                                : null;
+                                            const formattedDate = formatLocalDate(date);
                                             setDate(formattedDate);
                                         }}
                                     />
