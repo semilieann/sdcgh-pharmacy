@@ -9,10 +9,14 @@
         <h1>{{ $tab === 'questions' ? 'Messages' : 'Appointment Requests' }}</h1>
     </div>
 
+    @if (is_null($questionCount))
+    <p class="list-tag warn">Contact messages are not being saved yet because the database needs an update. They still go to your email.</p>
+    @else
     <nav class="list-tabs">
         <a href="{{ route('backend.admin.appointments.index') }}" class="{{ $tab === 'appointments' ? 'active' : '' }}">Appointments ({{ $appointmentCount }})</a>
         <a href="{{ route('backend.admin.appointments.index', ['tab' => 'questions']) }}" class="{{ $tab === 'questions' ? 'active' : '' }}">Messages ({{ $questionCount }})</a>
     </nav>
+    @endif
 
     <table class="list-table dataTable no-footer">
         <thead>
