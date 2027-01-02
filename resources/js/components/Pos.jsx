@@ -26,6 +26,8 @@ export default function Pos() {
     const [customerId, setCustomerId] = useState();
     const [customerData, setCustomerData] = useState(null);
     const [isSeniorWalkin, setIsSeniorWalkin] = useState(false);
+    // A registered senior customer, or a walk-in ticked as senior
+    const isSenior = Boolean(customerData?.isSenior || isSeniorWalkin);
     const [cartUpdated, setCartUpdated] = useState(false);
     const [productUpdated, setProductUpdated] = useState(false);
     const [searchQuery, setSearchQuery] = useState("");
@@ -110,16 +112,16 @@ export default function Pos() {
     }, [customerData]);
 
     useEffect(() => {
-        // Apply senior discount to all existing cart items when checkbox is toggled
+        // Apply or remove the senior discount on items already in the cart
         if (carts.length > 0) {
-            const discountPercent = isSeniorWalkin ? 20 : 0;
+            const discountPercent = isSenior ? 20 : 0;
             axios
                 .put("/admin/cart/apply-discount", {
                     discount_percent: discountPercent,
                 })
                 .then((res) => {
                     setCartUpdated((prev) => !prev);
-                    if (isSeniorWalkin) {
+                    if (isSenior) {
                         toast.success("20% senior discount applied to all items");
                     } else {
                         toast.success("Discount removed from all items");
@@ -129,7 +131,7 @@ export default function Pos() {
                     toast.error("Failed to apply discount");
                 });
         }
-    }, [isSeniorWalkin]);
+    }, [isSenior]);
 
     useEffect(() => {
         let paid1 = paid;
@@ -141,8 +143,6 @@ export default function Pos() {
             disc = 0;
         }
         const subtotalAfterDiscount = parseFloat(total) - parseFloat(disc);
-        // Check if customer is senior
-        const isSenior = customerData?.isSenior || isSeniorWalkin;
         // VAT = subtotal / 112 * 12 (for display/tax purposes only)
         // VAT is 0 if customer is senior (VAT exempt)
         const vatAmount = isSenior ? 0 : (subtotalAfterDiscount / 112) * 12;
@@ -151,7 +151,7 @@ export default function Pos() {
         const changeAmount = parseFloat(paid1) - updatedTotalAmount;
         setUpdateTotal(updatedTotalAmount?.toFixed(2));
         setChange(changeAmount >= 0 ? changeAmount?.toFixed(2) : 0);
-    }, [orderDiscount, paid, total, customerData, isSeniorWalkin]);
+    }, [orderDiscount, paid, total, isSenior]);
     useEffect(() => {
         if (searchQuery) {
             setProducts([]);
@@ -198,7 +198,6 @@ export default function Pos() {
     }
 
     function doAddProductToCart(id) {
-        const isSenior = customerData?.isSenior || isSeniorWalkin;
         axios
             .post("/admin/cart", { 
                 id,
@@ -327,7 +326,6 @@ export default function Pos() {
             }
         });
     }
-    const isSenior = customerData?.isSenior || isSeniorWalkin;
     const totalAmount = parseFloat(updateTotal || 0);
     const netOfVat = totalAmount / 1.12;
     const balance = totalAmount - (parseFloat(paid) || 0);
