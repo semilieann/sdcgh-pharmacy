@@ -93,6 +93,10 @@
 
     @include('frontend.home.layouts.footer')
 
+    @if (request()->routeIs('frontend.home', 'frontend.about', 'frontend.shop', 'frontend.news', 'frontend.services', 'frontend.doctors', 'frontend.organizational-chart'))
+        @include('frontend.home.components.chat-widget')
+    @endif
+
     <!-- SCRIPTS -->
     <script src="{{ asset('/admin-assets/assets/js/jquery.js') }}"></script>
     <script src="{{ asset('/admin-assets/assets/js/bootstrap.min.js') }}"></script>
