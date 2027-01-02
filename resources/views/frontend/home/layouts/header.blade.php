@@ -44,7 +44,7 @@
     <div class="container">
         <div class="topbar-left" style="margin-right: auto; display:none;"></div>
         <div class="topbar-left" style="font-size:11.5px;">
-            <i class="fa fa-envelope-o"></i><a href="mailto:sdgh.info.admin018@gmail.com" style="font-size:11.5px;">sdgh.info.admin018@gmail.com</a>
+            <i class="fa fa-envelope-o"></i><a href="mailto:sdgh.info.admin@gmail.com" style="font-size:11.5px;">sdgh.info.admin@gmail.com</a>
         </div>
         <div class="topbar-right">
             <a href="{{ readConfig('facebook_link') ?? '#' }}" target="_blank" rel="noopener noreferrer"><i class="fa fa-facebook"></i></a>
