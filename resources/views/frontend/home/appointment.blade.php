@@ -40,37 +40,48 @@
                     <h2 style="color: #333; font-size: 1.8rem; margin-bottom: 8px; font-weight: 700;">Appointment Details</h2>
                     <p style="color: #888; margin-bottom: 35px;">Fill in the form below and our team will confirm your appointment.</p>
 
-                    @if(session('success'))
-                    <div class="alert alert-success" style="background: #e8f5e9; color: #2e7d32; padding: 15px 20px; border-radius: 6px; margin-bottom: 25px; border-left: 4px solid #43a047;">
-                        <i class="fa fa-check-circle" style="margin-right: 8px;"></i>{{ session('success') }}
+                    @if(session('appointment_sent'))
+                    <!-- Success message -->
+                    <div id="successMsg" role="status" style="text-align:center; padding: 40px 20px;">
+                        <i class="fa fa-check-circle" style="font-size: 4rem; color: #43a047; margin-bottom: 20px; display: block;"></i>
+                        <h3 style="color: #333; margin-bottom: 10px;">Appointment Request Sent!</h3>
+                        <p style="color: #666;">Thank you! Our team will contact you to confirm your appointment schedule.</p>
+                        <a href="{{ route('frontend.home') }}" style="display: inline-block; margin-top: 20px; padding: 12px 35px; background: #0066b2; color: white; border-radius: 6px; text-decoration: none; font-weight: 600;">Back to Home</a>
+                    </div>
+                    @else
+                    @if($errors->any())
+                    <div class="alert alert-danger" role="alert" style="padding: 15px 20px; border-radius: 6px; margin-bottom: 25px;">
+                        @foreach($errors->all() as $error)
+                        <div>{{ $error }}</div>
+                        @endforeach
                     </div>
                     @endif
 
-                    <form id="appointmentForm">
+                    <form id="appointmentForm" action="{{ route('frontend.appointment.store') }}" method="POST">
                         @csrf
                         <div class="row">
                             <!-- Full Name -->
                             <div class="col-md-6" style="margin-bottom: 22px;">
                                 <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Full Name <span style="color: #e53935;">*</span></label>
-                                <input type="text" name="full_name" placeholder="Juan Dela Cruz" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
+                                <input type="text" name="full_name" value="{{ old('full_name') }}" placeholder="Juan Dela Cruz" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
                             </div>
 
                             <!-- Phone -->
                             <div class="col-md-6" style="margin-bottom: 22px;">
                                 <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Phone Number <span style="color: #e53935;">*</span></label>
-                                <input type="tel" name="phone" placeholder="+63 9XX XXX XXXX" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
+                                <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="+63 9XX XXX XXXX" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
                             </div>
 
                             <!-- Email -->
                             <div class="col-md-6" style="margin-bottom: 22px;">
                                 <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Email Address</label>
-                                <input type="email" name="email" placeholder="you@email.com" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
+                                <input type="email" name="email" value="{{ old('email') }}" placeholder="you@email.com" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
                             </div>
 
                             <!-- Preferred Date -->
                             <div class="col-md-6" style="margin-bottom: 22px;">
                                 <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Preferred Date <span style="color: #e53935;">*</span></label>
-                                <input type="date" name="preferred_date" required min="{{ date('Y-m-d') }}" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
+                                <input type="date" name="preferred_date" value="{{ old('preferred_date') }}" required min="{{ date('Y-m-d') }}" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
                             </div>
 
                             <!-- Preferred Time -->
@@ -78,23 +89,9 @@
                                 <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Preferred Time <span style="color: #e53935;">*</span></label>
                                 <select name="preferred_time" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; background: white; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
                                     <option value="">-- Select Time --</option>
-                                    <option value="06:00 AM">06:00 AM</option>
-                                    <option value="07:00 AM">07:00 AM</option>
-                                    <option value="08:00 AM">08:00 AM</option>
-                                    <option value="09:00 AM">09:00 AM</option>
-                                    <option value="10:00 AM">10:00 AM</option>
-                                    <option value="11:00 AM">11:00 AM</option>
-                                    <option value="12:00 PM">12:00 PM</option>
-                                    <option value="01:00 PM">01:00 PM</option>
-                                    <option value="02:00 PM">02:00 PM</option>
-                                    <option value="03:00 PM">03:00 PM</option>
-                                    <option value="04:00 PM">04:00 PM</option>
-                                    <option value="05:00 PM">05:00 PM</option>
-                                    <option value="06:00 PM">06:00 PM</option>
-                                    <option value="07:00 PM">07:00 PM</option>
-                                    <option value="08:00 PM">08:00 PM</option>
-                                    <option value="09:00 PM">09:00 PM</option>
-                                    <option value="10:00 PM">10:00 PM</option>
+                                    @foreach($timeSlots as $slot)
+                                    <option value="{{ $slot }}" @selected(old('preferred_time') === $slot)>{{ $slot }}</option>
+                                    @endforeach
                                 </select>
                             </div>
 
@@ -104,7 +101,7 @@
                                 <select name="doctor" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; background: white; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
                                     <option value="">-- Any Available Doctor --</option>
                                     @foreach($doctors as $doctor)
-                                    <option value="{{ $doctor->id }}">{{ Str::startsWith($doctor->name, 'Dr.') ? $doctor->name : 'Dr. ' . $doctor->name }}{{ $doctor->specialization ? ' — '.$doctor->specialization : '' }}</option>
+                                    <option value="{{ $doctor->id }}" @selected(old('doctor') == $doctor->id)>{{ Str::startsWith($doctor->name, 'Dr.') ? $doctor->name : 'Dr. ' . $doctor->name }}{{ $doctor->specialization ? ' — '.$doctor->specialization : '' }}</option>
                                     @endforeach
                                 </select>
                             </div>
@@ -112,7 +109,7 @@
                             <!-- Reason / Notes -->
                             <div class="col-md-12" style="margin-bottom: 30px;">
                                 <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Reason for Visit</label>
-                                <textarea name="reason" rows="4" placeholder="Briefly describe your concern or reason for the appointment..." style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; resize: vertical; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'"></textarea>
+                                <textarea name="reason" rows="4" placeholder="Briefly describe your concern or reason for the appointment..." style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; resize: vertical; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">{{ old('reason') }}</textarea>
                             </div>
 
                             <!-- Submit -->
@@ -134,14 +131,52 @@
                             </div>
                         </div>
                     </form>
+                    @endif
+                </div>
 
-                    <!-- Success message (hidden by default) -->
-                    <div id="successMsg" style="display:none; text-align:center; padding: 40px 20px;">
-                        <i class="fa fa-check-circle" style="font-size: 4rem; color: #43a047; margin-bottom: 20px; display: block;"></i>
-                        <h3 style="color: #333; margin-bottom: 10px;">Appointment Request Sent!</h3>
-                        <p style="color: #666;">Thank you! Our team will contact you to confirm your appointment schedule.</p>
-                        <a href="{{ route('frontend.home') }}" style="display: inline-block; margin-top: 20px; padding: 12px 35px; background: #0066b2; color: white; border-radius: 6px; text-decoration: none; font-weight: 600;">Back to Home</a>
+                <!-- Contact form -->
+                <div id="contact-form" style="background: white; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-top: 30px; scroll-margin-top: 120px;">
+                    <h2 style="color: #333; font-size: 1.8rem; margin-bottom: 8px; font-weight: 700;">Contact Us</h2>
+                    <p style="color: #888; margin-bottom: 35px;">Have a question? Send us a message and our team will get back to you.</p>
+
+                    @if(session('contact_sent'))
+                    <div class="alert alert-success" role="status" style="padding: 15px 20px; border-radius: 6px; margin-bottom: 0;">Thank you! Your message has been sent. Our team will contact you soon.</div>
+                    @else
+                    @if($errors->contact->any())
+                    <div class="alert alert-danger" role="alert" style="padding: 15px 20px; border-radius: 6px; margin-bottom: 25px;">
+                        @foreach($errors->contact->all() as $error)
+                        <div>{{ $error }}</div>
+                        @endforeach
                     </div>
+                    @endif
+
+                    <form action="{{ route('frontend.contact.send') }}" method="POST">
+                        @csrf
+                        <div class="row">
+                            <div class="col-md-12" style="margin-bottom: 22px;">
+                                <label for="contact_name" style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Full Name <span style="color: #e53935;">*</span></label>
+                                <input type="text" id="contact_name" name="contact_name" value="{{ old('contact_name') }}" placeholder="Juan Dela Cruz" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem;">
+                            </div>
+                            <div class="col-md-6" style="margin-bottom: 22px;">
+                                <label for="contact_phone" style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Phone Number</label>
+                                <input type="tel" id="contact_phone" name="contact_phone" value="{{ old('contact_phone') }}" placeholder="+63 9XX XXX XXXX" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem;">
+                            </div>
+                            <div class="col-md-6" style="margin-bottom: 22px;">
+                                <label for="contact_email" style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Email Address</label>
+                                <input type="email" id="contact_email" name="contact_email" value="{{ old('contact_email') }}" placeholder="you@email.com" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem;">
+                            </div>
+                            <div class="col-md-12" style="margin-bottom: 30px;">
+                                <label for="contact_message" style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Message <span style="color: #e53935;">*</span></label>
+                                <textarea id="contact_message" name="contact_message" rows="4" maxlength="2000" required placeholder="How can we help you?" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; resize: vertical;">{{ old('contact_message') }}</textarea>
+                            </div>
+                            <div class="col-md-12 text-center">
+                                <button type="submit" style="display: inline-block; padding: 14px 50px; background: #0066b2; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer;">
+                                    <i class="fa fa-paper-plane" style="margin-right: 8px;"></i>Send Message
+                                </button>
+                            </div>
+                        </div>
+                    </form>
+                    @endif
                 </div>
             </div>
 
@@ -222,22 +257,5 @@
             .bindPopup('<b>Sto. Nino De Casipit Infirmary</b><br/>16.0210471, 120.2288169');
     </script>
 </section>
-
-@push('script')
-<script>
-document.getElementById('appointmentForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    var btn = document.getElementById('submitBtn');
-    btn.disabled = true;
-    btn.textContent = 'Submitting...';
-
-    // Simulate submission — replace with real AJAX/form POST when backend is ready
-    setTimeout(function() {
-        document.getElementById('appointmentForm').style.display = 'none';
-        document.getElementById('successMsg').style.display = 'block';
-    }, 800);
-});
-</script>
-@endpush
 
 @endsection

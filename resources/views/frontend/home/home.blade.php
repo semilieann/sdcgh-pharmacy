@@ -241,6 +241,7 @@
     </button>
 </div>
 
+@include('frontend.home.components.chat-send')
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         var root = document.getElementById('landing-chatbot');
@@ -258,6 +259,7 @@
             node.textContent = text;
             messages.appendChild(node);
             messages.scrollTop = messages.scrollHeight;
+            return node;
         }
 
         function buildReply(userText) {
@@ -275,7 +277,7 @@
             if (q.includes('hour') || q.includes('open') || q.includes('schedule')) {
                 return 'Our hours:\n🏥 Hospital: 24/7\n💊 Pharmacy: 8:00 AM - 6:00 PM\n🧪 Laboratory: 6:00 AM - 6:00 PM';
             }
-            return 'Thanks for your message! For faster assistance, please message us directly on Messenger.';
+            return null;
         }
 
         toggle.addEventListener('click', function () {
@@ -293,33 +295,23 @@
             appendMessage('user', text);
             input.value = '';
 
-            // Send message to Facebook Messenger via n8n
-            fetch('https://n8n.sdgh.info/webhook/website-messages', {
-                method: 'POST',
-                headers: {
-                    'Content-Type': 'application/json'
-                },
-                body: JSON.stringify({
-                    senderName: 'Pharmacy Website Visitor',
-                    senderEmail: 'pharmacy-visitor@website.local',
-                    senderPhone: '',
-                    message: text,
-                    messageType: 'chat',
-                    sourceUrl: window.location.href
-                })
-            }).catch(function(error) {
-                console.error('Error sending to Messenger:', error);
+            // The AI assistant in n8n answers; if it is unreachable, fall back to the built-in answers
+            var typing = appendMessage('bot', 'Typing…');
+            window.sendChatMessage(text).catch(function (error) {
+                console.error(error);
+                return buildReply(text)
+                    || 'Sorry, I cannot answer right now. Please message us on Messenger or call +63 (075) 529-2295.';
+            }).then(function (reply) {
+                typing.remove();
+                appendMessage('bot', reply);
             });
-
-            window.setTimeout(function () {
-                appendMessage('bot', buildReply(text));
-            }, 250);
         });
 
         hints.forEach(function (hint) {
             hint.addEventListener('click', function () {
-                input.value = hint.getAttribute('data-hint') || '';
-                form.dispatchEvent(new Event('submit', { cancelable: true }));
+                var question = hint.getAttribute('data-hint') || '';
+                appendMessage('user', question);
+                appendMessage('bot', buildReply(question));
             });
         });
     });
@@ -465,6 +457,7 @@
         line-height: 1.45;
         font-size: 0.875rem;
         word-break: break-word;
+        white-space: pre-line;
     }
 
     /* Bot bubble — grey like Messenger */

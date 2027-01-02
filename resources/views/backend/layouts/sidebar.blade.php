@@ -327,6 +327,20 @@ $route = request()->route()->getName();
             @endif
             {{-- End Healthcare Menu --}}
 
+            {{-- Appointments Menu --}}
+            @can('appointment_view')
+            <li class="nav-item">
+                <a href="{{route('backend.admin.appointments.index')}}"
+                    class="nav-link {{ request()->routeIs(['backend.admin.appointments.index']) ? 'active' : '' }}">
+                    <i class="nav-icon fas fa-calendar-check"></i>
+                    <p>
+                        Appointments
+                    </p>
+                </a>
+            </li>
+            @endcan
+            {{-- End Appointments Menu --}}
+
             {{-- Notifications Menu --}}
             <li class="nav-item">
                 <a href="{{route('backend.admin.notifications.list')}}"

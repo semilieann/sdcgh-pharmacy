@@ -45,7 +45,7 @@
 
                         @forelse($categories as $category)
 <label style="display: block; margin-bottom: 10px; cursor: pointer;">
-<input type="checkbox" class="category-filter" value="{{ $category->id }}" style="margin-right: 8px;">
+<input type="checkbox" class="category-filter" name="category[]" form="shopFilterForm" onchange="this.form.submit()" value="{{ $category->id }}" @checked(in_array($category->id, $selectedCategories)) style="margin-right: 8px;">
 <span style="color: #666; font-size: 0.9rem;">{{ $category->name }}</span>
 </label>
 
@@ -60,28 +60,28 @@
                     <div style="margin-bottom: 25px;">
 <h5 style="color: #333; font-size: 0.95rem; margin-bottom: 15px; font-weight: 600;">Price Range</h5>
 <label style="display: block; margin-bottom: 10px; cursor: pointer;">
-<input type="checkbox" class="price-filter" value="0-1000" style="margin-right: 8px;">
+<input type="checkbox" class="price-filter" name="price[]" form="shopFilterForm" onchange="this.form.submit()" value="0-1000" @checked(in_array('0-1000', $selectedPrices, true)) style="margin-right: 8px;">
 <span style="color: #666; font-size: 0.9rem;">Under ₱1,000</span>
 </label>
 <label style="display: block; margin-bottom: 10px; cursor: pointer;">
-<input type="checkbox" class="price-filter" value="1000-5000" style="margin-right: 8px;">
+<input type="checkbox" class="price-filter" name="price[]" form="shopFilterForm" onchange="this.form.submit()" value="1000-5000" @checked(in_array('1000-5000', $selectedPrices, true)) style="margin-right: 8px;">
 <span style="color: #666; font-size: 0.9rem;">₱1,000 - ₱5,000</span>
 </label>
 <label style="display: block; margin-bottom: 10px; cursor: pointer;">
-<input type="checkbox" class="price-filter" value="5000-10000" style="margin-right: 8px;">
+<input type="checkbox" class="price-filter" name="price[]" form="shopFilterForm" onchange="this.form.submit()" value="5000-10000" @checked(in_array('5000-10000', $selectedPrices, true)) style="margin-right: 8px;">
 <span style="color: #666; font-size: 0.9rem;">₱5,000 - ₱10,000</span>
 </label>
 <label style="display: block; margin-bottom: 10px; cursor: pointer;">
-<input type="checkbox" class="price-filter" value="10000" style="margin-right: 8px;">
+<input type="checkbox" class="price-filter" name="price[]" form="shopFilterForm" onchange="this.form.submit()" value="10000" @checked(in_array('10000', $selectedPrices, true)) style="margin-right: 8px;">
 <span style="color: #666; font-size: 0.9rem;">Above ₱10,000</span>
 </label>
 </div>
  
                     <hr style="border-color: #ddd; margin: 20px 0;">
  
-                    <button type="button" onclick="clearFilters()" style="width: 100%; padding: 10px; background: #0066b2; color: white; border: none; border-radius: 4px; cursor: pointer; font-weight: 600;">
-<i class="fa fa-redo"></i> Clear Filters
-</button>
+                    <a href="{{ route('frontend.shop', request()->only(['search', 'sort'])) }}" style="display: block; text-align: center; text-decoration: none; width: 100%; padding: 10px; background: #0066b2; color: white; border-radius: 4px; font-weight: 600;">
+<i class="fa fa-refresh"></i> Clear Filters
+</a>
 </div>
 </div>
  
@@ -91,17 +91,12 @@
 <strong>{{ $products->count() }}</strong> products found
 </span>
  
-                    <form action="{{ route('frontend.shop') }}" method="GET" style="margin: 0;">
+                    <form id="shopFilterForm" action="{{ route('frontend.shop') }}" method="GET" style="margin: 0;">
 
-                        @foreach(['category', 'price', 'search'] as $filter)
+                        @if(request()->filled('search'))
+<input type="hidden" name="search" value="{{ request('search') }}">
+                        @endif
 
-                            @if(request()->filled($filter))
-<input type="hidden" name="{{ $filter }}" value="{{ request($filter) }}">
-
-                            @endif
-
-                        @endforeach
- 
                         <label for="sortSelect" style="margin-right: 15px; color: #666;">Sort by:</label>
 <select id="sortSelect" name="sort" style="padding: 8px 12px; border: 1px solid #ddd; border-radius: 4px; background: white;">
 <option value="alphabetical" @selected(request('sort', 'alphabetical') === 'alphabetical')>Alphabetical: A–Z</option>
@@ -204,20 +199,3 @@
 <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
 
 @endsection
- 
-@section('extra-script')
-<script>
-
-    function clearFilters() {
-
-        document.querySelectorAll('.category-filter, .price-filter').forEach(input => {
-
-            input.checked = false;
-
-        });
-
-    }
-</script>
-
-@endsection
- 

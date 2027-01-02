@@ -133,6 +133,8 @@ class RolePermissionSeeder extends Seeder
             'prescription_update',
 
             'prescription_delete',
+
+            'appointment_view',
  
             'reports_summary',
 

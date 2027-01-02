@@ -17,7 +17,16 @@ class AdminMiddleware
     public function handle(Request $request, Closure $next): Response
     {
         if (Auth::check()) {
-            return $next($request);
+            // Only staff accounts that an admin has given a role may enter
+            if (Auth::user()->roles()->exists()) {
+                return $next($request);
+            }
+
+            Auth::logout();
+            $request->session()->invalidate();
+            $request->session()->regenerateToken();
+
+            return redirect()->route('login')->with('error', 'This account has no staff access. Please contact the administrator.');
         }
         return redirect()->route('login')->with('error', 'You are not logged in');
     }

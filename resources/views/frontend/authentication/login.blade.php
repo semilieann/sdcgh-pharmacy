@@ -373,7 +373,6 @@
             <!-- TABS -->
             <div class="login-tabs">
                 <button class="active" type="button" data-bs-toggle="pill" data-bs-target="#login-tab">Login</button>
-                <button type="button" data-bs-toggle="pill" data-bs-target="#signup-tab">Signup</button>
             </div>
 
             <!-- TAB CONTENT -->
@@ -424,93 +423,6 @@
                         <button type="submit" class="login-btn">Login</button>
                     </form>
                 </div>
-
-                <!-- SIGNUP TAB -->
-                <div id="signup-tab" class="tab-pane fade">
-                    <form action="{{ route('signup') }}" method="post" class="login-form needs-validation" novalidate>
-                        @csrf
-
-                        <!-- NAME GROUP -->
-                        <div class="form-group-wrapper">
-                            <div class="icon-badge">
-                                <i class="fas fa-user"></i>
-                            </div>
-                            <div class="input-wrapper">
-                                <input type="text" placeholder="Name" name="name" required @error('name') is-invalid @enderror value="{{ old('name') }}">
-                                @error('name')
-                                    <small class="d-block text-danger mt-1">{{ $message }}</small>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <!-- EMAIL GROUP -->
-                        <div class="form-group-wrapper">
-                            <div class="icon-badge">
-                                <i class="fas fa-envelope"></i>
-                            </div>
-                            <div class="input-wrapper">
-                                <input type="email" placeholder="Email" name="email" required @error('email') is-invalid @enderror value="{{ old('email') }}">
-                                @error('email')
-                                    <small class="d-block text-danger mt-1">{{ $message }}</small>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <!-- PASSWORD GROUP -->
-                        <div class="form-group-wrapper">
-                            <div class="icon-badge">
-                                <i class="fas fa-lock"></i>
-                            </div>
-                            <div class="input-wrapper">
-                                <input type="password" placeholder="Password" name="password" required @error('password') is-invalid @enderror>
-                                @error('password')
-                                    <small class="d-block text-danger mt-1">{{ $message }}</small>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <!-- CONFIRM PASSWORD GROUP -->
-                        <div class="form-group-wrapper">
-                            <div class="icon-badge">
-                                <i class="fas fa-lock"></i>
-                            </div>
-                            <div class="input-wrapper">
-                                <input type="password" placeholder="Confirm Password" name="password_confirmation" required>
-                            </div>
-                        </div>
-
-                        <!-- USER TYPE / ROLE GROUP -->
-                        <div class="form-group-wrapper">
-                            <div class="icon-badge">
-                                <i class="fas fa-user-tag"></i>
-                            </div>
-                            <div class="input-wrapper">
-                                <select name="role" required @error('role') is-invalid @enderror>
-                                    <option value="">-- Select User Type --</option>
-                                    <option value="Admin" {{ old('role') == 'Admin' ? 'selected' : '' }}>Admin</option>
-                                    <option value="cashier" {{ old('role') == 'cashier' ? 'selected' : '' }}>Cashier</option>
-                                    <option value="sales_associate" {{ old('role') == 'sales_associate' ? 'selected' : '' }}>Sales Associate</option>
-                                </select>
-                                @error('role')
-                                    <small class="d-block text-danger mt-1">{{ $message }}</small>
-                                @enderror
-                            </div>
-                        </div>
-
-                        <!-- PRIVACY POLICY CHECKBOX -->
-                        <div class="form-options signup-options">
-                            <div class="form-check">
-                                <input class="form-check-input" type="checkbox" id="privacyPolicy" name="privacy_policy" required>
-                                <label class="form-check-label" for="privacyPolicy">
-                                    I Consent To The Privacy Policy
-                                </label>
-                            </div>
-                        </div>
-
-                        <!-- SIGNUP BUTTON -->
-                        <button type="submit" class="login-btn signup-btn">Signup</button>
-                    </form>
-                </div>
             </div>
         </div>
     </section>
@@ -523,29 +435,6 @@
     <!-- COPYRIGHT JS -->
     <script src="{{ asset('assets/js/copyright/copyright.js') }}"></script>
     <script src="{{ asset('assets/js/validation/validation.js') }}"></script>
-    <script>
-        // Tab switching functionality
-        const loginBtn = document.querySelector('button[data-bs-target="#login-tab"]');
-        const signupBtn = document.querySelector('button[data-bs-target="#signup-tab"]');
-        const loginTab = document.getElementById('login-tab');
-        const signupTab = document.getElementById('signup-tab');
-
-        if (loginBtn && signupBtn) {
-            loginBtn.addEventListener('click', function() {
-                loginBtn.classList.add('active');
-                signupBtn.classList.remove('active');
-                loginTab.classList.add('show', 'active');
-                signupTab.classList.remove('show', 'active');
-            });
-
-            signupBtn.addEventListener('click', function() {
-                signupBtn.classList.add('active');
-                loginBtn.classList.remove('active');
-                signupTab.classList.add('show', 'active');
-                loginTab.classList.remove('show', 'active');
-            });
-        }
-    </script>
 
 </body>
 

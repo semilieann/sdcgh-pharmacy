@@ -2,6 +2,7 @@
 
 use App\Http\Controllers\Frontend\HomeController;
 use App\Http\Controllers\Frontend\PageController;
+use App\Http\Controllers\Frontend\ChatController;
 use App\Http\Controllers\Backend\Medicine\BatchStockController;
 use App\Http\Controllers\Backend\Medicine\BatchStockApprovalController;
 use App\Http\Controllers\Backend\Report\ReportController;
@@ -31,6 +32,7 @@ use App\Http\Controllers\Backend\UserManagementController;
 use App\Http\Controllers\Backend\CurrencyController;
 use App\Http\Controllers\Backend\WebsiteContentController;
 use App\Http\Controllers\Backend\ServiceController;
+use App\Http\Controllers\Backend\AppointmentController;
 use App\Models\Supplier;
 
 Route::get('/healthcheck', function () {
@@ -70,6 +72,11 @@ Route::get('/doctors', [PageController::class, 'doctors'])->name('frontend.docto
 
 // appointment
 Route::get('/appointment', [PageController::class, 'appointment'])->name('frontend.appointment');
+Route::post('/appointment', [PageController::class, 'storeAppointment'])->middleware('throttle:5,1')->name('frontend.appointment.store');
+Route::post('/contact', [PageController::class, 'sendContactMessage'])->middleware('throttle:5,1')->name('frontend.contact.send');
+
+// website chat (forwards messages to n8n)
+Route::post('/chat', [ChatController::class, 'send'])->middleware('throttle:10,1')->name('frontend.chat.send');
 
 // organizational chart
 Route::get('/organizational-chart', [PageController::class, 'organizationalChart'])->name('frontend.organizational-chart');
@@ -78,7 +85,8 @@ Route::get('/organizational-chart', [PageController::class, 'organizationalChart
 Route::match(['get', 'post'], 'login', [AuthController::class, 'login'])->name('login');
 
 Route::get('logout', [AuthController::class, 'logout'])->name('logout');
-Route::match(['get', 'post'], 'sign-up', [AuthController::class, 'register'])->name('signup');
+// Public sign-up is disabled: admins create staff accounts in User Management
+Route::redirect('sign-up', '/login');
 Route::match(['get', 'post'], 'forget-password', [AuthController::class, 'forgetPassword'])->name('forget.password');
 Route::match(['get', 'post'], 'new-password', [AuthController::class, 'newPassword'])->name('new.password');
 Route::match(['get', 'post'], 'password-reset', [AuthController::class, 'resetPassword'])->name('password.reset');
@@ -224,6 +232,9 @@ Route::prefix('admin')->as('backend.admin.')->middleware(['admin'])->group(funct
         Route::match(['get', 'post'], 'edit/{id}', [UserManagementController::class, 'edit'])->name('user.edit');
         Route::get('delete/{id}', [UserManagementController::class, 'delete'])->name('user.delete');
     });
+
+    // Appointment requests from the public website
+    Route::get('appointments', [AppointmentController::class, 'index'])->name('appointments.index');
 
     // Services Management Routes
     Route::resource('services', ServiceController::class);

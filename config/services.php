@@ -37,4 +37,10 @@ return [
         'redirect' => env('APP_URL') . '/auth/google/callback',
     ],
 
+    // n8n workflows: website chat, and emails from the appointment and contact forms
+    'n8n' => [
+        'chat_webhook_url' => env('N8N_CHAT_WEBHOOK_URL'),
+        'email_webhook_url' => env('N8N_EMAIL_WEBHOOK_URL'),
+    ],
+
 ];

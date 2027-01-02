@@ -35,14 +35,8 @@ class GoogleController extends Controller
                     ]);
                     $newUser = $findUserEmail;
                 } else {
-                    $newUser = User::create([
-                        'name' => $user->name,
-                        'email' => $user->email,
-                        'google_id' => $user->id,
-                        'password' => encrypt('secret'),
-                        'username' => uniqid(),
-                        'is_google_registered' => true
-                    ]);
+                    // Staff accounts are created by an admin, never by public sign-in
+                    return redirect()->route('login')->with('error', 'No account found for this email. Please ask the administrator to create one.');
                 }
                 Auth::login($newUser);
             }

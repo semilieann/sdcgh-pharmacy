@@ -19,19 +19,32 @@ class ShopController extends Controller
         $categories = Category::all();
         $query = Medicine::query();
  
-        if ($request->has('category') && !empty($request->category)) {
-            $query->where('category_id', $request->category);
+        // Filters accept one value or several (category[]=1&category[]=2)
+        $selectedCategories = array_filter((array) $request->query('category', []), 'is_numeric');
+        $selectedPrices = array_filter((array) $request->query('price', []), function ($range) {
+            return is_string($range) && preg_match('/^\d+(-\d+)?$/', $range);
+        });
+
+        if ($selectedCategories) {
+            $query->whereIn('category_id', $selectedCategories);
         }
- 
-        if ($request->has('price') && !empty($request->price)) {
-            $priceRange = $request->price;
- 
-            if (strpos($priceRange, '-') !== false) {
-                [$minPrice, $maxPrice] = explode('-', $priceRange);
-                $query->whereBetween('price', [(float) $minPrice, (float) $maxPrice]);
-            }
+
+        if ($selectedPrices) {
+            $query->where(function ($priceQuery) use ($selectedPrices) {
+                foreach ($selectedPrices as $range) {
+                    [$minPrice, $maxPrice] = array_pad(explode('-', $range), 2, null);
+
+                    $priceQuery->orWhere(function ($rangeQuery) use ($minPrice, $maxPrice) {
+                        $rangeQuery->where('price', '>=', (float) $minPrice);
+
+                        if ($maxPrice !== null) {
+                            $rangeQuery->where('price', '<', (float) $maxPrice);
+                        }
+                    });
+                }
+            });
         }
- 
+
         if ($request->has('search') && !empty($request->search)) {
             $searchTerm = $request->search;
  
@@ -71,6 +84,8 @@ class ShopController extends Controller
             'products' => $products,
             'medicines' => $products,
             'categories' => $categories,
+            'selectedCategories' => $selectedCategories,
+            'selectedPrices' => $selectedPrices,
         ]);
     }
 }
