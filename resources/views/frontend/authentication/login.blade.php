@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- APP-CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/style.min.css') }}">
+    <!-- SITE FONT -->
+    @include('frontend.home.components.fonts')
     <style>
         * {
             margin: 0;
@@ -30,7 +32,6 @@
                         url('{{ asset('assets/images/bg/pharmacy.jpg') }}') center/cover;
             background-attachment: fixed;
             min-height: 100vh;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         .breadcrumb-section {
@@ -287,11 +288,6 @@
             width: 100% !important;
             margin-left: 0 !important;
         }
-            text-align: center;
-            color: #999;
-            font-size: 13px;
-            margin-bottom: 20px;
-        }
 
 
 
@@ -308,42 +304,28 @@
                 padding: 30px 20px;
             }
 
-            .form-group-wrapper,
             .form-options,
             .login-btn {
                 margin-left: 0 !important;
-                flex-direction: column;
-            }
-
-
-
-            .form-group-wrapper {
-                flex-direction: column;
-                align-items: flex-start;
             }
 
             .icon-badge {
-                margin-right: 0;
-                margin-bottom: 10px;
+                width: 44px;
+                height: 44px;
+                margin-right: 10px;
             }
 
             .input-wrapper {
-                width: 100%;
+                min-width: 0;
             }
 
             .form-options {
-                flex-direction: column;
-                align-items: flex-start;
+                flex-wrap: wrap;
                 gap: 10px;
             }
 
-            .login-btn,
-            .social-links {
+            .login-btn {
                 width: 100% !important;
-            }
-
-            .login-tabs {
-                flex-direction: column;
             }
         }
     </style>

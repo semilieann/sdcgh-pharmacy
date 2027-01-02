@@ -1,6 +1,4 @@
 <style>
-    @import url('https://fonts.googleapis.com/css2?family=Manrope:wght@500;700;800&family=Space+Grotesk:wght@600;700&display=swap');
-
     :root {
         --org-bg: #f4f8f6;
         --org-ink: #17312a;
@@ -32,7 +30,6 @@
     }
 
     .org-intro h1 {
-        font-family: 'Space Grotesk', sans-serif;
         font-size: clamp(2rem, 4vw, 3.1rem);
         color: var(--org-ink);
         margin: 0;
@@ -43,7 +40,6 @@
         margin: 12px auto 0;
         max-width: 760px;
         color: var(--org-muted);
-        font-family: 'Manrope', sans-serif;
         font-size: 1.05rem;
     }
 
@@ -72,14 +68,12 @@
     }
 
     .org-title {
-        font-family: 'Space Grotesk', sans-serif;
         color: var(--org-ink);
         font-size: 1.15rem;
         margin: 0;
     }
 
     .org-role {
-        font-family: 'Manrope', sans-serif;
         color: var(--org-accent);
         margin-top: 4px;
         font-size: 0.94rem;
@@ -89,7 +83,6 @@
     }
 
     .org-person {
-        font-family: 'Manrope', sans-serif;
         color: var(--org-muted);
         margin-top: 10px;
         font-size: 0.95rem;
@@ -192,7 +185,6 @@
         border-radius: 12px;
         background: var(--org-accent-soft);
         color: var(--org-ink);
-        font-family: 'Space Grotesk', sans-serif;
         font-size: 1rem;
         letter-spacing: 0.01em;
     }
@@ -214,14 +206,12 @@
 
     .org-list strong {
         display: block;
-        font-family: 'Manrope', sans-serif;
         color: var(--org-ink);
         font-size: 0.92rem;
     }
 
     .org-list span {
         display: block;
-        font-family: 'Manrope', sans-serif;
         color: var(--org-muted);
         font-size: 0.84rem;
         margin-top: 3px;
@@ -230,7 +220,6 @@
     .org-note {
         margin-top: 20px;
         color: #4d625c;
-        font-family: 'Manrope', sans-serif;
         text-align: center;
         font-size: 0.92rem;
     }
@@ -294,7 +283,6 @@
         right: 24px;
         bottom: 24px;
         z-index: 9999;
-        font-family: -apple-system, BlinkMacSystemFont, 'Segoe UI', Roboto, Helvetica, Arial, sans-serif;
     }
 
     .landing-chatbot-toggle {

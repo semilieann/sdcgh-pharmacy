@@ -18,6 +18,8 @@
     <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
     <!-- APP-CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/style.min.css') }}">
+    <!-- SITE FONT -->
+    @include('frontend.home.components.fonts')
     <style>
         * {
             margin: 0;
@@ -30,7 +32,6 @@
                         url('{{ asset('assets/images/bg/pharmacy.jpg') }}') center/cover;
             background-attachment: fixed;
             min-height: 100vh;
-            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
         }
 
         .breadcrumb-section {
@@ -199,7 +200,9 @@
 
             .otp-container input {
                 width: 40px;
+                min-width: 0;
                 height: 40px;
+                padding: 0;
                 font-size: 18px;
             }
         }

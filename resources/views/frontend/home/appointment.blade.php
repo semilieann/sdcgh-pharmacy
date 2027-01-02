@@ -6,6 +6,14 @@
 @include('frontend.home.layouts.menu')
 
 <!-- BREADCRUMB -->
+<style>
+    /* Phones: give the form fields and buttons the room the card padding was taking */
+    @media (max-width: 576px) {
+        .form-card { padding: 28px 20px !important; }
+        .form-card button[type="submit"] { width: 100%; padding: 14px 16px !important; }
+    }
+</style>
+
 <section class="breadcrumb-section" style="background-color: #f9f9f9; padding: 20px 0; margin-top: 20px;">
     <div class="container">
         <div class="row">
@@ -36,7 +44,7 @@
 
             <!-- Form -->
             <div class="col-md-8">
-                <div style="background: white; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
+                <div class="form-card" style="background: white; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
                     <h2 style="color: #333; font-size: 1.8rem; margin-bottom: 8px; font-weight: 700;">Appointment Details</h2>
                     <p style="color: #888; margin-bottom: 35px;">Fill in the form below and our team will confirm your appointment.</p>
 
@@ -135,7 +143,7 @@
                 </div>
 
                 <!-- Contact form -->
-                <div id="contact-form" style="background: white; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-top: 30px; scroll-margin-top: 120px;">
+                <div id="contact-form" class="form-card" style="background: white; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-top: 30px; scroll-margin-top: 120px;">
                     <h2 style="color: #333; font-size: 1.8rem; margin-bottom: 8px; font-weight: 700;">Contact Us</h2>
                     <p style="color: #888; margin-bottom: 35px;">Have a question? Send us a message and our team will get back to you.</p>
 

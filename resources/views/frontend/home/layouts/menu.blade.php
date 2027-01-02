@@ -194,18 +194,38 @@
     }
 
     /* Mobile collapse */
-    @media (max-width: 991px) {
+    @media (max-width: 1199px) {
         .sdcgh-nav .container {
             flex-wrap: wrap;
-            padding-top: 10px;
-            padding-bottom: 10px;
+            padding: 10px 15px !important;
         }
 
-        .sdcgh-nav-toggler { display: flex; }
+        /* Bootstrap's clearfix boxes count as flex items and shift the logo and menu button */
+        .sdcgh-nav .container::before,
+        .sdcgh-nav .container::after { display: none; }
+
+        /* Let a long hospital name wrap on narrow phones instead of pushing the button down */
+        .sdcgh-nav .navbar-brand {
+            flex: 1 1 0;
+            min-width: 0;
+            white-space: normal;
+        }
+
+        .sdcgh-nav-logo { flex-shrink: 0; }
+
+        .sdcgh-nav-toggler {
+            display: flex;
+            flex-shrink: 0;
+            margin-left: 8px;
+        }
+
+        /* The button is blue on every page, so dark bars were hard to see */
+        .sdcgh-nav-toggler span { background: #fff; }
 
         .sdcgh-nav-links,
         .sdcgh-nav-right {
             display: none;
+            flex: 0 0 100%;
             width: 100%;
         }
 
@@ -237,6 +257,13 @@
 
         .sdcgh-nav-title { font-size: 16px; }
         .sdcgh-nav-logo { height: 38px; }
+    }
+
+    @media (max-width: 576px) {
+        .sdcgh-appt-btn {
+            align-self: stretch;
+            justify-content: center;
+        }
     }
 </style>
 

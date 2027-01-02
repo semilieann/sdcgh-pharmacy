@@ -212,7 +212,7 @@
         </div>
         <div class="landing-chatbot-messenger-btn-container">
             <a href="{{ readConfig('messenger_link') }}" target="_blank" rel="noopener noreferrer" class="landing-chatbot-messenger-btn">
-                <i class="fa fa-facebook-messenger"></i> Message us on Messenger
+                @include('frontend.home.components.messenger-icon', ['size' => 18]) Message us on Messenger
             </a>
         </div>
         <form class="landing-chatbot-form" id="landing-chatbot-form">
@@ -236,7 +236,7 @@
     <!-- Messenger toggle button -->
     <button type="button" class="landing-chatbot-toggle" id="landing-chatbot-toggle" aria-label="Open chat">
         <span id="landing-chatbot-toggle-icon">
-            <i class="fa fa-facebook-messenger" style="font-size: 28px; color: white;"></i>
+            @include('frontend.home.components.messenger-icon', ['size' => 28])
         </span>
     </button>
 </div>

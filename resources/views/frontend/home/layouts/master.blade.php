@@ -44,6 +44,9 @@
     <!-- CUSTOM BUTTON STYLES - DARK BLUE THEME -->
     <link rel="stylesheet" href="{{ asset('frontend/assets/css/custom-buttons.css') }}">
 
+    <!-- SITE FONT -->
+    @include('frontend.home.components.fonts')
+
     <!-- NAVBAR SCROLL ANIMATION STYLES -->
     <style>
         /* Navbar scroll animation styles */

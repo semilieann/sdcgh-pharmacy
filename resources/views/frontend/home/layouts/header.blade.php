@@ -38,6 +38,22 @@
         border-color: #0f5fb2;
         color: #fff;
     }
+
+    /* Phones and tablets: keep both sides even */
+    @media (max-width: 1199px) {
+        /* Bootstrap's clearfix boxes count as flex items and push the icons off the edge */
+        .merido-topbar .container::before,
+        .merido-topbar .container::after { display: none; }
+    }
+
+    /* Phones: the email and the icons don't fit on one line, so stack them in the middle */
+    @media (max-width: 480px) {
+        .merido-topbar .container {
+            flex-wrap: wrap;
+            justify-content: center;
+            gap: 6px 16px;
+        }
+    }
 </style>
 
 <div class="merido-topbar">
@@ -51,7 +67,7 @@
             <a href="{{ readConfig('twitter_link') ?? '#' }}" target="_blank" rel="noopener noreferrer"><i class="fa fa-twitter"></i></a>
             <a href="{{ readConfig('instagram_link') ?? '#' }}" target="_blank" rel="noopener noreferrer"><i class="fa fa-instagram"></i></a>
             <a href="{{ readConfig('linkedin_link') ?? '#' }}" target="_blank" rel="noopener noreferrer"><i class="fa fa-linkedin"></i></a>
-            <a href="{{ readConfig('messenger_link') ?? '#' }}" target="_blank" rel="noopener noreferrer" title="Messenger"><i class="fa fa-facebook-messenger"></i></a>
+            <a href="{{ readConfig('messenger_link') ?? '#' }}" target="_blank" rel="noopener noreferrer" title="Messenger">@include('frontend.home.components.messenger-icon', ['size' => 14])</a>
         </div>
     </div>
 </div>
