@@ -354,7 +354,7 @@
 
     .landing-chatbot-head strong {
         display: block;
-        font-size: 0.97rem;
+        font-size: 1.0625rem;
         font-weight: 700;
         letter-spacing: 0.01em;
     }
@@ -363,7 +363,7 @@
         display: flex;
         align-items: center;
         gap: 5px;
-        font-size: 0.78rem;
+        font-size: 0.875rem;
         opacity: 0.92;
         margin-top: 2px;
     }
@@ -377,7 +377,8 @@
     }
 
     .landing-chatbot-messages {
-        height: 300px;
+        height: min(340px, calc(100vh - 360px));
+        min-height: 140px;
         overflow-y: auto;
         background: #fff;
         padding: 14px 12px;
@@ -390,11 +391,11 @@
     .landing-chatbot-messages::-webkit-scrollbar-thumb { background: #ddd; border-radius: 2px; }
 
     .landing-chatbot-msg {
-        max-width: 78%;
+        max-width: 85%;
         padding: 10px 14px;
         border-radius: 20px;
-        line-height: 1.45;
-        font-size: 0.875rem;
+        line-height: 1.5;
+        font-size: 1rem;
         word-break: break-word;
     }
 
@@ -427,7 +428,7 @@
         color: #0084FF;
         border-radius: 999px;
         padding: 5px 13px;
-        font-size: 0.77rem;
+        font-size: 0.875rem;
         font-weight: 600;
         cursor: pointer;
         transition: background 0.15s, color 0.15s;
@@ -449,10 +450,11 @@
 
     .landing-chatbot-input {
         flex: 1;
+        min-width: 0;
         border: 1.5px solid #E4E6EB;
         border-radius: 999px;
         padding: 9px 16px;
-        font-size: 0.875rem;
+        font-size: 1rem;
         color: #1C1E21;
         background: #F0F2F5;
         outline: none;
