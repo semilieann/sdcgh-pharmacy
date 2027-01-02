@@ -6,7 +6,6 @@ use App\Http\Controllers\Controller;
 use App\Models\Prescriber;
 use App\Trait\FileHandler;
 use Illuminate\Http\Request;
-use Yajra\DataTables\DataTables;
 
 class PrescriberController extends Controller
 {
@@ -20,46 +19,26 @@ class PrescriberController extends Controller
     /**
      * Display a listing of the resource.
      */
-    public function index(Request $request)
+    public function index()
     {
-        abort_if(!auth()->user()->can('prescriber_view'), 403);
-        
-        if ($request->ajax()) {
-            $prescribers = Prescriber::latest()->get();
-            return DataTables::of($prescribers)
-                ->addIndexColumn()
-                ->addColumn('image', fn($data) => $data->image 
-                    ? '<img src="' . uploadUrl($data->image) . '" alt="' . $data->name . '" style="width: 50px; height: 50px; border-radius: 50%; object-fit: cover;">'
-                    : '')
-                ->addColumn('status', fn($data) => $data->status
-                    ? '<span class="badge bg-success">Active</span>'
-                    : '<span class="badge bg-danger">Inactive</span>')
-                ->addColumn('action', function ($data) {
-                    return '<div class="btn-group">
-                    <button type="button" class="btn bg-gradient-primary btn-flat">Action</button>
-                    <button type="button" class="btn bg-gradient-primary btn-flat dropdown-toggle dropdown-icon" data-toggle="dropdown" aria-expanded="false">
-                      <span class="sr-only">Toggle Dropdown</span>
-                    </button>
-                    <div class="dropdown-menu" role="menu">
-                      <a class="dropdown-item" href="'.route('backend.admin.prescribers.edit', $data->id).'">
-                        <i class="fas fa-edit"></i> Edit
-                      </a>
-                      <div class="dropdown-divider"></div>
-                      <form action="' . route('backend.admin.prescribers.destroy', $data->id) . '" method="POST" style="display:inline;">
-                        ' . csrf_field() . '
-                        ' . method_field("DELETE") . '
-                        <button type="submit" class="dropdown-item" onclick="return confirm(\'Are you sure?\')">
-                          <i class="fas fa-trash"></i> Delete
-                        </button>
-                      </form>
-                    </div>
-                  </div>';
-                })
-                ->rawColumns(['image', 'status', 'action'])
-                ->make(true);
-        }
+        $user = auth()->user();
+        abort_if(!$user->can('prescriber_view'), 403);
 
-        return view('backend.prescribers.index');
+        $prescribers = Prescriber::withCount('prescriptions')->orderBy('name')->get()->map(fn ($prescriber) => [
+            'name' => $prescriber->name,
+            'image' => $prescriber->image ? uploadUrl($prescriber->image) : null,
+            'specialization' => $prescriber->specialization,
+            'license' => $prescriber->license_number,
+            'clinic' => $prescriber->clinic_name,
+            'phone' => $prescriber->phone,
+            'email' => $prescriber->email,
+            'status' => $prescriber->status ? 'Active' : 'Inactive',
+            'prescriptions' => $prescriber->prescriptions_count,
+            'edit' => $user->can('prescriber_update') ? route('backend.admin.prescribers.edit', $prescriber->id) : null,
+            'remove' => $user->can('prescriber_delete') ? route('backend.admin.prescribers.destroy', $prescriber->id) : null,
+        ]);
+
+        return view('backend.prescribers.index', compact('prescribers'));
     }
 
     /**
@@ -68,7 +47,7 @@ class PrescriberController extends Controller
     public function create()
     {
         abort_if(!auth()->user()->can('prescriber_create'), 403);
-        return view('backend.prescribers.create');
+        return view('backend.prescribers.form', ['prescriber' => new Prescriber(['status' => true])]);
     }
 
     /**
@@ -108,7 +87,7 @@ class PrescriberController extends Controller
     public function edit(Prescriber $prescriber)
     {
         abort_if(!auth()->user()->can('prescriber_update'), 403);
-        return view('backend.prescribers.edit', compact('prescriber'));
+        return view('backend.prescribers.form', compact('prescriber'));
     }
 
     /**

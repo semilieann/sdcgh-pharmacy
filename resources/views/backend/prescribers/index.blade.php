@@ -3,60 +3,40 @@
 @section('title', 'Prescribers')
 
 @section('content')
-<div class="card">
-    <div class="card-header">
-        <h3 class="card-title">Prescribers List</h3>
-        <div class="card-tools">
-            @can('prescriber_create')
-            <a href="{{ route('backend.admin.prescribers.create') }}" class="btn btn-primary btn-sm">
-                <i class="fas fa-plus"></i> Add Prescriber
-            </a>
-            @endcan
-        </div>
-    </div>
-    <div class="card-body table-responsive">
-        <table class="table table-hover" id="prescriberTable">
-            <thead>
-                <tr>
-                    <th>ID</th>
-                    <th>Image</th>
-                    <th>Name</th>
-                    <th>License #</th>
-                    <th>Specialization</th>
-                    <th>Clinic Name</th>
-                    <th>Phone</th>
-                    <th>Email</th>
-                    <th>Status</th>
-                    <th>Action</th>
-                </tr>
-            </thead>
-            <tbody>
-            </tbody>
-        </table>
-    </div>
-</div>
+@include('backend.layouts.list-page', [
+  'heading' => 'Prescribers',
+  'createUrl' => auth()->user()->can('prescriber_create') ? route('backend.admin.prescribers.create') : null,
+  'createLabel' => 'Add prescriber',
+  'searchHint' => 'Search name, clinic or license',
+  'columns' => ['Name', 'Specialization', 'License number', 'Clinic', 'Phone', 'Email', 'Status', ''],
+])
+@endsection
 
 @push('script')
 <script>
-$(document).ready(function() {
-    $('#prescriberTable').DataTable({
-        processing: true,
-        serverSide: false,
-        ajax: "{{ route('backend.admin.prescribers.index') }}",
-        columns: [
-            {data: 'DT_RowIndex', name: 'DT_RowIndex'},
-            {data: 'image', name: 'image'},
-            {data: 'name', name: 'name'},
-            {data: 'license_number', name: 'license_number'},
-            {data: 'specialization', name: 'specialization'},
-            {data: 'clinic_name', name: 'clinic_name'},
-            {data: 'phone', name: 'phone'},
-            {data: 'email', name: 'email'},
-            {data: 'status', name: 'status'},
-            {data: 'action', name: 'action', orderable: false, searchable: false}
-        ]
-    });
-});
+  $(function() {
+    const photo = (row) => row.image
+      ? `<img src="${listCell.text(row.image)}" alt="" style="object-fit: cover;">` : listCell.initial(row.name.replace(/^dr\.?\s+/i, ''));
+
+    listTable(null, [
+      { data: 'name', className: 'col-main', render: (value, type, row) => listCell.media(photo(row), value, row.specialization) },
+      { data: 'specialization', visible: false },
+      { data: 'license' },
+      { data: 'clinic' },
+      { data: 'phone' },
+      { data: 'email' },
+      { data: 'status', render: listCell.status },
+      {
+        data: 'edit',
+        className: 'col-action',
+        orderable: false,
+        searchable: false,
+        render: (value, type, row) => listCell.menu({
+          ...row,
+          question: `Delete ${row.name}?` + (row.prescriptions ? ` Their ${row.prescriptions} prescription(s) will be deleted too. To keep those, edit the prescriber and set the status to Inactive.` : ''),
+        }),
+      },
+    ], [[0, 'asc']], { serverSide: false, processing: false, data: @json($prescribers) });
+  });
 </script>
 @endpush
-@endsection

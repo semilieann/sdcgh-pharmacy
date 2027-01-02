@@ -149,6 +149,17 @@
         background-color: rgba(0, 0, 0, 0.05);
         color: #007bff;
     }
+
+    @media (max-width: 359.98px) {
+        .topbar-btn {
+            margin: 0 1px;
+        }
+
+        .main-header .nav-link {
+            padding-right: .5rem;
+            padding-left: .5rem;
+        }
+    }
 </style>
 
 <!-- Dark Mode Styles -->

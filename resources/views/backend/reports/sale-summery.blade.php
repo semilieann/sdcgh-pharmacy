@@ -11,7 +11,7 @@
   </div>
   @include('backend.reports.sale-totals')
   @can('reports_sales')
-  <a href="{{ route('backend.admin.sale.report', ['start_date' => $start->format('Y-m-d'), 'end_date' => $end->format('Y-m-d')]) }}" class="list-link no-print">See each sale</a>
+  <a href="{{ route('backend.admin.sale.report', ['start_date' => $start->format('Y-m-d'), 'end_date' => $end->format('Y-m-d')]) }}" class="list-btn list-link no-print">See each sale</a>
   @endcan
 </div>
 @endsection

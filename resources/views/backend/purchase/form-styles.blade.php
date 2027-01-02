@@ -1,4 +1,4 @@
-{{-- Look of the purchase form (new and edit), on top of the shared list styles --}}
+{{-- Look of the admin forms (purchases, returns and healthcare), on top of the shared list styles --}}
 @include('backend.layouts.list-styles')
 
 @push('style')
@@ -47,7 +47,8 @@
     color: var(--muted);
   }
 
-  .buy input {
+  .buy input,
+  .buy select {
     width: 100%;
     min-width: 0;
     height: 44px;
@@ -61,6 +62,59 @@
 
   .buy input[readonly] {
     background: var(--page);
+  }
+
+  .buy input[type=file] {
+    padding: 8px 12px;
+  }
+
+  .buy textarea {
+    display: block;
+    width: 100%;
+    padding: 10px 12px;
+    font-size: 16px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .buy .is-wrong {
+    border-color: var(--danger);
+  }
+
+  .buy small.buy-error {
+    margin-top: 4px;
+    color: var(--danger);
+  }
+
+  /* Forms without a totals panel */
+  .list-page.buy-form {
+    max-width: 860px;
+  }
+
+  .buy-form h2 {
+    margin: 0 0 14px;
+    font: 800 18px/1.3 Mulish, Lato, sans-serif;
+  }
+
+  .buy-form .buy-details {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+  }
+
+  .buy-details > .buy-full {
+    grid-column: 1 / -1;
+  }
+
+  .buy-save {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 12px 20px;
+  }
+
+  .buy-save .list-btn {
+    min-height: 48px;
   }
 
   body.dark-mode .buy input {
@@ -368,8 +422,14 @@
   }
 
   @media (max-width: 575.98px) {
-    .buy-details {
+    .buy-details,
+    .buy-form .buy-details {
       grid-template-columns: minmax(0, 1fr);
+    }
+
+    .buy-save .list-btn {
+      justify-content: center;
+      width: 100%;
     }
   }
 </style>

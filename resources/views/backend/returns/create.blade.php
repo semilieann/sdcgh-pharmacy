@@ -123,16 +123,6 @@
     flex: 0 0 140px;
   }
 
-  .buy textarea {
-    width: 100%;
-    padding: 10px 12px;
-    font-size: 16px;
-    color: var(--text);
-    background: var(--surface);
-    border: 1px solid var(--line);
-    border-radius: 8px;
-  }
-
   .return-save span {
     display: block;
     font-size: 13px;

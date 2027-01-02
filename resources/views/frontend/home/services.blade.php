@@ -1,6 +1,9 @@
 @extends('frontend.home.layouts.master')
 
 @section('content')
+{{-- The site's own icon file is too old for some of the service icons, such as pills and syringe --}}
+<link rel="stylesheet" href="{{ asset('plugins/fontawesome-free/css/all.min.css') }}">
+<link rel="stylesheet" href="{{ asset('plugins/fontawesome-free/css/v4-shims.min.css') }}">
 
 @include('frontend.home.layouts.header')
 
