@@ -47,8 +47,8 @@ class OrderController extends Controller
                     })->filter()->unique()->implode(', ');
                     return $batchNumbers ?: 'N/A';
                 })
-                ->addColumn('discount', fn($data) => number_format($data->discount, 2, '.', ','))
-                ->addColumn('total', fn($data) => number_format($data->total, 2, '.', ','))
+                ->addColumn('discount', fn($data) => number_format($data->discount, 2, '.', ''))
+                ->addColumn('total', fn($data) => number_format($data->total, 2, '.', ''))
                 ->addColumn('status', function($data) {
                     // Check if order has any returns
                     $hasReturns = $data->products->where('return_quantity', '>', 0)->count() > 0;
@@ -126,8 +126,8 @@ class OrderController extends Controller
                 })
                 ->addColumn('original_qty', fn($data) => $data->quantity)
                 ->addColumn('return_qty', fn($data) => $data->return_quantity)
-                ->addColumn('original_amount', fn($data) => number_format($data->total, 2, '.', ','))
-                ->addColumn('return_amount', fn($data) => number_format(($data->total / $data->quantity) * $data->return_quantity, 2, '.', ','))
+                ->addColumn('original_amount', fn($data) => number_format($data->total, 2, '.', ''))
+                ->addColumn('return_amount', fn($data) => number_format(($data->total / $data->quantity) * $data->return_quantity, 2, '.', ''))
                 ->addColumn('return_reason', fn($data) => '<small>' . Str::limit($data->return_reason ?? 'N/A', 30) . '</small>')
                 ->addColumn('date', fn($data) => $data->updated_at->format('M d, Y'))
                 ->addColumn('action', function ($data) {

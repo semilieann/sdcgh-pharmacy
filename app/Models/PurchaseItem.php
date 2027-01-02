@@ -31,6 +31,13 @@ class PurchaseItem extends Model
     {
         return $this->belongsTo(Medicine::class, 'medicine_id');
     }
+
+    // The dashboard and the return pages still ask for the medicine under this name
+    public function product()
+    {
+        return $this->medicine();
+    }
+
     // Accessor for Medicine Name
     public function getNameAttribute()
     {

@@ -35,7 +35,7 @@
         render: (value, type, row) => listCell.media(row.image, value, row.generic_name),
       },
       { data: 'generic_name', visible: false },
-      { data: 'batch_number', render: (value) => listCell.text($(`<div>${value}</div>`).text()) },
+      { data: 'batch_number', render: (value) => listCell.text(listCell.plain(value)) },
       { data: 'expire_date' },
       {
         data: 'price',
@@ -56,51 +56,7 @@
       { data: 'action', className: 'col-action', orderable: false, searchable: false, render: null },
     ], [[1, 'asc']]);
 
-    // Select all checkbox
-    $('#select-all').on('click', function() {
-      $('.row-checkbox').prop('checked', this.checked);
-      updateBulkDeleteBtn();
-    });
-
-    $(document).on('change', '.row-checkbox', function() {
-      $('#select-all').prop('checked', $('.row-checkbox:checked').length === $('.row-checkbox').length);
-      updateBulkDeleteBtn();
-    });
-
-    function updateBulkDeleteBtn() {
-      const count = $('.row-checkbox:checked').length;
-      $('#selected-count').text(count);
-      $('#bulk-delete-btn').toggle(count > 0);
-    }
-
-    // A new page or search starts with nothing selected
-    table.on('draw', function() {
-      $('#select-all').prop('checked', false);
-      updateBulkDeleteBtn();
-    });
-
-    $('#bulk-delete-btn').on('click', function() {
-      const ids = $('.row-checkbox:checked').map(function() { return $(this).val(); }).get();
-      if (ids.length === 0) return;
-      if (!confirm('Are you sure you want to delete ' + ids.length + ' medicine(s)? This cannot be undone.')) return;
-
-      $.ajax({
-        url: "{{ route('backend.admin.medicines.bulk-delete') }}",
-        method: 'POST',
-        data: { _token: $('meta[name="csrf-token"]').attr('content'), ids: ids },
-        success: function(response) {
-          if (response.success) {
-            alert(response.message);
-            $('#select-all').prop('checked', false);
-            updateBulkDeleteBtn();
-            table.ajax.reload();
-          }
-        },
-        error: function(xhr) {
-          alert(xhr.responseJSON?.message || 'Error deleting medicines');
-        }
-      });
-    });
+    listBulkDelete(table, "{{ route('backend.admin.medicines.bulk-delete') }}", 'medicine');
   });
 </script>
 @endpush

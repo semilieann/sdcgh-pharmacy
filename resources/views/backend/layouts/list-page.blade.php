@@ -1,8 +1,9 @@
 {{--
-    Shared layout for the admin list pages (customers, vendors, medicines, brands, categories, units).
+    Shared layout for the admin list pages (people, medicines, sales, purchases and stock reports).
     Shows a table on wide screens and one card per row on phones and tablets.
     Parameters: $heading, $createUrl (null hides the button), $createLabel, $searchHint,
-    $columns (header cells, may hold HTML), $bulkDelete (optional).
+    $columns (header cells, may hold HTML). Optional: $bulkDelete (pair with listBulkDelete below),
+    $tabs (rows of label, url, active) and $exports (adds the Excel, PDF and Print buttons).
 --}}
 <div class="list-page">
   <div class="list-head">
@@ -19,7 +20,15 @@
     @endif
   </div>
 
-  <table id="datatables" class="list-table" data-search-hint="{{ $searchHint }}">
+  @isset($tabs)
+  <nav class="list-tabs">
+    @foreach ($tabs as [$label, $url, $active])
+    <a href="{{ $url }}" @class(['active' => $active])>{{ $label }}</a>
+    @endforeach
+  </nav>
+  @endisset
+
+  <table id="datatables" class="list-table" data-search-hint="{{ $searchHint }}" data-title="{{ $heading }}">
     <thead>
       <tr>
         @foreach ($columns as $column)
@@ -33,12 +42,22 @@
 @include('backend.layouts.list-styles')
 
 @push('script')
+@if (!empty($exports))
+<script src="https://cdn.datatables.net/buttons/2.3.6/js/dataTables.buttons.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/jszip/3.1.3/jszip.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.html5.min.js"></script>
+<script src="https://cdn.datatables.net/buttons/2.3.6/js/buttons.print.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/pdfmake.min.js"></script>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/pdfmake/0.1.36/vfs_fonts.js"></script>
+@endif
 <script>
   // Cell helpers. Values are escaped here because the server sends them as typed.
   const listCell = {
     text: (value) => $('<div>').text(value ?? '').html() || '-',
+    // Text of a cell that the server sends as HTML. Parsed apart from the page, so nothing in it can run.
+    plain: (html) => new DOMParser().parseFromString(html ?? '', 'text/html').body.textContent.trim(),
     tag: (value, tone = '') => `<span class="list-tag ${tone}">${listCell.text(value)}</span>`,
-    status: (value, type, row) => $(`<div>${value}</div>`).text().trim() === 'Active'
+    status: (value, type, row) => listCell.plain(value) === 'Active'
       ? listCell.tag('Active', 'good') : listCell.tag('Inactive', 'bad'),
     media: (picture, title, note = '') => `<div class="list-media">${picture}<div>
       <strong>${listCell.text(title)}</strong>${note && note !== '-' ? `<small>${listCell.text(note)}</small>` : ''}</div></div>`,
@@ -47,15 +66,23 @@
 
   const peso = (amount) => '₱' + (parseFloat(amount) || 0).toLocaleString('en-PH', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
 
-  // Columns without their own render are shown as plain text
-  function listTable(url, columns, order = []) {
+  // Columns without their own render are shown as plain text. Sorting in the browser and exports
+  // use the value sent by the server, or the column's plain(value, row, type).
+  // options go to DataTables as they are; exports: true adds the Excel, PDF and Print buttons.
+  function listTable(url, columns, order = [], { exports = false, ...options } = {}) {
     const $table = $('#datatables');
     return $table.DataTable({
       processing: true,
       serverSide: true,
       ajax: { url },
       order,
-      dom: '<"list-tools"fl>rt<"list-foot"ip>',
+      dom: exports ? '<"list-tools"fBl>rt<"list-foot"ip>' : '<"list-tools"fl>rt<"list-foot"ip>',
+      buttons: !exports ? [] : ['excel', 'pdf', 'print'].map((extend) => ({
+        extend,
+        text: { excel: 'Excel', pdf: 'PDF', print: 'Print' }[extend],
+        title: $table.data('title'),
+        exportOptions: { orthogonal: 'export', columns: ':not(.col-action)' },
+      })),
       autoWidth: false,
       language: {
         search: '',
@@ -70,8 +97,12 @@
       },
       columns: columns.map((column) => ({
         name: column.data,
-        render: (value) => listCell.text(value),
         ...column,
+        render: (value, type, row) => {
+          if (type !== 'display') return column.plain ? column.plain(value, row, type) : value;
+          if (column.render === null) return value;
+          return column.render ? column.render(value, type, row) : listCell.text(value);
+        },
       })),
       drawCallback() {
         const api = this.api();
@@ -92,6 +123,54 @@
           $(this).find('.dropdown-toggle').attr('aria-label', 'Actions');
         });
       },
+      ...options,
+    });
+  }
+
+  // Checkboxes, "Select all" and the Delete button. noun is used in the messages, such as "medicine".
+  function listBulkDelete(table, url, noun) {
+    const checked = () => $('.row-checkbox:checked');
+
+    function updateButton() {
+      $('#selected-count').text(checked().length);
+      $('#bulk-delete-btn').toggle(checked().length > 0);
+    }
+
+    $('#select-all').on('click', function() {
+      $('.row-checkbox').prop('checked', this.checked);
+      updateButton();
+    });
+
+    $(document).on('change', '.row-checkbox', function() {
+      $('#select-all').prop('checked', checked().length === $('.row-checkbox').length);
+      updateButton();
+    });
+
+    // A new page or search starts with nothing selected
+    table.on('draw', function() {
+      $('#select-all').prop('checked', false);
+      updateButton();
+    });
+
+    $('#bulk-delete-btn').on('click', function() {
+      const ids = checked().map(function() { return $(this).val(); }).get();
+      if (ids.length === 0) return;
+      if (!confirm(`Are you sure you want to delete ${ids.length} ${noun}(s)? This cannot be undone.`)) return;
+
+      $.ajax({
+        url,
+        method: 'POST',
+        data: { _token: $('meta[name="csrf-token"]').attr('content'), ids },
+        success(response) {
+          if (response.success) {
+            alert(response.message);
+            table.ajax.reload();
+          }
+        },
+        error(xhr) {
+          alert(xhr.responseJSON?.message || `Error deleting ${noun}s`);
+        },
+      });
     });
   }
 </script>

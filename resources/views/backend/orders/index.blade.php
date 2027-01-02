@@ -2,212 +2,76 @@
 
 @section('title', 'Sale')
 
+@php
+  $returned = request()->routeIs('backend.admin.orders.returned');
+@endphp
+
 @section('content')
-<div class="card">
-  <div class="card-header p-0 border-bottom-0">
-    <ul class="nav nav-tabs" role="tablist">
-      <li class="nav-item">
-        <a class="nav-link active" id="sales-tab" data-toggle="pill" href="#all-sales" role="tab">
-          <i class="fas fa-shopping-cart mr-2"></i>All Sales
-        </a>
-      </li>
-      <li class="nav-item">
-        <a class="nav-link" id="returned-tab" data-toggle="pill" href="#returned-sales" role="tab">
-          <i class="fas fa-undo mr-2"></i>Returned Sales
-        </a>
-      </li>
-    </ul>
-  </div>
-
-  <div class="card-body p-2 p-md-4 pt-0">
-    <div class="tab-content">
-      <!-- All Sales Tab -->
-      <div class="tab-pane fade show active" id="all-sales" role="tabpanel">
-        <div class="row g-4">
-          <div class="col-md-12">
-            <div class="card-body table-responsive p-0" id="table_data">
-              <table id="datatables-all-sales" class="table table-hover">
-                <thead>
-                  <tr>
-                    <th data-orderable="false">#</th>
-                    <th>SaleId</th>
-                    <th>Invoice #</th>
-                    <th>Customer</th>
-                    <th>Item</th>
-                    <th>Batch #</th>
-                    <th>Discount {{currency()->symbol??''}}</th>
-                    <th>Total {{currency()->symbol??''}}</th>
-                    <th>Status</th>
-                    <th data-orderable="false">Action</th>
-                  </tr>
-                </thead>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-
-      <!-- Returned Sales Tab -->
-      <div class="tab-pane fade" id="returned-sales" role="tabpanel">
-        <div class="row g-4">
-          <div class="col-md-12">
-            <div class="card-body table-responsive p-0" id="table_returned">
-              <table id="datatables-returned-sales" class="table table-hover">
-                <thead>
-                  <tr>
-                    <th data-orderable="false">#</th>
-                    <th>SaleId</th>
-                    <th>Customer</th>
-                    <th>Product</th>
-                    <th>Batch #</th>
-                    <th>Original Qty</th>
-                    <th>Returned Qty</th>
-                    <th>Original Amount {{currency()->symbol??''}}</th>
-                    <th>Return Amount {{currency()->symbol??''}}</th>
-                    <th>Return Reason</th>
-                    <th>Date</th>
-                    <th data-orderable="false">Action</th>
-                  </tr>
-                </thead>
-              </table>
-            </div>
-          </div>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+@include('backend.layouts.list-page', [
+  'heading' => $returned ? 'Returned sales' : 'Sales',
+  'createUrl' => null,
+  'searchHint' => $returned ? 'Search customer, medicine or batch' : 'Search customer, invoice or batch',
+  'tabs' => [
+    ['All sales', route('backend.admin.orders.index'), !$returned],
+    ['Returned sales', route('backend.admin.orders.returned'), $returned],
+  ],
+  'columns' => $returned
+    ? ['Medicine', 'Customer', 'Sale ID', 'Batch', 'Bought', 'Returned', 'Sale amount', 'Returned amount', 'Date', 'Reason', '']
+    : ['Customer', 'Invoice', 'Sale ID', 'Items', 'Batch', 'Discount', 'Total', 'Status', ''],
+])
 @endsection
 
 @push('script')
-
-<script type="text/javascript">
+<script>
   $(function() {
-    // All Sales Table
-    let allSalesTable = $('#datatables-all-sales').DataTable({
-      processing: true,
-      serverSide: true,
-      ordering: true,
-      order: [
-        [1, 'desc']
-      ],
-      ajax: {
-        url: "{{ route('backend.admin.orders.index') }}",
-        data: function(d) {
-          d.filter_type = 'all';
-        }
+    const amount = { render: (value) => peso(value) };
+    const action = { data: 'action', className: 'col-action', orderable: false, searchable: false, render: null };
+
+    @if ($returned)
+    listTable("{{ route('backend.admin.orders.returned') }}", [
+      {
+        data: 'product',
+        className: 'col-main',
+        render: (value, type, row) => listCell.media(listCell.initial(value), value, row.batch_number),
       },
-
-      columns: [{
-          data: 'DT_RowIndex',
-          name: 'DT_RowIndex'
-        },
-        {
-          data: 'saleId',
-          name: 'saleId'
-        },
-        {
-          data: 'invoice_number',
-          name: 'invoice_number'
-        },
-        {
-          data: 'customer',
-          name: 'customer'
-        },
-        {
-          data: 'item',
-          name: 'item'
-        },
-        {
-          data: 'batch_number',
-          name: 'batch_number'
-        },
-        {
-          data: 'discount',
-          name: 'discount'
-        },
-        {
-          data: 'total',
-          name: 'total'
-        },
-        {
-          data: 'status',
-          name: 'status'
-        },
-        {
-          data: 'action',
-          name: 'action'
-        },
-      ]
-    });
-
-    // Returned Sales Table
-    let returnedSalesTable = $('#datatables-returned-sales').DataTable({
-      processing: true,
-      serverSide: true,
-      ordering: true,
-      order: [
-        [1, 'desc']
-      ],
-      ajax: {
-        url: "{{ route('backend.admin.orders.returned') }}"
+      {
+        data: 'customer',
+        render: (value, type, row) => `${listCell.text(value)} <small>(sale ${listCell.text(row.saleId)})</small>`,
       },
+      { data: 'saleId', visible: false },
+      { data: 'batch_number', visible: false },
+      { data: 'original_qty' },
+      { data: 'return_qty' },
+      { data: 'original_amount', ...amount },
+      { data: 'return_amount', ...amount },
+      // Dates arrive as text, so sorting them would be by month name. Newest sales come first instead.
+      { data: 'date', orderable: false },
+      { data: 'return_reason', className: 'col-wide', render: (value) => listCell.text(listCell.plain(value)) },
+      action,
+    ], [[2, 'desc']]);
+    @else
+    const tones = { Paid: 'good', Due: 'bad' };
 
-      columns: [{
-          data: 'DT_RowIndex',
-          name: 'DT_RowIndex'
-        },
-        {
-          data: 'saleId',
-          name: 'saleId'
-        },
-        {
-          data: 'customer',
-          name: 'customer'
-        },
-        {
-          data: 'product',
-          name: 'product'
-        },
-        {
-          data: 'batch_number',
-          name: 'batch_number'
-        },
-        {
-          data: 'original_qty',
-          name: 'original_qty'
-        },
-        {
-          data: 'return_qty',
-          name: 'return_qty'
-        },
-        {
-          data: 'original_amount',
-          name: 'original_amount'
-        },
-        {
-          data: 'return_amount',
-          name: 'return_amount'
-        },
-        {
-          data: 'return_reason',
-          name: 'return_reason'
-        },
-        {
-          data: 'date',
-          name: 'date'
-        },
-        {
-          data: 'action',
-          name: 'action'
-        },
-      ]
-    });
-
-    // Reinitialize table when tab changes
-    $('a[data-toggle="pill"]').on('shown.bs.tab', function (e) {
-      $($.fn.dataTable.tables(true)).DataTable().columns.adjust();
-    });
+    listTable("{{ route('backend.admin.orders.index') }}", [
+      {
+        data: 'customer',
+        className: 'col-main',
+        render: (value, type, row) => listCell.media(listCell.initial(value), value, row.invoice_number),
+      },
+      { data: 'invoice_number', visible: false },
+      { data: 'saleId' },
+      { data: 'item' },
+      { data: 'batch_number' },
+      { data: 'discount', ...amount },
+      { data: 'total', ...amount },
+      {
+        data: 'status',
+        render: (value) => $(value).filter('.badge').get()
+          .map((badge) => listCell.tag(badge.textContent, tones[badge.textContent] ?? 'warn')).join(' '),
+      },
+      action,
+    ], [[2, 'desc']]);
+    @endif
   });
 </script>
 @endpush

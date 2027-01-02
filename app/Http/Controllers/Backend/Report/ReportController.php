@@ -168,7 +168,9 @@ public function batchStockReport(Request $request)
 
             } elseif ($request->filter == 'valid') {
 
-                $batchStocks->inStock();
+                // Same meaning as the VALID status below: not expired and not expiring within 30 days
+                $batchStocks->where(fn ($query) => $query->whereNull('expire_date')
+                    ->orWhere('expire_date', '>', now()->addDays(30)->toDateString()));
 
             }
 

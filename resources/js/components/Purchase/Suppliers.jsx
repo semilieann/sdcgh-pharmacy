@@ -84,6 +84,8 @@ const Suppliers = ({ setSupplierId,oldSupplier }) => {
                 onChange={handleChange}
                 value={selectedSupplier}
                 placeholder="Select vendor"
+                classNamePrefix="vendor"
+                aria-label="Vendor"
                 required
             />
             

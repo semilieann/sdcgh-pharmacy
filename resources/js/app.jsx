@@ -2,7 +2,6 @@
 import React from 'react'
 import Pos from "./components/Pos";
 import Purchase from './components/Purchase/Purchase';
-import PurchaseEdit from './components/Purchase/PurchaseEdit';
 import NotificationBell from './components/NotificationBell';
 import { createRoot } from 'react-dom/client';
 
@@ -35,13 +34,11 @@ if (purchaseElement) {
     purchaseRoot.render(<Purchase />);
 }
 
-// Check for the 'purchase-edit' element and render the 'PurchaseEdit' component using createRoot
+// Check for the 'purchase-edit' element and render the purchase form for it using createRoot
 const purchaseEditElement = document.getElementById("purchase-edit");
 if (purchaseEditElement) {
-    console.log("✅ Found purchase-edit element:", purchaseEditElement);
     const purchaseEditRoot = createRoot(purchaseEditElement);
-    purchaseEditRoot.render(<PurchaseEdit />);
-    console.log("✅ PurchaseEdit component rendered");
+    purchaseEditRoot.render(<Purchase purchaseId={purchaseEditElement.dataset.purchaseId} />);
 }
 
 // Check for the 'notification-bell-mount' element and render the NotificationBell component

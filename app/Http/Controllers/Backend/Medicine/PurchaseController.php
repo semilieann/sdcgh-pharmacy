@@ -10,6 +10,7 @@ use App\Models\Purchase;
 use App\Models\PurchaseItem;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
+use Illuminate\Validation\Rule;
 use Illuminate\Support\Facades\DB;
 use Yajra\DataTables\DataTables;
 
@@ -119,6 +120,8 @@ class PurchaseController extends Controller
             // Step 1: Validate the request data
             $validatedData = $request->validate([
                 'products' => 'required|array',
+                // Needed when editing: without it every saved product would be added again
+                'products.*.item_id' => ['nullable', 'integer', Rule::exists('purchase_items', 'id')->where('purchase_id', $request->input('purchase_id'))],
                 'products.*.id' => 'required|integer|exists:medicines,id',
                 'products.*.purchase_price' => 'required|numeric',
                 'products.*.price' => 'required|numeric',

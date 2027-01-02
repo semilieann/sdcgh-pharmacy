@@ -108,6 +108,30 @@
     flex: 0 1 380px;
   }
 
+  /* Excel, PDF and Print */
+  .list-page .dt-buttons {
+    display: flex;
+    gap: 8px;
+    margin-left: auto;
+  }
+
+  .list-page .dt-button,
+  .list-link {
+    min-height: 44px;
+    padding: 0 14px;
+    color: var(--text);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: 8px;
+  }
+
+  .list-page .list-link {
+    min-height: 36px;
+    padding: 0 12px;
+    font-weight: 700;
+    color: var(--accent-text);
+  }
+
   .list-page .dataTables_wrapper label {
     display: block;
     margin: 0;
@@ -157,7 +181,7 @@
     font-weight: 700;
     color: var(--muted);
     text-align: left;
-    white-space: nowrap;
+    vertical-align: bottom;
     border-bottom: 1px solid var(--line);
   }
 
@@ -272,19 +296,32 @@
     text-align: right;
   }
 
-  .list-page td.col-action .btn-group > .btn:first-child {
+  .list-page td.col-action .btn-group > .btn:not(.dropdown-toggle) {
     display: none;
   }
 
-  .list-page td.col-action .dropdown-toggle {
+  .list-page td.col-action .dropdown-toggle,
+  .list-page td.col-action > .btn {
     width: 40px;
     height: 40px;
     padding: 0;
     color: var(--text) !important;
+    font-size: 0;
     background: none !important;
     border: 1px solid var(--line);
     border-radius: 8px !important;
     box-shadow: none;
+  }
+
+  /* A single link shows its icon only. Its words stay for screen readers. */
+  .list-page td.col-action > .btn {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+  }
+
+  .list-page td.col-action > .btn i {
+    font-size: 16px;
   }
 
   .list-page td.col-action .dropdown-toggle i,
@@ -313,7 +350,8 @@
 
   .list-tabs {
     display: flex;
-    gap: 22px;
+    flex-wrap: wrap;
+    gap: 0 22px;
     margin-bottom: 16px;
     border-bottom: 1px solid var(--line);
   }
@@ -371,6 +409,12 @@
 
   .list-page .dataTables_wrapper .dataTables_paginate .paginate_button.disabled {
     opacity: .5;
+  }
+
+  @media (min-width: 1200px) {
+    .list-page td.col-main {
+      min-width: 190px;
+    }
   }
 
   /* Phones and tablets: every row becomes a card */
@@ -483,6 +527,23 @@
     }
 
     .list-page .dataTables_filter {
+      flex: 1;
+    }
+
+    .list-tools:has(.dt-buttons) {
+      flex-wrap: wrap;
+    }
+
+    .list-tools:has(.dt-buttons) .dataTables_filter {
+      flex-basis: 100%;
+    }
+
+    .list-page .dt-buttons {
+      flex: 1;
+      margin: 0;
+    }
+
+    .list-page .dt-button {
       flex: 1;
     }
 
