@@ -13,10 +13,7 @@
     <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1">
 
     @php
-        $faviconIcon = readConfig('favicon_icon');
-        $favicon = $faviconIcon ? assetImage($faviconIcon) : assetImage(readConfig('site_logo'));
-        $appleFaviconIcon = readConfig('favicon_icon_apple');
-        $appleFavicon = $appleFaviconIcon ? assetImage($appleFaviconIcon) : assetImage(readConfig('site_logo'));
+        $favicon = $appleFavicon = asset('assets/images/hospital-logo-icon.png');
     @endphp
 
     <!-- FAVICON ICON -->
