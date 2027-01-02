@@ -88,13 +88,24 @@ const NotificationBell = () => {
         <li className="nav-item dropdown">
             <button
                 className="nav-link btn dropdown-toggle"
+                aria-label={`Notifications, ${unreadCount} unread`}
                 onClick={() => setShowDropdown(!showDropdown)}
                 style={{ border: 'none', background: 'none', padding: '8px', cursor: 'pointer' }}
             >
-                <i className="far fa-bell"></i>
-                {unreadCount > 0 && (
-                    <span className="badge badge-danger navbar-badge">{unreadCount}</span>
-                )}
+                <span style={{ position: 'relative', display: 'inline-block', marginRight: unreadCount > 0 ? '12px' : 0 }}>
+                    <i className="far fa-bell" style={{ fontSize: '1.25rem' }}></i>
+                    {unreadCount > 0 && (
+                        <span
+                            className="badge badge-danger"
+                            style={{
+                                position: 'absolute', top: '-8px', left: '10px', minWidth: '20px', padding: '4px 5px',
+                                borderRadius: '10px', fontSize: '12px', fontWeight: 700, lineHeight: '12px',
+                            }}
+                        >
+                            {unreadCount > 99 ? '99+' : unreadCount}
+                        </span>
+                    )}
+                </span>
             </button>
             {showDropdown && (
                 <div className="dropdown-menu dropdown-menu-lg dropdown-menu-right show" style={{ display: 'block', maxHeight: '80vh', overflowY: 'auto' }}>
