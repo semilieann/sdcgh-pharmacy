@@ -49,12 +49,11 @@ class Prescription extends Model
      */
     public function generateUniquePrescriptionNumber()
     {
-        $prefix = 'RX-';
-        $date = now()->format('Ymd');
-        $count = static::whereDate('created_at', today())->count() + 1;
-        $sequence = str_pad($count, 5, '0', STR_PAD_LEFT);
-        
-        return $prefix . $date . '-' . $sequence;
+        // Next after the highest number of today, so a deleted prescription can't cause a repeat
+        $prefix = 'RX-' . now()->format('Ymd') . '-';
+        $last = static::where('prescription_number', 'like', $prefix . '%')->max('prescription_number');
+
+        return $prefix . str_pad((int) substr($last ?? '', -5) + 1, 5, '0', STR_PAD_LEFT);
     }
 
     /**
@@ -89,6 +88,14 @@ class Prescription extends Model
         return $this->status === 'active' 
             && $this->expiry_date >= today()
             && $this->refills_used < $this->total_refills;
+    }
+
+    /**
+     * Active, Completed or Expired. An active prescription counts as expired once its date has passed.
+     */
+    public function getStatusLabelAttribute(): string
+    {
+        return $this->status === 'active' && $this->expiry_date < today() ? 'Expired' : ucfirst($this->status);
     }
 
     /**

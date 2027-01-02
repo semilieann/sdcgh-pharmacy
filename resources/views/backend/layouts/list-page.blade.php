@@ -70,6 +70,20 @@
       ? listCell.tag('Active', 'good') : listCell.tag('Inactive', 'bad'),
     media: (picture, title, note = '') => `<div class="list-media">${picture}<div>
       <strong>${listCell.text(title)}</strong>${note && note !== '-' ? `<small>${listCell.text(note)}</small>` : ''}</div></div>`,
+    // Menu with the links that are given. remove also needs question, which is asked before deleting.
+    menu: ({ view, edit, remove, question }) => {
+      const link = (url, icon, label) => url ? `<a class="dropdown-item" href="${listCell.text(url)}"><i class="fas fa-${icon}"></i> ${label}</a>` : '';
+      if (!view && !edit && !remove) return '';
+      return `<div class="btn-group">
+        <button type="button" class="btn dropdown-toggle" data-toggle="dropdown" aria-expanded="false"></button>
+        <div class="dropdown-menu">${link(view, 'eye', 'View')}${link(edit, 'edit', 'Edit')}${remove ? `
+          <form method="POST" action="${listCell.text(remove)}" data-question="${listCell.text(question)}" onsubmit="return confirm(this.dataset.question)">
+            @csrf
+            @method('DELETE')
+            <button type="submit" class="dropdown-item"><i class="fas fa-trash"></i> Delete</button>
+          </form>` : ''}
+        </div></div>`;
+    },
     initial: (name) => `<span class="list-initial">${listCell.text(String(name ?? '').trim().charAt(0).toUpperCase())}</span>`,
   };
 
@@ -115,7 +129,7 @@
       })),
       drawCallback() {
         const api = this.api();
-        $('#list-count').text(api.page.info().recordsTotal);
+        $('#list-count').text(api.page.info().recordsTotal || '');
 
         // Cards on small screens have no header row, so each cell carries its label
         // (not the ':visible' selector: small screens hide the header cells it looks at)

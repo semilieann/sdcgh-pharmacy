@@ -13,7 +13,16 @@ class ServiceController extends Controller
      */
     public function index()
     {
-        $services = Service::orderBy('order')->paginate(10);
+        $services = Service::orderBy('order')->get()->map(fn ($service) => [
+            'name' => $service->name,
+            'icon' => $service->icon,
+            'description' => $service->description,
+            'order' => $service->order,
+            'status' => $service->is_active ? 'Active' : 'Hidden',
+            'edit' => route('backend.admin.services.edit', $service->id),
+            'remove' => route('backend.admin.services.destroy', $service->id),
+        ]);
+
         return view('backend.services.index', compact('services'));
     }
 
@@ -23,7 +32,8 @@ class ServiceController extends Controller
     public function create()
     {
         $icons = $this->getAvailableIcons();
-        return view('backend.services.create', compact('icons'));
+        $service = new Service(['order' => 0, 'is_active' => true]);
+        return view('backend.services.form', compact('service', 'icons'));
     }
 
     /**
@@ -62,7 +72,7 @@ class ServiceController extends Controller
     public function edit(Service $service)
     {
         $icons = $this->getAvailableIcons();
-        return view('backend.services.edit', compact('service', 'icons'));
+        return view('backend.services.form', compact('service', 'icons'));
     }
 
     /**
@@ -105,7 +115,7 @@ class ServiceController extends Controller
     {
         return [
             'fa-stethoscope' => 'Stethoscope',
-            'fa-hospital-o' => 'Hospital',
+            'fa-hospital' => 'Hospital',
             'fa-heart' => 'Heart',
             'fa-prescription-bottle' => 'Prescription Bottle',
             'fa-flask' => 'Flask',
@@ -122,7 +132,7 @@ class ServiceController extends Controller
             'fa-wheelchair' => 'Wheelchair',
             'fa-user-md' => 'Doctor',
             'fa-clipboard' => 'Clipboard',
-            'fa-bandage' => 'Bandage',
+            'fa-band-aid' => 'Bandage',
             'fa-first-aid' => 'First Aid',
         ];
     }
