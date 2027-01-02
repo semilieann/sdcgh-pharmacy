@@ -17,7 +17,6 @@
     <!-- FAVICON ICON -->
     <link rel="icon" href="{{ $favicon }}">
     <link rel="shortcut icon" href="{{ $favicon }}">
-    <link rel="alternate icon" href="{{ asset('favicon.ico') }}" type="image/x-icon">
 
     <!-- FAVICON ICON APPLE -->
     <link href="{{ $appleFavicon }}" rel="apple-touch-icon">
