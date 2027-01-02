@@ -5,6 +5,25 @@
 <link rel="stylesheet" href="{{ asset('plugins/fontawesome-free/css/all.min.css') }}">
 <link rel="stylesheet" href="{{ asset('plugins/fontawesome-free/css/v4-shims.min.css') }}">
 
+<style>
+    /* Service cards: every card in a row has the same height, and a short last row is centered */
+    .services-grid { display: flex; flex-wrap: wrap; justify-content: center; gap: 24px; }
+    .services-grid .service-thumb {
+        display: flex; flex-direction: column; align-items: center;
+        box-sizing: border-box; width: 100%; margin: 0; padding: 32px 24px;
+        background: #fff; border-radius: 12px; text-align: center;
+        box-shadow: 0 2px 10px rgba(0,0,0,.1); transition: box-shadow .3s ease;
+    }
+    .services-grid .service-thumb:hover { box-shadow: 0 8px 25px rgba(0,0,0,.15); }
+    .services-grid .service-thumb > i { font-size: 3rem; color: #0066b2; margin-bottom: 20px; }
+    .services-grid .service-thumb h3 { color: #333; font-size: 1.3rem; margin: 0 0 15px; }
+    .services-grid .service-thumb p { color: #666; line-height: 1.6; margin: 0 0 20px; }
+    .services-grid .service-thumb a { margin-top: auto; color: #0066b2; font-weight: 600; text-decoration: none; }
+    .services-grid .services-empty { width: 100%; text-align: center; color: #666; }
+    @media (min-width: 600px) { .services-grid .service-thumb { width: calc((100% - 24px) / 2); } }
+    @media (min-width: 1200px) { .services-grid .service-thumb { width: calc((100% - 72px) / 4); } }
+</style>
+
 @include('frontend.home.layouts.header')
 
 @include('frontend.home.layouts.menu')
@@ -52,48 +71,22 @@
             </div>
         </div>
 
-        <div class="row">
+        <div class="services-grid">
             @forelse($services as $service)
-            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                <div class="service-thumb wow fadeInUp" data-wow-delay="0.4s" style="
-                    background: white;
-                    padding: 30px;
-                    border-radius: 8px;
-                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-                    text-align: center;
-                    transition: all 0.3s ease;
-                    cursor: pointer;
-                " onmouseover="this.style.boxShadow='0 8px 25px rgba(0,0,0,0.15)'; this.style.transform='translateY(-5px)'" onmouseout="this.style.boxShadow='0 2px 10px rgba(0,0,0,0.1)'; this.style.transform='translateY(0)'">
-                    <i class="fa {{ $service->icon }}" style="font-size: 3rem; color: #0066b2; margin-bottom: 20px; display: block;"></i>
-                    <h3 style="color: #333; font-size: 1.3rem; margin-bottom: 15px;">{{ $service->name }}</h3>
-                    <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
-                        {{ $service->description }}
-                    </p>
-                    <a href="#" style="color: #0066b2; font-weight: 600; text-decoration: none;">Learn More →</a>
-                </div>
+            <div class="service-thumb wow fadeInUp" data-wow-delay="0.4s">
+                <i class="fa {{ $service->icon }}"></i>
+                <h3>{{ $service->name }}</h3>
+                <p>{{ $service->description }}</p>
+                <a href="#">Learn More →</a>
             </div>
             @empty
-            <div class="col-md-12 text-center py-5">
-                <p style="color: #666; font-size: 1rem;">No services available at the moment.</p>
-            </div>
+            <p class="services-empty">No services available at the moment.</p>
             <!-- Ambulance Service -->
-            <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
-                <div class="service-thumb wow fadeInUp" data-wow-delay="1.4s" style="
-                    background: white;
-                    padding: 30px;
-                    border-radius: 8px;
-                    box-shadow: 0 2px 10px rgba(0,0,0,0.1);
-                    text-align: center;
-                    transition: all 0.3s ease;
-                    cursor: pointer;
-                " onmouseover="this.style.boxShadow='0 8px 25px rgba(0,0,0,0.15)'; this.style.transform='translateY(-5px)'" onmouseout="this.style.boxShadow='0 2px 10px rgba(0,0,0,0.1)'; this.style.transform='translateY(0)'">
-                    <i class="fa fa-ambulance" style="font-size: 3rem; color: #0066b2; margin-bottom: 20px; display: block;"></i>
-                    <h3 style="color: #333; font-size: 1.3rem; margin-bottom: 15px;">Ambulance Service</h3>
-                    <p style="color: #666; line-height: 1.6; margin-bottom: 20px;">
-                        We provide fast and reliable ambulance services for emergency medical transportation to ensure timely medical care.
-                    </p>
-                    <a href="#" style="color: #0066b2; font-weight: 600; text-decoration: none;">Learn More →</a>
-                </div>
+            <div class="service-thumb wow fadeInUp" data-wow-delay="0.4s">
+                <i class="fa fa-ambulance"></i>
+                <h3>Ambulance Service</h3>
+                <p>We provide fast and reliable ambulance services for emergency medical transportation to ensure timely medical care.</p>
+                <a href="#">Learn More →</a>
             </div>
             @endforelse
         </div>
