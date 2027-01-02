@@ -82,7 +82,7 @@
                     justify-content: center;
                 ">
                     <div>
-                        <img src="{{ asset('assets/images/hospital-logo.webp') }}" alt="{{ readConfig('site_name') }}" style="max-width: 220px; width: 100%; height: auto; margin-bottom: 20px;">
+                        <img src="{{ asset('assets/images/hospital-logo.webp') }}?v=2" alt="{{ readConfig('site_name') }}" style="max-width: 220px; width: 100%; height: auto; margin-bottom: 20px;">
                         <p style="color: #0066b2; font-size: 1.2rem; font-weight: 600; margin: 0;">Your Health, Our Priority</p>
                     </div>
                 </div>
