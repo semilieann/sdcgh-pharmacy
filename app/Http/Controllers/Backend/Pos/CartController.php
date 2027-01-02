@@ -47,7 +47,7 @@ class CartController extends Controller
     }
     public function getProducts(Request $request)
     {
-        $medicines = Medicine::query()->active()->stocked()->with('batchStocks');
+        $medicines = Medicine::query()->active()->stocked()->with(['batchStocks', 'category', 'brand', 'unit']);
         
         // Search by name if provided
         $medicines->when($request->search, function ($query, $search) {

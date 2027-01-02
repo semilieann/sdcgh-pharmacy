@@ -8,13 +8,13 @@ import CustomerSelect from "./CutomerSelect";
 import SuccessSound from "../sounds/beep-07a.mp3";
 import WarningSound from "../sounds/beep-02.mp3";
 import playSound from "../utils/playSound";
+import peso from "../utils/peso";
 
 export default function Pos() {
     const [products, setProducts] = useState([]);
     const [carts, setCarts] = useState([]);
     const [orderDiscount, setOrderDiscount] = useState(0);
     const [paid, setPaid] = useState(0);
-    const [due, setDue] = useState(0);
     const [change, setChange] = useState(0);
     const [total, setTotal] = useState(0);
     const [updateTotal, setUpdateTotal] = useState(0);
@@ -35,19 +35,10 @@ export default function Pos() {
         port ? `:${port}` : ""
     }`;
 
-    // Container styles for products grid
-    const productsContainerStyle = {
-        flex: 1,
-        overflowY: 'auto',
-        overflowX: 'hidden',
-        display: 'grid',
-        gridTemplateColumns: 'repeat(auto-fill, minmax(150px, 1fr))',
-        gap: '1.5rem',
-        alignContent: 'start',
-        minHeight: 0,
-        padding: '0 10px',
-        paddingRight: '20px'
-    };
+    const [category, setCategory] = useState("");
+    // On phones the order panel opens over the medicine list
+    const [showOrder, setShowOrder] = useState(false);
+
     const getProducts = useCallback(
         async (search = "", page = 1, barcode = "") => {
             setLoading(true);
@@ -81,8 +72,11 @@ export default function Pos() {
         }
     }, []);
     useEffect(() => {
-        getUpdatedProducts();
-    }, [productUpdated]);
+        // Show the full list on load, after a sale and when the search is cleared
+        if (!searchQuery && !searchBarcode) {
+            getUpdatedProducts();
+        }
+    }, [productUpdated, searchQuery, searchBarcode]);
 
     const getCarts = async () => {
         try {
@@ -120,7 +114,7 @@ export default function Pos() {
                     discount_percent: discountPercent,
                 })
                 .then((res) => {
-                    setCartUpdated(!cartUpdated);
+                    setCartUpdated((prev) => !prev);
                     if (isSeniorWalkin) {
                         toast.success("20% senior discount applied to all items");
                     } else {
@@ -208,7 +202,7 @@ export default function Pos() {
                 item_discount_percent: isSenior ? 20 : 0
             })
             .then((res) => {
-                setCartUpdated(!cartUpdated);
+                setCartUpdated((prev) => !prev);
                 playSound(SuccessSound);
                 toast.success(res?.data?.message);
             })
@@ -217,6 +211,43 @@ export default function Pos() {
                 toast.error(err.response.data.message);
             });
     }
+    function updateCart(action, id) {
+        axios
+            .put(`/admin/cart/${action}`, { id })
+            .then((res) => {
+                setCartUpdated((prev) => !prev);
+                playSound(SuccessSound);
+                toast.success(res?.data?.message);
+            })
+            .catch((err) => {
+                playSound(WarningSound);
+                toast.error(err.response.data.message);
+            });
+    }
+    function removeFromCart(id) {
+        Swal.fire({
+            title: "Are you sure you want to delete this item?",
+            showDenyButton: true,
+            confirmButtonText: "Yes",
+            denyButtonText: "No",
+            customClass: {
+                actions: "my-actions",
+                cancelButton: "order-1 right-gap",
+                confirmButton: "order-2",
+                denyButton: "order-3",
+            },
+        }).then((result) => {
+            if (result.isConfirmed) {
+                updateCart("delete", id);
+            }
+        });
+    }
+    const increment = (item) => updateCart("increment", item.id);
+    const decrement = (item) =>
+        item.quantity > 1
+            ? updateCart("decrement", item.id)
+            : removeFromCart(item.id);
+
     function cartEmpty() {
         if (total <= 0) {
             return;
@@ -237,7 +268,7 @@ export default function Pos() {
                 axios
                     .put("/admin/cart/empty")
                     .then((res) => {
-                        setCartUpdated(!cartUpdated);
+                        setCartUpdated((prev) => !prev);
                         playSound(SuccessSound);
                         toast.success(res?.data?.message);
                     })
@@ -259,7 +290,7 @@ export default function Pos() {
             return;
         }
         Swal.fire({
-            title: `Are you sure you want to complete this order? <br>Due: ${due}`,
+            title: `Are you sure you want to complete this order? <br>Total: ${peso(updateTotal)}<br>${balance > 0 ? `Balance due: ${peso(balance)}` : `Change: ${peso(change)}`}`,
             showDenyButton: true,
             confirmButtonText: "Yes",
             denyButtonText: "No",
@@ -278,7 +309,7 @@ export default function Pos() {
                         paid: parseFloat(paid) || 0,
                     })
                     .then((res) => {
-                        setCartUpdated(!cartUpdated);
+                        setCartUpdated((prev) => !prev);
                         setProductUpdated(!productUpdated);
                         toast.success(res?.data?.message);
                         // window.location.href = `orders/invoice/${res?.data?.order?.id}`;
@@ -292,307 +323,314 @@ export default function Pos() {
             }
         });
     }
+    const isSenior = customerData?.isSenior || isSeniorWalkin;
+    const totalAmount = parseFloat(updateTotal || 0);
+    const netOfVat = totalAmount / 1.12;
+    const balance = totalAmount - (parseFloat(paid) || 0);
+    const itemCount = carts.reduce((sum, item) => sum + item.quantity, 0);
+    const cartByProduct = new Map(carts.map((item) => [item.product_id, item]));
+    const uniqueProducts = [
+        ...new Map(products.map((p) => [p.id, p])).values(),
+    ];
+    const categoryCounts = uniqueProducts.reduce((counts, p) => {
+        if (p.category_name) {
+            counts[p.category_name] = (counts[p.category_name] || 0) + 1;
+        }
+        return counts;
+    }, {});
+    const categories = Object.keys(categoryCounts).sort();
+    // A search can leave the chosen category with no results, so fall back to all
+    const activeCategory = categoryCounts[category] ? category : "";
+    const shownProducts = activeCategory
+        ? uniqueProducts.filter((p) => p.category_name === activeCategory)
+        : uniqueProducts;
+
     return (
         <>
-            <div style={{ width: '100%', display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
-                <div className="card" style={{ flex: 1, display: 'flex', flexDirection: 'column', minHeight: 0, borderRadius: 0, margin: 0, boxShadow: 'none', border: 'none' }}>
-                {/* <div class="mt-n5 mb-3 d-flex justify-content-end">
-                    <a
-                        href="/admin"
-                        className="btn bg-gradient-primary mr-2"
-                    >
-                        Dashboard
-                    </a>
-                    <a
-                        href="/admin/ordersma"
-                        className="btn bg-gradient-primary"
-                    >
-                        Orders
-                    </a>
-                </div> */}
-
-                <div className="card-body p-2 p-md-4 pt-0" style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden', padding: '1rem' }}>
-                    <div className="row" style={{ flex: 1, display: 'flex', minHeight: 0 }}>
-                        <div className="col-md-6 col-lg-5 mb-2" style={{ display: 'flex', flexDirection: 'column', minHeight: 0 }}>
-                            <div className="row mb-2">
-                                <div className="col-12">
-                                    <CustomerSelect
-                                        setCustomerId={setCustomerId}
-                                        setCustomerData={setCustomerData}
-                                    />
-                                </div>
-                                <div className="col-12 mt-2">
-                                    <div className="form-check">
-                                        <input
-                                            type="checkbox"
-                                            className="form-check-input"
-                                            id="isSeniorCheckbox"
-                                            checked={isSeniorWalkin}
-                                            onChange={(e) => setIsSeniorWalkin(e.target.checked)}
-                                        />
-                                        <label className="form-check-label" htmlFor="isSeniorCheckbox">
-                                            Is Senior Citizen (20% Discount)
-                                        </label>
-                                    </div>
-                                </div>
-                                {/* <div className="col-6">
-                                <form className="form">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        placeholder="Enter barcode"
-                                        value={searchQuery}
-                                        onChange={(e) =>
-                                            setSearchQuery(e.target.value)
-                                        }
-                                    />
-                                </form>
-                            </div> */}
-                            </div>
-                            <Cart
-                                carts={carts}
-                                setCartUpdated={setCartUpdated}
-                                cartUpdated={cartUpdated}
+            <div className="pos">
+                <section className="pos-main">
+                    <div className="pos-search">
+                        <label className="pos-field">
+                            <i className="fas fa-search"></i>
+                            <input
+                                type="text"
+                                aria-label="Medicine name"
+                                placeholder="Search medicine name"
+                                value={searchQuery}
+                                onChange={(e) => setSearchQuery(e.target.value)}
                             />
-                            <div className="card">
-                                <div className="card-body">
-                                    <div className="row text-bold mb-1">
-                                        <div className="col">Sub Total:</div>
-                                        <div className="col text-right mr-2">
-                                            {(customerData?.isSenior || isSeniorWalkin)
-                                                ? parseFloat(updateTotal || 0).toFixed(2)
-                                                : (parseFloat(updateTotal || 0) / 1.12).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div className="row text-bold mb-1">
-                                        <div className="col">Discount:</div>
-                                        <div className="col text-right mr-2">
-                                            <input
-                                                type="number"
-                                                className="form-control form-control-sm"
-                                                placeholder="Enter discount"
-                                                min={0}
-                                                disabled={total <= 0}
-                                                value={orderDiscount}
-                                                onChange={(e) => {
-                                                    const value =
-                                                        e.target.value;
-                                                    if (
-                                                        parseFloat(value) >
-                                                            total ||
-                                                        parseFloat(value) < 0
-                                                    ) {
-                                                        return;
-                                                    }
-                                                    setOrderDiscount(value);
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="row text-bold mb-1">
-                                        <div className="col">
-                                            Apply Fractional Discount:
-                                        </div>
-                                        <div className="col text-right mr-2">
-                                            <input
-                                                type="checkbox"
-                                                className="form-control-sm"
-                                                disabled={total <= 0}
-                                                onChange={(e) => {
-                                                    if (e.target.checked) {
-                                                        const fractionalPart =
-                                                            total % 1;
-                                                        setOrderDiscount(
-                                                            fractionalPart?.toFixed(
-                                                                2
-                                                            )
-                                                        );
-                                                    } else {
-                                                        setOrderDiscount(0);
-                                                    }
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontWeight: 'bold' }}>
-                                        <span>VAT:</span>
-                                        <span>{(customerData?.isSenior || isSeniorWalkin) ? '0.00' : (parseFloat(updateTotal || 0) - parseFloat(updateTotal || 0) / 1.12).toFixed(2)}</span>
-                                    </div>
-                                    {(customerData?.isSenior || isSeniorWalkin) && (
-                                        <div style={{ display: 'flex', justifyContent: 'space-between', marginBottom: '10px', fontWeight: 'bold', color: '#28a745' }}>
-                                            <span>VAT Exempt Sale:</span>
-                                            <span>{(parseFloat(updateTotal || 0) - parseFloat(updateTotal || 0) / 1.12).toFixed(2)}</span>
-                                        </div>
-                                    )}
-                                    <div className="row text-bold mb-1">
-                                        <div className="col">Total:</div>
-                                        <div className="col text-right mr-2">
-                                            {parseFloat(updateTotal || 0).toFixed(2)}
-                                        </div>
-                                    </div>
-                                    <div className="row text-bold mb-1">
-                                        <div className="col">Paid:</div>
-                                        <div className="col text-right mr-2">
-                                            <input
-                                                type="number"
-                                                className="form-control form-control-sm"
-                                                placeholder="Enter paid"
-                                                min={0}
-                                                max={9999999999}
-                                                disabled={total <= 0}
-                                                value={paid}
-                                                onChange={(e) => {
-                                                    const value =
-                                                        e.target.value;
-                                                    if (
-                                                        parseFloat(value) < 0
-                                                    ) {
-                                                        return;
-                                                    }
-                                                    setPaid(value);
-                                                }}
-                                            />
-                                        </div>
-                                    </div>
-                                    <div className="row text-bold">
-                                        <div className="col">Change:</div>
-                                        <div className="col text-right mr-2">
-                                            {parseFloat(change || 0).toFixed(2)}
-                                        </div>
-                                    </div>
-                                </div>
-                            </div>
-                            <div className="row">
-                                <div className="col">
-                                    <button
-                                        onClick={() => cartEmpty()}
-                                        type="button"
-                                        className="btn bg-gradient-danger btn-block text-white text-bold"
-                                    >
-                                        Clear Cart
-                                    </button>
-                                </div>
-                                <div className="col">
-                                    <button
-                                        onClick={() => {
-                                            orderCreate();
-                                        }}
-                                        type="button"
-                                        className="btn bg-gradient-primary btn-block text-white text-bold"
-                                    >
-                                        Checkout
-                                    </button>
-                                </div>
-                            </div>
-                        </div>
-                        <div className="col-md-6 col-lg-7" style={{ display: 'flex', flexDirection: 'column', flex: 1, minHeight: 0, overflow: 'hidden' }}>
-                            <div className="row" style={{ flexShrink: 0, marginBottom: '10px' }}>
-                                <div className="input-group mb-2 col-md-6">
-                                    <div class="input-group-prepend">
-                                        <span class="input-group-text">
-                                            <i class="fas fa-barcode"></i>
-                                        </span>
-                                    </div>
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        placeholder="Enter Product Barcode"
-                                        value={searchBarcode}
-                                        autoFocus
-                                        onChange={(e) =>
-                                            setSearchBarcode(e.target.value)
-                                        }
-                                    />
-                                </div>
-                                <div className="mb-2 col-md-6">
-                                    <input
-                                        type="text"
-                                        className="form-control"
-                                        placeholder="Enter Product Name"
-                                        value={searchQuery}
-                                        onChange={(e) =>
-                                            setSearchQuery(e.target.value)
-                                        }
-                                    />
-                                </div>
-                            </div>
-                            <div className="products-card-container" style={productsContainerStyle}>
-                                {products.length > 0 &&
-                                    [...new Map(products.map(p => [p.id, p])).values()].map((product, index) => (
-                                        <div
-                                            onClick={() =>
-                                                addProductToCart(product.id)
-                                            }
-                                            style={{ cursor: "pointer", display: 'flex', flexDirection: 'column', position: 'relative' }}
-                                            key={index}
+                        </label>
+                        <label className="pos-field">
+                            <i className="fas fa-barcode"></i>
+                            <input
+                                type="text"
+                                aria-label="Barcode"
+                                placeholder="Scan or type barcode"
+                                value={searchBarcode}
+                                autoFocus
+                                onChange={(e) =>
+                                    setSearchBarcode(e.target.value)
+                                }
+                            />
+                        </label>
+                    </div>
+
+                    <div className="pos-tabs">
+                        <button
+                            type="button"
+                            className={activeCategory === "" ? "active" : ""}
+                            onClick={() => setCategory("")}
+                        >
+                            All <span>({uniqueProducts.length})</span>
+                        </button>
+                        {categories.map((name) => (
+                            <button
+                                type="button"
+                                key={name}
+                                className={
+                                    activeCategory === name ? "active" : ""
+                                }
+                                onClick={() => setCategory(name)}
+                            >
+                                {name} <span>({categoryCounts[name]})</span>
+                            </button>
+                        ))}
+                    </div>
+
+                    <div className="pos-products">
+                        {shownProducts.map((product) => {
+                            const item = cartByProduct.get(product.id);
+                            const add = () =>
+                                item
+                                    ? increment(item)
+                                    : addProductToCart(product.id);
+                            return (
+                                <div
+                                    className={`pos-card ${item ? "in-cart" : ""}`}
+                                    key={product.id}
+                                    onClick={add}
+                                >
+                                    {!!product.requires_prescription && (
+                                        <span
+                                            className="pos-rx"
+                                            title="Requires Prescription"
                                         >
-                                            {!!product.requires_prescription && (
-                                                <span
-                                                    style={{
-                                                        position: 'absolute',
-                                                        top: 4,
-                                                        right: 4,
-                                                        backgroundColor: '#dc3545',
-                                                        color: '#fff',
-                                                        fontSize: '0.65rem',
-                                                        fontWeight: 'bold',
-                                                        padding: '2px 5px',
-                                                        borderRadius: 4,
-                                                        zIndex: 1,
-                                                        letterSpacing: '0.05em',
-                                                    }}
-                                                    title="Requires Prescription"
-                                                >
-                                                    Rx
-                                                </span>
-                                            )}
-                                            <div className="text-center">
-                                                <img
-                                                    src={product.image_url || `${fullDomainWithPort}/storage/${product.image}`}
-                                                    alt={product.name}
-                                                    className="mr-2 img-thumb"
-                                                    onError={(e) => {
-                                                        e.target.onerror = null;
-                                                        e.target.src = `${fullDomainWithPort}/assets/images/no-image.png`;
-                                                    }}
-                                                    width={120}
-                                                    height={100}
-                                                />
-                                                <div className="product-details">
-                                                    <p className="mb-0 text-bold product-name">
-                                                        {product.name} (
-                                                        {product.quantity})
-                                                    </p>
-                                                    <p>
-                                                        Price: ₱{" "}
-                                                        {
-                                                            product?.discounted_price
-                                                        }
-                                                    </p>
-                                                    {product.batch_number && (
-                                                        <p className="mb-0 text-muted small">
-                                                            Batch: {product.batch_number}
-                                                        </p>
-                                                    )}
-                                                    {product.expire_date && (
-                                                        <p className="mb-0 text-muted small">
-                                                            Exp: {product.expire_date}
-                                                        </p>
-                                                    )}
-                                                </div>
-                                            </div>
+                                            Rx
+                                        </span>
+                                    )}
+                                    <img
+                                        src={
+                                            product.image_url ||
+                                            `${fullDomainWithPort}/storage/${product.image}`
+                                        }
+                                        alt=""
+                                        onError={(e) => {
+                                            e.target.onerror = null;
+                                            e.target.src = `${fullDomainWithPort}/assets/images/no-image.png`;
+                                        }}
+                                    />
+                                    <p className="product-name">
+                                        {product.name}
+                                    </p>
+                                    <p className="pos-meta">
+                                        {product.quantity} in stock
+                                        {product.batch_number && (
+                                            <span>
+                                                Batch {product.batch_number}
+                                            </span>
+                                        )}
+                                        {product.expire_date && (
+                                            <span>
+                                                Exp {product.expire_date}
+                                            </span>
+                                        )}
+                                    </p>
+                                    <div className="pos-card-foot">
+                                        <strong>
+                                            {peso(product.discounted_price)}
+                                        </strong>
+                                        <div
+                                            className="pos-stepper"
+                                            onClick={(e) => e.stopPropagation()}
+                                        >
+                                            <button
+                                                type="button"
+                                                aria-label={`Remove one ${product.name}`}
+                                                disabled={!item}
+                                                onClick={() => decrement(item)}
+                                            >
+                                                <i className="fas fa-minus"></i>
+                                            </button>
+                                            <span>{item?.quantity || 0}</span>
+                                            <button
+                                                type="button"
+                                                aria-label={`Add one ${product.name}`}
+                                                onClick={add}
+                                            >
+                                                <i className="fas fa-plus"></i>
+                                            </button>
                                         </div>
-                                    ))}
-                            </div>
-                            {loading && (
-                                <div className="loading-more">
-                                    Loading more...
+                                    </div>
                                 </div>
-                            )}
+                            );
+                        })}
+                        {!loading && shownProducts.length === 0 && (
+                            <p className="pos-empty">No medicines found.</p>
+                        )}
+                        {loading && <p className="pos-empty">Loading...</p>}
+                    </div>
+                </section>
+
+                <aside className={`pos-order ${showOrder ? "open" : ""}`}>
+                    <div className="pos-order-head">
+                        <button
+                            type="button"
+                            className="pos-icon-btn pos-back"
+                            aria-label="Back to medicines"
+                            onClick={() => setShowOrder(false)}
+                        >
+                            <i className="fas fa-arrow-left"></i>
+                        </button>
+                        <h2>
+                            Current order
+                            <small>
+                                {itemCount} {itemCount === 1 ? "item" : "items"}
+                            </small>
+                        </h2>
+                        <button
+                            type="button"
+                            className="pos-icon-btn danger"
+                            aria-label="Clear cart"
+                            title="Clear cart"
+                            disabled={total <= 0}
+                            onClick={() => cartEmpty()}
+                        >
+                            <i className="fas fa-trash"></i>
+                        </button>
+                    </div>
+
+                    <CustomerSelect
+                        setCustomerId={setCustomerId}
+                        setCustomerData={setCustomerData}
+                    />
+                    <label className="pos-check">
+                        <input
+                            type="checkbox"
+                            id="isSeniorCheckbox"
+                            checked={isSeniorWalkin}
+                            onChange={(e) => setIsSeniorWalkin(e.target.checked)}
+                        />
+                        Senior Citizen (20% discount)
+                    </label>
+
+                    <Cart
+                        carts={carts}
+                        increment={increment}
+                        decrement={decrement}
+                        removeFromCart={removeFromCart}
+                    />
+
+                    <div className="pos-totals">
+                        <div className="pos-row">
+                            <span>Subtotal</span>
+                            <span>{peso(isSenior ? totalAmount : netOfVat)}</span>
+                        </div>
+                        <div className="pos-row">
+                            <span>VAT</span>
+                            <span>{peso(isSenior ? 0 : totalAmount - netOfVat)}</span>
+                        </div>
+                        {isSenior && (
+                            <div className="pos-row exempt">
+                                <span>VAT exempt sale</span>
+                                <span>{peso(totalAmount - netOfVat)}</span>
+                            </div>
+                        )}
+                        <div className="pos-row">
+                            <label htmlFor="posDiscount">Discount</label>
+                            <input
+                                id="posDiscount"
+                                type="number"
+                                inputMode="decimal"
+                                min={0}
+                                disabled={total <= 0}
+                                value={orderDiscount}
+                                onFocus={(e) => e.target.select()}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (
+                                        parseFloat(value) > total ||
+                                        parseFloat(value) < 0
+                                    ) {
+                                        return;
+                                    }
+                                    setOrderDiscount(value);
+                                }}
+                            />
+                        </div>
+                        <label className="pos-check">
+                            <input
+                                type="checkbox"
+                                disabled={total <= 0}
+                                onChange={(e) =>
+                                    setOrderDiscount(
+                                        e.target.checked
+                                            ? (total % 1).toFixed(2)
+                                            : 0
+                                    )
+                                }
+                            />
+                            Apply fractional discount
+                        </label>
+                        <div className="pos-row grand">
+                            <span>Total payable</span>
+                            <span>{peso(totalAmount)}</span>
+                        </div>
+                        <div className="pos-row">
+                            <label htmlFor="posPaid">Paid</label>
+                            <input
+                                id="posPaid"
+                                type="number"
+                                inputMode="decimal"
+                                min={0}
+                                max={9999999999}
+                                disabled={total <= 0}
+                                value={paid}
+                                onFocus={(e) => e.target.select()}
+                                onChange={(e) => {
+                                    const value = e.target.value;
+                                    if (parseFloat(value) < 0) {
+                                        return;
+                                    }
+                                    setPaid(value);
+                                }}
+                            />
+                        </div>
+                        <div className="pos-row">
+                            <span>Change</span>
+                            <span>{peso(change)}</span>
                         </div>
                     </div>
-                </div>
-                </div>
+                    <button
+                        type="button"
+                        className="pos-checkout"
+                        disabled={total <= 0}
+                        onClick={() => orderCreate()}
+                    >
+                        Complete order
+                    </button>
+                </aside>
+
+                <button
+                    type="button"
+                    className="pos-bar"
+                    onClick={() => setShowOrder(true)}
+                >
+                    <span>
+                        <i className="fas fa-shopping-cart"></i> View order (
+                        {itemCount})
+                    </span>
+                    <strong>{peso(totalAmount)}</strong>
+                </button>
             </div>
             <Toaster position="top-right" reverseOrder={false} />
 
@@ -607,7 +645,7 @@ export default function Pos() {
                 >
                     <div style={{
                         backgroundColor: '#fff', borderRadius: 8, padding: 28,
-                        width: 380, boxShadow: '0 4px 24px rgba(0,0,0,0.2)',
+                        width: 380, maxWidth: 'calc(100vw - 32px)', boxShadow: '0 4px 24px rgba(0,0,0,0.2)',
                     }}>
                         <h5 style={{ marginBottom: 8 }}>
                             <span style={{ color: '#dc3545', marginRight: 6 }}>Rx</span>

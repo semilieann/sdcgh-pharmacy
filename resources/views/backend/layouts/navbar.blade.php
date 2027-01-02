@@ -15,35 +15,35 @@
     <!-- Right navbar links -->
     <ul class="navbar-nav ml-auto">
         <!-- Live Clock -->
-        <li class="nav-item">
-            <div class="nav-link" id="navbarClock" style="cursor: default; padding: 8px 15px !important; display: flex; flex-direction: column; align-items: center; min-width: 140px;">
-                <span id="clock-time" style="font-size: 0.9rem; font-weight: 600;">00:00:00</span>
-                <span id="clock-date" style="font-size: 0.75rem; color: #6c757d;">Loading...</span>
+        <li class="nav-item d-none d-md-block">
+            <div id="navbarClock">
+                <span id="clock-time">00:00:00</span>
+                <span id="clock-date">Loading...</span>
             </div>
         </li>
 
         <!-- Light/Dark Mode Toggle -->
         <li class="nav-item">
-            <button type="button" class="nav-link btn-toggle-theme" id="themeToggleBtn" title="Toggle Dark/Light Mode" style="padding: 8px 12px;">
+            <button type="button" class="topbar-btn btn-toggle-theme" id="themeToggleBtn" title="Toggle Dark/Light Mode">
                 <i class="fas fa-moon" id="themeIcon"></i>
             </button>
         </li>
 
         @can('sale_create')
         <li class="nav-item dropdown">
-            <a class="nav-link btn text-white" href="{{route('backend.admin.cart.index')}}" style="background-color: #003d82; border-color: #003d82; margin: 0 8px; border-radius: 4px; padding: 5px 12px;">
-                <i class="fas fa-cart-plus"> POS</i>
+            <a class="topbar-btn topbar-pos" href="{{route('backend.admin.cart.index')}}">
+                <i class="fas fa-cart-plus"></i> POS
             </a>
         </li>
         @endcan
         <li class="nav-item">
-            <a class="nav-link btn bg-gradient-info text-white" href="{{ url('/') }}" target="_blank" style="margin: 0 8px; border-radius: 4px; padding: 5px 12px;">
+            <a class="topbar-btn topbar-site" href="{{ url('/') }}" target="_blank" title="Visit website">
                 <i class="fas fa-globe"></i>
             </a>
         </li>
         <!-- Notifications Dropdown Menu -->
         <div id="notification-bell-mount"></div>
-        <li class="nav-item">
+        <li class="nav-item d-none d-md-block">
             <a class="nav-link" data-widget="fullscreen" href="#" role="button">
                 <i class="fas fa-expand-arrows-alt"></i>
             </a>
@@ -51,16 +51,16 @@
         <li class="nav-item dropdown">
             <a class="nav-link" data-toggle="dropdown" href="#">
                 <i class="fas fa-user-circle"></i>
-                <span class="d-sm-inline-block ml-2">
+                <span class="d-none d-sm-inline-block ml-2">
                     @forelse(auth()->user()->roles as $role)
                         <span class="badge badge-primary">{{ ucfirst($role->name) }}</span>
                     @empty
                         <span class="badge badge-secondary">User</span>
                     @endforelse
                 </span>
-                <i class="fas fa-angle-double-down"></i>
+                <i class="fas fa-angle-double-down d-none d-sm-inline-block"></i>
             </a>
-            <div class="dropdown-menu ">
+            <div class="dropdown-menu dropdown-menu-right">
                 <div class="dropdown-header">
                     <strong>{{ auth()->user()->name }}</strong>
                     <br>
@@ -85,37 +85,75 @@
     </ul>
 </nav>
 
-<!-- Clock and Theme Toggle Styles -->
-@push('style')
+{{-- Printed here, not pushed: the style stack in the page head is already output when this file loads --}}
 <style>
-    /* Clock and Theme Toggle Navbar Styles */
-    #navbarClock {
-        background-color: #1f2937;
-        color: #ffffff;
-        border-radius: 4px;
-        margin: 0 8px;
+    .main-header .navbar-nav {
+        align-items: center;
     }
 
-    #navbarClock #clock-date {
-        color: #d1d5db !important;
+    #navbarClock {
+        display: flex;
+        flex-direction: column;
+        align-items: center;
+        min-width: 130px;
+        margin-right: 8px;
+        line-height: 1.25;
+        color: #1f2937;
+    }
+
+    #clock-time {
+        font-size: 0.9rem;
+        font-weight: 600;
+    }
+
+    #clock-date {
+        font-size: 0.75rem;
+        color: #6c757d;
+    }
+
+    .topbar-btn {
+        display: inline-flex;
+        align-items: center;
+        justify-content: center;
+        gap: 6px;
+        height: 38px;
+        min-width: 38px;
+        padding: 0 10px;
+        margin: 0 4px;
+        border: 1px solid transparent;
+        border-radius: 8px;
+        font-weight: 600;
+        line-height: 1;
+        cursor: pointer;
+    }
+
+    .topbar-pos,
+    .topbar-pos:hover {
+        background-color: #003d82;
+        color: #fff;
+    }
+
+    .topbar-site,
+    .topbar-site:hover {
+        background-color: #138496;
+        color: #fff;
     }
 
     .btn-toggle-theme {
         background: none;
-        border: 1px solid #dee2e6;
-        border-radius: 4px;
+        border-color: #cbd5e1;
         color: #495057;
-        padding: 8px 12px !important;
-        cursor: pointer;
-        transition: all 0.3s ease;
-        margin: 0 4px;
     }
 
     .btn-toggle-theme:hover {
         background-color: rgba(0, 0, 0, 0.05);
         color: #007bff;
     }
+</style>
 
+<!-- Dark Mode Styles -->
+@push('style')
+<style>
     /* Dark Mode Theme */
     body.dark-mode {
         background-color: #1a1a1a !important;
@@ -230,20 +268,6 @@
         background-color: #2a2a2a !important;
         border-color: #444 !important;
         color: #e0e0e0 !important;
-    }
-
-    body.dark-mode .btn-toggle-theme {
-        border-color: #444;
-        color: #e0e0e0;
-    }
-
-    body.dark-mode #navbarClock {
-        background-color: #f3f4f6;
-        color: #1f2937;
-    }
-
-    body.dark-mode #navbarClock #clock-date {
-        color: #6b7280 !important;
     }
 </style>
 @endpush

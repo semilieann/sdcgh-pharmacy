@@ -54,6 +54,8 @@ const CustomerSelect = ({ setCustomerId, setCustomerData }) => {
             onCreateOption={handleCreateCustomer}
             value={selectedCustomer}
             placeholder="Select or create customer"
+            aria-label="Customer"
+            classNamePrefix="pos-select"
         />
     );
 };

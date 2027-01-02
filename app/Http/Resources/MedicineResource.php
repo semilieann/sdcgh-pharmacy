@@ -40,6 +40,7 @@ class MedicineResource extends JsonResource
             'status' => $this->status,
             'requires_prescription' => $this->requires_prescription,
             'supplier_name' => $this->brand?->supplier_name,
+            'category_name' => $this->category?->name,
             'unit_name' => $this->unit?->short_name,
             'created_at' => $this->created_at,
         ];
