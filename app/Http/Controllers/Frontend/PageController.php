@@ -56,84 +56,89 @@ class PageController extends Controller
     }
 
     /**
-     * Display the appointment page
+     * Display the contact and appointment page. ?type=question opens it on the question option.
      */
-    public function appointment()
+    public function appointment(Request $request)
     {
         $doctors = Prescriber::where('status', true)->get();
         $timeSlots = Appointment::TIME_SLOTS;
+        $requestType = old('request_type', $request->query('type')) === 'question' ? 'question' : 'appointment';
 
-        return view('frontend.home.appointment', compact('doctors', 'timeSlots'));
+        return view('frontend.home.appointment', compact('doctors', 'timeSlots', 'requestType'));
     }
 
     /**
-     * Save an appointment request sent from the public form
+     * Handle the public form, which takes appointment requests and questions
      */
-    public function storeAppointment(Request $request)
+    public function storeRequest(Request $request)
     {
-        $validated = $request->validate([
+        $formUrl = route('frontend.appointment') . '#request-form';
+        $isQuestion = $request->input('request_type') === 'question';
+
+        $rules = [
+            'request_type' => 'required|in:appointment,question',
             'full_name' => 'required|string|max:255',
-            'phone' => ['required', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{7,}$/'],
+            'phone' => [$isQuestion ? 'nullable' : 'required', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{7,}$/'],
             'email' => 'nullable|email|max:255',
-            'preferred_date' => 'required|date_format:Y-m-d|after_or_equal:today',
-            'preferred_time' => ['required', Rule::in(Appointment::TIME_SLOTS)],
-            'doctor' => ['nullable', Rule::exists('prescribers', 'id')->where('status', 1)],
-            'reason' => 'nullable|string|max:2000',
-        ]);
+            'message' => [$isQuestion ? 'required' : 'nullable', 'string', 'max:2000'],
+        ];
 
-        $validated['prescriber_id'] = $validated['doctor'] ?? null;
-        unset($validated['doctor']);
+        if ($isQuestion) {
+            $rules['phone'][] = 'required_without:email';
+        } else {
+            $rules += [
+                'preferred_date' => 'required|date_format:Y-m-d|after_or_equal:today',
+                'preferred_time' => ['required', Rule::in(Appointment::TIME_SLOTS)],
+                'doctor' => ['nullable', Rule::exists('prescribers', 'id')->where('status', 1)],
+            ];
+        }
 
-        $appointment = Appointment::create($validated);
-
-        // The request is already saved, so an email problem is logged, not shown to the patient
-        StaffEmailService::send(new AppointmentRequested($appointment));
-
-        return redirect()->route('frontend.appointment')->with('appointment_sent', true);
-    }
-
-    /**
-     * Email a message sent from the public contact form
-     */
-    public function sendContactMessage(Request $request)
-    {
-        $formUrl = route('frontend.appointment') . '#contact-form';
-
-        $validator = Validator::make($request->all(), [
-            'contact_name' => 'required|string|max:255',
-            'contact_phone' => ['nullable', 'required_without:contact_email', 'string', 'max:30', 'regex:/^[0-9+()\-\s]{7,}$/'],
-            'contact_email' => 'nullable|email|max:255',
-            'contact_message' => 'required|string|max:2000',
+        $validator = Validator::make($request->all(), $rules, [
+            'phone.required_without' => 'Please give a phone number or an email address so we can reply.',
         ], [
-            'contact_phone.required_without' => 'Please give a phone number or an email address so we can reply.',
-        ], [
-            'contact_name' => 'name',
-            'contact_phone' => 'phone number',
-            'contact_email' => 'email address',
-            'contact_message' => 'message',
+            'phone' => 'phone number',
+            'email' => 'email address',
+            'message' => $isQuestion ? 'question' : 'reason for visit',
         ]);
 
         if ($validator->fails()) {
-            return redirect()->to($formUrl)->withErrors($validator, 'contact')->withInput();
+            return redirect()->to($formUrl)->withErrors($validator)->withInput();
         }
 
         $validated = $validator->validated();
 
-        $sent = StaffEmailService::send(new ContactMessageReceived(
-            $validated['contact_name'],
-            $validated['contact_email'] ?? null,
-            $validated['contact_phone'] ?? null,
-            $validated['contact_message'],
-        ));
+        if ($isQuestion) {
+            $sent = StaffEmailService::send(new ContactMessageReceived(
+                $validated['full_name'],
+                $validated['email'] ?? null,
+                $validated['phone'] ?? null,
+                $validated['message'],
+            ));
 
-        // Messages are not stored, so the sender must know when one did not get through
-        if (!$sent) {
-            return redirect()->to($formUrl)->withInput()->withErrors([
-                'contact_message' => 'Sorry, your message could not be sent. Please call ' . readConfig('contact_phone') . '.',
-            ], 'contact');
+            // Questions are not stored, so the sender must know when one did not get through
+            if (!$sent) {
+                return redirect()->to($formUrl)->withInput()->withErrors([
+                    'message' => 'Sorry, your question could not be sent. Please call ' . readConfig('contact_phone') . '.',
+                ]);
+            }
+
+            return redirect()->to($formUrl)->with('question_sent', true);
         }
 
-        return redirect()->to($formUrl)->with('contact_sent', true);
+        $appointment = Appointment::create([
+            'full_name' => $validated['full_name'],
+            'phone' => $validated['phone'],
+            'email' => $validated['email'] ?? null,
+            'preferred_date' => $validated['preferred_date'],
+            'preferred_time' => $validated['preferred_time'],
+            'prescriber_id' => $validated['doctor'] ?? null,
+            'reason' => $validated['message'] ?? null,
+        ]);
+
+        // The request is already saved, so an email problem is logged, not shown to the patient
+        StaffEmailService::send(new AppointmentRequested($appointment));
+
+        return redirect()->to($formUrl)->with('appointment_sent', true);
     }
 
     /**
