@@ -108,8 +108,8 @@
             <div class="col-md-4 col-sm-6" style="margin-bottom: 30px;">
                 <div style="text-align: center; padding: 30px;">
                     <i class="fa fa-clock-o" style="font-size: 3rem; color: #0066b2; margin-bottom: 15px; display: block;"></i>
-                    <h3 style="color: #333; font-size: 1.2rem; margin-bottom: 10px; font-weight: 700;">24/7 Support</h3>
-                    <p style="color: #666; line-height: 1.6;">Round-the-clock medical support and emergency services available anytime.</p>
+                    <h3 style="color: #333; font-size: 1.2rem; margin-bottom: 10px; font-weight: 700;">24/7 Emergency</h3>
+                    <p style="color: #666; line-height: 1.6;">Our emergency room is open day and night, every day.</p>
                 </div>
             </div>
 

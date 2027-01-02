@@ -13,6 +13,7 @@ use App\Mail\ContactMessageReceived;
 use App\Services\NotificationService;
 use App\Services\StaffEmailService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Carbon;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Support\Str;
@@ -91,7 +92,11 @@ class PageController extends Controller
             $rules['phone'][] = 'required_without:email';
         } else {
             $rules += [
-                'preferred_date' => 'required|date_format:Y-m-d|after_or_equal:today',
+                'preferred_date' => ['required', 'bail', 'date_format:Y-m-d', 'after_or_equal:today', function ($attribute, $value, $fail) {
+                    if (Carbon::parse($value)->isWeekend()) {
+                        $fail('Consultations are Monday to Friday only. Please choose another date.');
+                    }
+                }],
                 'preferred_time' => ['required', Rule::in(Appointment::TIME_SLOTS)],
                 'doctor' => ['nullable', Rule::exists('prescribers', 'id')->where('status', 1)],
             ];

@@ -173,7 +173,9 @@
                 <div class="sdcgh-footer-contact">
                     <a href="tel:+63075292295"><i class="fa fa-phone"></i> +63 (075) 529-2295</a>
                     <a href="mailto:sdgh.info.admin@gmail.com"><i class="fa fa-envelope-o"></i> sdgh.info.admin@gmail.com</a>
-                    <span><i class="fa fa-clock-o"></i> Hospital: 24/7 | Pharmacy: 8AM-6PM | Lab: 6AM-6PM</span>
+                    @foreach(explode(' | ', readConfig('working_hour')) as $hours)
+                    <span><i class="fa fa-clock-o"></i> {{ $hours }}</span>
+                    @endforeach
                     <a href="{{ route('frontend.appointment') }}"><i class="fa fa-calendar-check-o"></i> Book an Appointment</a>
                 </div>
             </div>
