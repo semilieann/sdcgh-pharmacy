@@ -50,7 +50,13 @@
                     {{ $content->description ?? 'We combine traditional healthcare practices with modern technology to ensure our patients receive the best care possible. Our team of experienced professionals is dedicated to your wellness journey.' }}
                 </p>
 
-                <div style="display: flex; gap: 30px;">
+                <style>
+                    /* Phones: spread the numbers across the full width */
+                    @media (max-width: 767px) {
+                        .about-numbers { justify-content: space-around; text-align: center; }
+                    }
+                </style>
+                <div class="about-numbers" style="display: flex; gap: 30px;">
                     <div>
                         <h4 style="color: #0066b2; font-size: 2rem; font-weight: 700; margin: 0;">15+</h4>
                         <p style="color: #666; margin: 5px 0 0 0;">Services</p>
@@ -76,7 +82,7 @@
                     justify-content: center;
                 ">
                     <div>
-                        <img src="{{ assetImage(readConfig('site_logo')) }}" alt="{{ readConfig('site_name') }}" style="max-width: 220px; width: 100%; height: auto; margin-bottom: 20px;">
+                        <img src="{{ asset('assets/images/hospital-logo.webp') }}" alt="{{ readConfig('site_name') }}" style="max-width: 220px; width: 100%; height: auto; margin-bottom: 20px;">
                         <p style="color: #0066b2; font-size: 1.2rem; font-weight: 600; margin: 0;">Your Health, Our Priority</p>
                     </div>
                 </div>

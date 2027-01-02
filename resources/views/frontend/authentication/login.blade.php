@@ -9,7 +9,7 @@
         Login | {{ readConfig('site_name') }}
     </title>
     <!-- FAVICON ICON -->
-    <link rel="shortcut icon" href="{{ assetImage(readconfig('site_logo')) }}" type="image/svg+xml">
+    <link rel="shortcut icon" href="{{ asset('assets/images/hospital-logo-icon.png') }}" type="image/png">
     <!-- BACK-TOP CSS -->
     <link rel="stylesheet" href="{{ asset('assets/css/back-top/backToTop.css') }}">
     <!-- BOOTSTRAP CSS (5.3) -->

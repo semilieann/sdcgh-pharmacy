@@ -267,18 +267,12 @@
     }
 </style>
 
-@php
-    $logoPath = readConfig('site_logo');
-    // The home page has its own logo; the other pages use the one from the settings
-    $logoUrl = request()->routeIs('frontend.home') ? asset('assets/images/hospital-logo-home.png') : assetImage($logoPath);
-@endphp
-
 <nav class="sdcgh-nav" id="navbar-main">
     <div class="container">
 
-        {{-- Brand --}}
+        {{-- Brand. The public pages have their own logo; the site_logo setting is for the admin side and invoices --}}
         <a href="{{ route('frontend.home') }}" class="navbar-brand">
-            <img src="{{ $logoUrl }}?v={{ time() }}" alt="Hospital Logo" class="sdcgh-nav-logo">
+            <img src="{{ asset('assets/images/hospital-logo.webp') }}" alt="Hospital Logo" class="sdcgh-nav-logo">
             <span class="sdcgh-nav-title">Sto.Niño De Casipit Hospital</span>
         </a>
 
