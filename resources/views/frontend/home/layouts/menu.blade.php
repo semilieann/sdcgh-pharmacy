@@ -318,7 +318,7 @@
                 </ul>
             </li>
             <li class="{{ request()->routeIs('frontend.appointment') ? 'active' : '' }}">
-                <a href="{{ route('frontend.appointment') }}">Contact</a>
+                <a href="{{ route('frontend.appointment', ['type' => 'question']) }}">Contact</a>
             </li>
         </ul>
 

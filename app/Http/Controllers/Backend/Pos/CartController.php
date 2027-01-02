@@ -56,7 +56,7 @@ class CartController extends Controller
             $query->where('sku', $barcode);
         });
         
-        $medicines = $medicines->latest()->paginate(96);
+        $medicines = $medicines->orderBy('name')->paginate(96);
         
         if (request()->wantsJson()) {
             return MedicineResource::collection($medicines);

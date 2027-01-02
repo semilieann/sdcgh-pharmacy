@@ -54,7 +54,7 @@
       { data: 'unit', visible: false },
       { data: 'status', render: listCell.status },
       { data: 'action', className: 'col-action', orderable: false, searchable: false, render: null },
-    ], []);
+    ], [[1, 'asc']]);
 
     // Select all checkbox
     $('#select-all').on('click', function() {

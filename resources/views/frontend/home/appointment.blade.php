@@ -7,10 +7,99 @@
 
 <!-- BREADCRUMB -->
 <style>
-    /* Phones: give the form fields and buttons the room the card padding was taking */
+    .form-card {
+        background: #fff;
+        padding: 50px;
+        margin-bottom: 30px;
+        border-radius: 8px;
+        box-shadow: 0 4px 20px rgba(0, 0, 0, 0.08);
+        scroll-margin-top: 100px;
+    }
+
+    .request-types {
+        display: grid;
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+        gap: 12px;
+        margin-bottom: 30px;
+    }
+
+    .request-types label { position: relative; margin: 0; font-weight: 400; cursor: pointer; }
+    .request-types input { position: absolute; opacity: 0; }
+
+    .request-types label > span {
+        display: flex;
+        align-items: center;
+        justify-content: center;
+        gap: 8px;
+        height: 100%;
+        padding: 14px 10px;
+        border: 2px solid #d6e2f0;
+        border-radius: 8px;
+        color: #34475d;
+        font-size: 1rem;
+        font-weight: 700;
+        line-height: 1.3;
+        text-align: center;
+    }
+
+    .request-types input:checked + span { border-color: #0066b2; background: #edf4ff; color: #0a4f9b; }
+    .request-types .tick {
+        flex: 0 0 24px;
+        width: 24px;
+        height: 24px;
+        border: 2px solid #8fa3b8;
+        border-radius: 6px;
+        color: transparent;
+        font-size: 14px;
+        line-height: 20px;
+        text-align: center;
+    }
+
+    .request-types input:checked + span .tick { border-color: #0066b2; background: #0066b2; color: #fff; }
+    .request-types input:focus-visible + span { outline: 3px solid #9cc4ee; outline-offset: 2px; }
+
+    .form-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 22px 30px; margin-bottom: 30px; }
+    .form-grid > div { min-width: 0; }
+    .form-grid .full { grid-column: 1 / -1; }
+    .form-grid label { display: block; margin-bottom: 8px; color: #555; font-size: 0.95rem; font-weight: 600; }
+    .form-grid .req { color: #e53935; }
+    .form-grid .form-hint { margin: -10px 0 0; color: #666; }
+
+    .form-grid input,
+    .form-grid select,
+    .form-grid textarea {
+        width: 100%;
+        min-height: 48px;
+        padding: 12px 15px;
+        border: 1px solid #ddd;
+        border-radius: 6px;
+        background: #fff;
+        font-size: 1rem;
+        resize: vertical;
+    }
+
+    .form-grid :is(input, select, textarea):focus { border-color: #0066b2; outline: none; box-shadow: 0 0 0 3px rgba(0, 102, 178, 0.15); }
+
+    .form-card button[type="submit"] {
+        padding: 14px 50px;
+        border: 0;
+        border-radius: 6px;
+        background: #0066b2;
+        color: #fff;
+        font-size: 1rem;
+        font-weight: 700;
+        cursor: pointer;
+    }
+
+    .form-card [hidden] { display: none !important; }
+
+    /* Phones: one column, and a smaller card padding so the fields have room */
     @media (max-width: 576px) {
-        .form-card { padding: 28px 20px !important; }
-        .form-card button[type="submit"] { width: 100%; padding: 14px 16px !important; }
+        .form-card { padding: 28px 20px; }
+        .form-card button[type="submit"] { width: 100%; padding: 14px 16px; }
+        .form-grid { grid-template-columns: 1fr; }
+        .request-types { grid-template-columns: 1fr; gap: 10px; }
+        .request-types label > span { justify-content: flex-start; padding: 14px; }
     }
 </style>
 
@@ -21,7 +110,7 @@
                 <nav aria-label="breadcrumb">
                     <ol class="breadcrumb" style="background: transparent; margin-bottom: 0; padding: 0;">
                         <li class="breadcrumb-item"><a href="{{ route('frontend.home') }}" style="color: #0066b2;">Home</a></li>
-                        <li class="breadcrumb-item active" aria-current="page" style="color: #666;">Appointment</li>
+                        <li class="breadcrumb-item active" aria-current="page" style="color: #666;">Contact &amp; Appointments</li>
                     </ol>
                 </nav>
             </div>
@@ -32,31 +121,35 @@
 <!-- PAGE HEADER (same style as Shop page) -->
 <section style="padding: 40px 0; background: linear-gradient(135deg, #e8f4f8 0%, #f0f8ff 100%); color: #333; text-align: center;">
     <div class="container">
-        <h1 style="font-size: 2.5rem; margin: 0; font-weight: 700; color: #333;">Book an Appointment</h1>
-        <p style="margin: 15px 0 0 0; font-size: 1.1rem; color: #666;">Schedule a consultation with our expert medical team</p>
+        <h1 style="font-size: 2.5rem; margin: 0; font-weight: 700; color: #333;">Contact &amp; Appointments</h1>
+        <p style="margin: 15px 0 0 0; font-size: 1.1rem; color: #666;">Book a visit or send us a message</p>
     </div>
 </section>
 
-<!-- APPOINTMENT FORM SECTION -->
+<!-- REQUEST FORM SECTION -->
 <section style="padding: 80px 0; background-color: #f9f9f9;">
     <div class="container">
         <div class="row justify-content-center">
 
             <!-- Form -->
             <div class="col-md-8">
-                <div class="form-card" style="background: white; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08);">
-                    <h2 style="color: #333; font-size: 1.8rem; margin-bottom: 8px; font-weight: 700;">Appointment Details</h2>
-                    <p style="color: #888; margin-bottom: 35px;">Fill in the form below and our team will confirm your appointment.</p>
-
-                    @if(session('appointment_sent'))
-                    <!-- Success message -->
-                    <div id="successMsg" role="status" style="text-align:center; padding: 40px 20px;">
+                <!-- One form for appointments and questions -->
+                <div id="request-form" class="form-card">
+                    @if(session('appointment_sent') || session('question_sent'))
+                    <div role="status" style="text-align: center; padding: 40px 0;">
                         <i class="fa fa-check-circle" style="font-size: 4rem; color: #43a047; margin-bottom: 20px; display: block;"></i>
+                        @if(session('appointment_sent'))
                         <h3 style="color: #333; margin-bottom: 10px;">Appointment Request Sent!</h3>
                         <p style="color: #666;">Thank you! Our team will contact you to confirm your appointment schedule.</p>
+                        @else
+                        <h3 style="color: #333; margin-bottom: 10px;">Message Sent!</h3>
+                        <p style="color: #666;">Thank you! Our team will get back to you soon.</p>
+                        @endif
                         <a href="{{ route('frontend.home') }}" style="display: inline-block; margin-top: 20px; padding: 12px 35px; background: #0066b2; color: white; border-radius: 6px; text-decoration: none; font-weight: 600;">Back to Home</a>
                     </div>
                     @else
+                    <h2 style="color: #333; font-size: 1.8rem; margin: 0 0 20px; font-weight: 700;">How can we help you?</h2>
+
                     @if($errors->any())
                     <div class="alert alert-danger" role="alert" style="padding: 15px 20px; border-radius: 6px; margin-bottom: 25px;">
                         @foreach($errors->all() as $error)
@@ -65,48 +158,50 @@
                     </div>
                     @endif
 
-                    <form id="appointmentForm" action="{{ route('frontend.appointment.store') }}" method="POST">
+                    <form id="requestForm" action="{{ route('frontend.appointment.store') }}" method="POST">
                         @csrf
-                        <div class="row">
-                            <!-- Full Name -->
-                            <div class="col-md-6" style="margin-bottom: 22px;">
-                                <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Full Name <span style="color: #e53935;">*</span></label>
-                                <input type="text" name="full_name" value="{{ old('full_name') }}" placeholder="Juan Dela Cruz" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
-                            </div>
+                        <div class="request-types" role="radiogroup" aria-label="What do you need?">
+                            <label>
+                                <input type="radio" name="request_type" value="appointment" @checked($requestType === 'appointment')>
+                                <span><i class="fa fa-check tick" aria-hidden="true"></i> Book an appointment</span>
+                            </label>
+                            <label>
+                                <input type="radio" name="request_type" value="question" @checked($requestType === 'question')>
+                                <span><i class="fa fa-check tick" aria-hidden="true"></i> Contact us</span>
+                            </label>
+                        </div>
 
-                            <!-- Phone -->
-                            <div class="col-md-6" style="margin-bottom: 22px;">
-                                <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Phone Number <span style="color: #e53935;">*</span></label>
-                                <input type="tel" name="phone" value="{{ old('phone') }}" placeholder="+63 9XX XXX XXXX" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
+                        <div class="form-grid">
+                            <div class="full">
+                                <label for="full_name">Full Name <span class="req">*</span></label>
+                                <input type="text" id="full_name" name="full_name" value="{{ old('full_name') }}" maxlength="255" autocomplete="name" placeholder="Juan Dela Cruz" required>
                             </div>
-
-                            <!-- Email -->
-                            <div class="col-md-6" style="margin-bottom: 22px;">
-                                <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Email Address</label>
-                                <input type="email" name="email" value="{{ old('email') }}" placeholder="you@email.com" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
+                            <div>
+                                <label for="phone">Phone Number <span class="req" data-for="appointment">*</span></label>
+                                <input type="tel" id="phone" name="phone" value="{{ old('phone') }}" maxlength="30" autocomplete="tel" placeholder="+63 9XX XXX XXXX" data-required-for="appointment">
                             </div>
-
-                            <!-- Preferred Date -->
-                            <div class="col-md-6" style="margin-bottom: 22px;">
-                                <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Preferred Date <span style="color: #e53935;">*</span></label>
-                                <input type="date" name="preferred_date" value="{{ old('preferred_date') }}" required min="{{ date('Y-m-d') }}" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
+                            <div>
+                                <label for="email">Email Address</label>
+                                <input type="email" id="email" name="email" value="{{ old('email') }}" maxlength="255" autocomplete="email" placeholder="you@email.com">
                             </div>
+                            <p class="full form-hint" data-for="question">Give a phone number or an email address so we can reply.</p>
 
-                            <!-- Preferred Time -->
-                            <div class="col-md-6" style="margin-bottom: 22px;">
-                                <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Preferred Time <span style="color: #e53935;">*</span></label>
-                                <select name="preferred_time" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; background: white; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
+                            <div data-for="appointment">
+                                <label for="preferred_date">Preferred Date <span class="req">*</span></label>
+                                <input type="date" id="preferred_date" name="preferred_date" value="{{ old('preferred_date') }}" min="{{ date('Y-m-d') }}" data-required-for="appointment">
+                            </div>
+                            <div data-for="appointment">
+                                <label for="preferred_time">Preferred Time <span class="req">*</span></label>
+                                <select id="preferred_time" name="preferred_time" data-required-for="appointment">
                                     <option value="">-- Select Time --</option>
                                     @foreach($timeSlots as $slot)
                                     <option value="{{ $slot }}" @selected(old('preferred_time') === $slot)>{{ $slot }}</option>
                                     @endforeach
                                 </select>
                             </div>
-
-                            <!-- Doctor -->
-                            <div class="col-md-6" style="margin-bottom: 22px;">
-                                <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Preferred Doctor</label>
-                                <select name="doctor" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; background: white; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">
+                            <div class="full" data-for="appointment">
+                                <label for="doctor">Preferred Doctor</label>
+                                <select id="doctor" name="doctor">
                                     <option value="">-- Any Available Doctor --</option>
                                     @foreach($doctors as $doctor)
                                     <option value="{{ $doctor->id }}" @selected(old('doctor') == $doctor->id)>{{ Str::startsWith($doctor->name, 'Dr.') ? $doctor->name : 'Dr. ' . $doctor->name }}{{ $doctor->specialization ? ' — '.$doctor->specialization : '' }}</option>
@@ -114,76 +209,48 @@
                                 </select>
                             </div>
 
-                            <!-- Reason / Notes -->
-                            <div class="col-md-12" style="margin-bottom: 30px;">
-                                <label style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Reason for Visit</label>
-                                <textarea name="reason" rows="4" placeholder="Briefly describe your concern or reason for the appointment..." style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; outline: none; resize: vertical; transition: border 0.2s;" onfocus="this.style.borderColor='#0066b2'" onblur="this.style.borderColor='#ddd'">{{ old('reason') }}</textarea>
-                            </div>
-
-                            <!-- Submit -->
-                            <div class="col-md-12 text-center">
-                                <button type="submit" id="submitBtn" style="
-                                    display: inline-block;
-                                    padding: 14px 50px;
-                                    background: #0066b2;
-                                    color: white;
-                                    border: none;
-                                    border-radius: 6px;
-                                    font-size: 1rem;
-                                    font-weight: 700;
-                                    cursor: pointer;
-                                    transition: background 0.3s;
-                                " onmouseover="this.style.background='#004f8f'" onmouseout="this.style.background='#0066b2'">
-                                    <i class="fa fa-calendar-check-o" style="margin-right: 8px;"></i>Submit Appointment Request
-                                </button>
+                            <div class="full">
+                                <label for="message">
+                                    <span data-for="appointment">Reason for Visit</span>
+                                    <span data-for="question">Your Message <span class="req">*</span></span>
+                                </label>
+                                <textarea id="message" name="message" rows="4" maxlength="2000" data-required-for="question">{{ old('message') }}</textarea>
                             </div>
                         </div>
-                    </form>
-                    @endif
-                </div>
 
-                <!-- Contact form -->
-                <div id="contact-form" class="form-card" style="background: white; padding: 50px; border-radius: 8px; box-shadow: 0 4px 20px rgba(0,0,0,0.08); margin-top: 30px; scroll-margin-top: 120px;">
-                    <h2 style="color: #333; font-size: 1.8rem; margin-bottom: 8px; font-weight: 700;">Contact Us</h2>
-                    <p style="color: #888; margin-bottom: 35px;">Have a question? Send us a message and our team will get back to you.</p>
-
-                    @if(session('contact_sent'))
-                    <div class="alert alert-success" role="status" style="padding: 15px 20px; border-radius: 6px; margin-bottom: 0;">Thank you! Your message has been sent. Our team will contact you soon.</div>
-                    @else
-                    @if($errors->contact->any())
-                    <div class="alert alert-danger" role="alert" style="padding: 15px 20px; border-radius: 6px; margin-bottom: 25px;">
-                        @foreach($errors->contact->all() as $error)
-                        <div>{{ $error }}</div>
-                        @endforeach
-                    </div>
-                    @endif
-
-                    <form action="{{ route('frontend.contact.send') }}" method="POST">
-                        @csrf
-                        <div class="row">
-                            <div class="col-md-12" style="margin-bottom: 22px;">
-                                <label for="contact_name" style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Full Name <span style="color: #e53935;">*</span></label>
-                                <input type="text" id="contact_name" name="contact_name" value="{{ old('contact_name') }}" placeholder="Juan Dela Cruz" required style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem;">
-                            </div>
-                            <div class="col-md-6" style="margin-bottom: 22px;">
-                                <label for="contact_phone" style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Phone Number</label>
-                                <input type="tel" id="contact_phone" name="contact_phone" value="{{ old('contact_phone') }}" placeholder="+63 9XX XXX XXXX" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem;">
-                            </div>
-                            <div class="col-md-6" style="margin-bottom: 22px;">
-                                <label for="contact_email" style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Email Address</label>
-                                <input type="email" id="contact_email" name="contact_email" value="{{ old('contact_email') }}" placeholder="you@email.com" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem;">
-                            </div>
-                            <div class="col-md-12" style="margin-bottom: 30px;">
-                                <label for="contact_message" style="display: block; color: #555; font-weight: 600; margin-bottom: 8px; font-size: 0.95rem;">Message <span style="color: #e53935;">*</span></label>
-                                <textarea id="contact_message" name="contact_message" rows="4" maxlength="2000" required placeholder="How can we help you?" style="width: 100%; padding: 12px 15px; border: 1px solid #ddd; border-radius: 6px; font-size: 0.95rem; resize: vertical;">{{ old('contact_message') }}</textarea>
-                            </div>
-                            <div class="col-md-12 text-center">
-                                <button type="submit" style="display: inline-block; padding: 14px 50px; background: #0066b2; color: white; border: none; border-radius: 6px; font-size: 1rem; font-weight: 700; cursor: pointer;">
-                                    <i class="fa fa-paper-plane" style="margin-right: 8px;"></i>Send Message
-                                </button>
-                            </div>
+                        <div class="text-center">
+                            <button type="submit">
+                                <span data-for="appointment"><i class="fa fa-calendar-check-o" aria-hidden="true"></i> Request Appointment</span>
+                                <span data-for="question"><i class="fa fa-paper-plane" aria-hidden="true"></i> Send Message</span>
+                            </button>
                         </div>
                     </form>
+
+                    <script>
+                        // Show only the fields that the chosen kind of request needs
+                        (function () {
+                            var form = document.getElementById('requestForm');
+
+                            function update() {
+                                var type = form.querySelector('[name="request_type"]:checked').value;
+                                form.querySelectorAll('[data-for]').forEach(function (el) {
+                                    var on = el.dataset.for === type;
+                                    el.hidden = !on;
+                                    el.querySelectorAll('input, select').forEach(function (field) { field.disabled = !on; });
+                                });
+                                form.querySelectorAll('[data-required-for]').forEach(function (field) {
+                                    field.required = field.dataset.requiredFor === type;
+                                });
+                            }
+
+                            form.querySelectorAll('[name="request_type"]').forEach(function (radio) {
+                                radio.addEventListener('change', update);
+                            });
+                            // Browsers can restore the earlier choice when going back to the page
+                            window.addEventListener('pageshow', update);
+                            update();
+                        })();
+                    </script>
                     @endif
                 </div>
             </div>
