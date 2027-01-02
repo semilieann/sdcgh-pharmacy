@@ -106,7 +106,7 @@
                 return 'To book an appointment, click the Appointment button in the top menu or call us at +63 (075) 529-2295.';
             }
             if (q.includes('hour') || q.includes('open') || q.includes('schedule')) {
-                return 'Our hours:\n🏥 Hospital: 24/7\n💊 Pharmacy: 8:00 AM - 6:00 PM\n🧪 Laboratory: 6:00 AM - 6:00 PM';
+                return 'Our hours:\n' + {{ Js::from(str_replace(' | ', "\n", readConfig('working_hour'))) }};
             }
             return null;
         }

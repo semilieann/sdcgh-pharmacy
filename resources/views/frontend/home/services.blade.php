@@ -138,8 +138,8 @@
                     <li style="margin-bottom: 15px; display: flex; align-items: flex-start;">
                         <i class="fa fa-check-circle" style="color: #0066b2; font-size: 1.5rem; margin-right: 15px; margin-top: 3px;"></i>
                         <div>
-                            <h4 style="color: #333; margin: 0 0 5px 0;">24/7 Availability</h4>
-                            <p style="color: #666; margin: 0;">Round-the-clock medical assistance and support</p>
+                            <h4 style="color: #333; margin: 0 0 5px 0;">24/7 Emergency</h4>
+                            <p style="color: #666; margin: 0;">Our emergency room is open day and night, every day</p>
                         </div>
                     </li>
                 </ul>

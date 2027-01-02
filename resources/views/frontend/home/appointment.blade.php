@@ -189,6 +189,7 @@
                             <div data-for="appointment">
                                 <label for="preferred_date">Preferred Date <span class="req">*</span></label>
                                 <input type="date" id="preferred_date" name="preferred_date" value="{{ old('preferred_date') }}" min="{{ date('Y-m-d') }}" data-required-for="appointment">
+                                <p class="form-hint" style="margin: 6px 0 0;">Monday to Friday only</p>
                             </div>
                             <div data-for="appointment">
                                 <label for="preferred_time">Preferred Time <span class="req">*</span></label>
@@ -246,6 +247,15 @@
                             form.querySelectorAll('[name="request_type"]').forEach(function (radio) {
                                 radio.addEventListener('change', update);
                             });
+                            // Consultations are Monday to Friday
+                            var date = document.getElementById('preferred_date');
+                            function checkDay() {
+                                var day = date.value ? new Date(date.value + 'T00:00:00').getDay() : 1;
+                                date.setCustomValidity(day === 0 || day === 6 ? 'Please choose a day from Monday to Friday.' : '');
+                            }
+                            date.addEventListener('input', checkDay);
+                            checkDay();
+
                             // Browsers can restore the earlier choice when going back to the page
                             window.addEventListener('pageshow', update);
                             update();
@@ -274,9 +284,13 @@
                         <i class="fa fa-envelope" style="color: #0066b2; margin-right: 12px; width: 16px;"></i>
                         <a href="mailto:{{ readConfig('contact_email') }}" style="color: #555; text-decoration: none;">{{ readConfig('contact_email') }}</a>
                     </div>
-                    <div style="display: flex; align-items: center;">
-                        <i class="fa fa-clock-o" style="color: #0066b2; margin-right: 12px; width: 16px;"></i>
-                        <span style="color: #555;">{{ readConfig('working_hour') }}</span>
+                    <div style="display: flex; align-items: flex-start;">
+                        <i class="fa fa-clock-o" style="color: #0066b2; margin-right: 12px; margin-top: 5px; width: 16px;"></i>
+                        <div style="color: #555;">
+                            @foreach(explode(' | ', readConfig('working_hour')) as $hours)
+                            <div style="margin-bottom: 6px;">{{ $hours }}</div>
+                            @endforeach
+                        </div>
                     </div>
                 </div>
 
