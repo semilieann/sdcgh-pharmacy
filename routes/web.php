@@ -142,11 +142,10 @@ Route::prefix('admin')->as('backend.admin.')->middleware(['admin'])->group(funct
     
     // Returns Routes
     Route::get('returns', [ReturnsController::class, 'index'])->name('returns.index');
-    Route::get('returns/{id}/show/{type?}', [ReturnsController::class, 'show'])->name('returns.show');
-    Route::post('returns/{id}/process/{type?}', [ReturnsController::class, 'processReturn'])->name('returns.process');
-    Route::post('returns/process-order/{orderId}', [ReturnsController::class, 'processOrderReturn'])->name('process-order-return');
-    Route::post('api/returns/customer', [ReturnsController::class, 'storeCustomerReturn'])->name('returns.api.store-customer');
-    
+    Route::get('returns/create/{type}', [ReturnsController::class, 'create'])->whereIn('type', ['customer', 'supplier'])->name('returns.create');
+    Route::post('returns/{type}/{id}', [ReturnsController::class, 'store'])->whereIn('type', ['customer', 'supplier'])->whereNumber('id')->name('returns.store');
+    Route::get('returns/{id}/show/{type?}', [ReturnsController::class, 'show'])->whereIn('type', ['customer', 'supplier'])->name('returns.show');
+
     Route::resource('customers', CustomerController::class);
     Route::resource('units', UnitController::class);
     Route::resource('currencies', CurrencyController::class);

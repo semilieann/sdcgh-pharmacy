@@ -168,67 +168,7 @@
   <!-- Print Button -->
   <div class="text-center mt-3 no-print pb-3">
     <button type="button" onclick="window.print()" class="btn bg-gradient-primary text-white"><i class="fas fa-print"></i> Print</button>
-    <button type="button" class="btn bg-danger text-white" data-toggle="modal" data-target="#returnModal"><i class="fas fa-undo"></i> Create Return</button>
-  </div>
-</div>
-
-<!-- Return Modal -->
-<div class="modal fade" id="returnModal" tabindex="-1" role="dialog">
-  <div class="modal-dialog modal-lg" role="document">
-    <div class="modal-content">
-      <div class="modal-header">
-        <h5 class="modal-title">
-          <i class="fas fa-undo mr-2"></i>Create Return - Order #{{ $order->id }}
-        </h5>
-        <button type="button" class="close" data-dismiss="modal">
-          <span>&times;</span>
-        </button>
-      </div>
-      <div class="modal-body">
-        <form id="returnForm">
-          <div class="table-responsive">
-            <table class="table table-hover">
-              <thead class="bg-light">
-                <tr>
-                  <th>Product</th>
-                  <th>Qty Purchased</th>
-                  <th>Return Qty</th>
-                  <th>Return Reason</th>
-                </tr>
-              </thead>
-              <tbody>
-                @foreach($order->products as $item)
-                <tr>
-                  <td>
-                    <strong>{{ $item->product->name }}</strong>
-                    <input type="hidden" name="return_items[{{ $loop->index }}][order_product_id]" value="{{ $item->id }}">
-                  </td>
-                  <td class="text-center">{{ $item->quantity }}</td>
-                  <td>
-                    <input type="number" name="return_items[{{ $loop->index }}][quantity]" 
-                           class="form-control form-control-sm"
-                           min="0" max="{{ $item->quantity }}" 
-                           placeholder="0">
-                  </td>
-                  <td>
-                    <input type="text" name="return_items[{{ $loop->index }}][reason]" 
-                           class="form-control form-control-sm"
-                           placeholder="Defective, wrong item...">
-                  </td>
-                </tr>
-                @endforeach
-              </tbody>
-            </table>
-          </div>
-        </form>
-      </div>
-      <div class="modal-footer">
-        <button type="button" class="btn btn-secondary" data-dismiss="modal">Cancel</button>
-        <button type="button" class="btn btn-danger" id="submitReturn">
-          <i class="fas fa-check mr-2"></i>Process Return
-        </button>
-      </div>
-    </div>
+    <a href="{{ route('backend.admin.returns.create', ['type' => 'customer', 'id' => $order->id]) }}" class="btn bg-danger text-white"><i class="fas fa-undo"></i> Create Return</a>
   </div>
 </div>
 
@@ -247,55 +187,6 @@
   });
 </script>
 <script>
-  document.getElementById('submitReturn').addEventListener('click', function() {
-    const formData = new FormData(document.getElementById('returnForm'));
-    const returnItems = [];
-    
-    document.querySelectorAll('input[name^="return_items"]').forEach(input => {
-      const name = input.getAttribute('name');
-      const match = name.match(/return_items\[(\d+)\]\[(\w+)\]/);
-      if (match) {
-        const index = parseInt(match[1]);
-        const field = match[2];
-        
-        if (!returnItems[index]) {
-          returnItems[index] = {};
-        }
-        returnItems[index][field] = input.value;
-      }
-    });
-    
-    // Filter out empty returns
-    const validReturns = returnItems.filter(item => item && parseInt(item.quantity) > 0);
-    
-    if (validReturns.length === 0) {
-      alert('Please enter at least one return quantity');
-      return;
-    }
-    
-    // Send to server
-    fetch('{{ route("backend.admin.process-order-return", $order->id) }}', {
-      method: 'POST',
-      headers: {
-        'Content-Type': 'application/json',
-        'X-CSRF-TOKEN': document.querySelector('meta[name="csrf-token"]').content
-      },
-      body: JSON.stringify({ returns: validReturns })
-    })
-    .then(response => response.json())
-    .then(data => {
-      if (data.success) {
-        alert('Return processed successfully');
-        location.reload();
-      } else {
-        alert('Error: ' + data.message);
-      }
-    })
-    .catch(error => {
-      alert('Error processing return: ' + error);
-    });
-  });
-
   window.print();
 </script>
 @endpush

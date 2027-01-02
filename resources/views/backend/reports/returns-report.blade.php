@@ -192,7 +192,7 @@
                           <span class="badge badge-danger">{{ $return->return_quantity }}</span>
                         </td>
                         <td>{{ number_format($return->price, 2, '.', ',') }}</td>
-                        <td><strong>{{ number_format($return->return_quantity * $return->price, 2, '.', ',') }}</strong></td>
+                        <td><strong>{{ number_format($return->return_quantity * $return->purchase_price, 2, '.', ',') }}</strong></td>
                         <td>
                           @if($return->return_reason)
                             <span class="badge badge-secondary">{{ $return->return_reason }}</span>

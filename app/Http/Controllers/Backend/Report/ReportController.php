@@ -322,7 +322,7 @@ public function batchStockReport(Request $request)
 
         // Calculate supplier return totals
         $supplierReturnValue = $supplierReturns->sum(function($item) {
-            return $item->return_quantity * $item->price;
+            return $item->return_quantity * $item->purchase_price;
         });
 
         $supplierReturnQty = $supplierReturns->sum('return_quantity');

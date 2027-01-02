@@ -304,7 +304,7 @@
                                     </div>
                                     <div class="ml-2">
                                         <strong class="text-warning d-block text-right">
-                                            {{ currency()->symbol }}{{ number_format($return->return_quantity * ($return->price), 2) }}
+                                            {{ currency()->symbol }}{{ number_format($return->return_quantity * $return->purchase_price, 2) }}
                                         </strong>
                                     </div>
                                 </div>

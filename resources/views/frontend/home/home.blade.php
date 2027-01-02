@@ -366,6 +366,11 @@
         right: 0;
         bottom: 72px;
         width: min(360px, calc(100vw - 32px));
+        /* Never taller than the visible screen: dvh leaves out the phone's address bar, vh does not */
+        max-height: calc(100vh - 104px);
+        max-height: calc(100dvh - 104px);
+        display: flex;
+        flex-direction: column;
         background: #fff;
         border-radius: 16px;
         box-shadow: 0 8px 32px rgba(0, 0, 0, 0.18), 0 1px 4px rgba(0,0,0,0.08);
@@ -436,8 +441,8 @@
 
     /* Message list */
     .landing-chatbot-messages {
-        height: min(340px, calc(100vh - 360px));
-        min-height: 140px;
+        flex: 0 1 340px;
+        min-height: 0;
         overflow-y: auto;
         background: #fff;
         padding: 14px 12px;
@@ -589,6 +594,22 @@
         right: 20px;
         bottom: 20px;
         z-index: 9999;
+    }
+
+    .landing-chatbot-panel > :not(.landing-chatbot-messages) {
+        flex-shrink: 0;
+    }
+
+    .landing-chatbot-msg {
+        flex-shrink: 0;
+    }
+
+    /* Keyboard open: keep the room for the conversation */
+    @media (max-height: 460px) {
+        .landing-chatbot-messenger-btn-container,
+        .landing-chatbot-hints {
+            display: none;
+        }
     }
 
     @media (max-width: 767px) {

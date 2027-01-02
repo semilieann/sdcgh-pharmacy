@@ -3,176 +3,159 @@
 namespace App\Http\Controllers\Backend;
 
 use App\Http\Controllers\Controller;
+use App\Models\BatchStock;
+use App\Models\Medicine;
 use App\Models\Order;
 use App\Models\OrderMedicine;
+use App\Models\Purchase;
 use App\Models\PurchaseItem;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Str;
+use Illuminate\Validation\ValidationException;
 
+/**
+ * Returns of two types: "customer" (items of a sale) and "supplier" (items of a purchase).
+ * A return is kept on the sold or bought item itself, as return_quantity and return_reason.
+ */
 class ReturnsController extends Controller
 {
     public function index(Request $request)
     {
-        // Fetch customer returns
-        $customerReturns = OrderMedicine::with(['medicine', 'order.customer'])
+        $type = $request->query('type') === 'supplier' ? 'supplier' : 'customer';
+
+        $returns = $this->items($type)
             ->where('return_quantity', '>', 0)
-            ->latest()
-            ->paginate(10, ['*'], 'customer_page');
+            ->latest('updated_at')
+            ->get()
+            ->map(fn ($item) => [
+                'product' => $item->medicine->name ?? 'N/A',
+                'party' => $this->party($item, $type),
+                'reference' => '#' . ($type === 'customer' ? $item->order_id : $item->purchase_id),
+                'quantity' => $item->return_quantity,
+                'value' => round($item->return_quantity * $this->unitAmount($item, $type), 2),
+                'reason' => Str::limit($item->return_reason ?? '-', 60),
+                'date' => $item->updated_at?->format('M d, Y') ?? '-',
+                'sort_date' => $item->updated_at?->timestamp ?? 0,
+                'url' => route('backend.admin.returns.show', [$item->id, $type]),
+            ]);
 
-        // Fetch supplier returns
-        $supplierReturns = PurchaseItem::with(['product', 'purchase.supplier'])
-            ->where('return_quantity', '>', 0)
-            ->latest()
-            ->paginate(10, ['*'], 'supplier_page');
+        return view('backend.returns.index', compact('type', 'returns'));
+    }
 
-        // Calculate totals
-        $customerReturnValue = OrderMedicine::where('return_quantity', '>', 0)
-            ->selectRaw('SUM(return_quantity * (total / quantity)) as total')
-            ->first()
-            ->total ?? 0;
+    /**
+     * Find the sale or purchase first, then choose what is returned
+     */
+    public function create(Request $request, string $type)
+    {
+        $search = trim((string) $request->query('search'));
+        $record = $request->query('id') ? $this->record($type, $request->query('id')) : null;
 
-        $supplierReturnValue = PurchaseItem::where('return_quantity', '>', 0)
-            ->selectRaw('SUM(return_quantity * price) as total')
-            ->first()
-            ->total ?? 0;
-
-        // Fetch recent invoices for the modal helper
-        $recentInvoices = Order::select('id', 'invoice_number', 'customer_id', 'total')
-            ->with('customer:id,name')
-            ->orderBy('id', 'desc')
-            ->limit(20)
+        $records = $record ? collect() : $this->records($type)
+            ->when($search !== '', fn ($query) => $query->where(fn ($query) => $query
+                ->where('invoice_number', 'like', "%{$search}%")
+                ->orWhere('id', ltrim($search, '#'))
+                ->orWhereHas($type === 'customer' ? 'customer' : 'supplier', fn ($query) => $query->where('name', 'like', "%{$search}%"))))
+            ->latest('id')
+            ->limit(15)
             ->get();
 
-        return view('backend.returns.index', compact(
-            'customerReturns',
-            'supplierReturns',
-            'customerReturnValue',
-            'supplierReturnValue',
-            'recentInvoices'
-        ));
+        return view('backend.returns.create', compact('type', 'search', 'record', 'records'));
+    }
+
+    public function store(Request $request, string $type, int $id)
+    {
+        $validated = $request->validate([
+            'quantities' => 'required|array',
+            'quantities.*' => 'nullable|integer|min:0',
+            'reason' => 'required|string|max:500',
+        ]);
+
+        $quantities = array_filter(array_map('intval', $validated['quantities']));
+        if (!$quantities) {
+            throw ValidationException::withMessages(['quantities' => 'Enter how many of at least one product are returned.']);
+        }
+
+        DB::transaction(function () use ($type, $id, $quantities, $validated) {
+            $items = $this->items($type)
+                ->where($type === 'customer' ? 'order_id' : 'purchase_id', $id)
+                ->whereIn('id', array_keys($quantities))
+                ->lockForUpdate()
+                ->get();
+            abort_if($items->count() !== count($quantities), 404);
+
+            foreach ($items as $item) {
+                $quantity = $quantities[$item->id];
+                $left = $item->quantity - $item->return_quantity;
+                if ($quantity > $left) {
+                    throw ValidationException::withMessages([
+                        'quantities' => "Only {$left} of {$item->medicine?->name} can still be returned.",
+                    ]);
+                }
+
+                $item->update([
+                    'return_quantity' => $item->return_quantity + $quantity,
+                    'return_reason' => collect([$item->return_reason, $validated['reason']])->filter()->unique()->implode('; '),
+                ]);
+
+                // Items sent back to the supplier leave the pharmacy. Items from customers are not put
+                // back in stock, because they may not be fit to sell again.
+                if ($type === 'supplier') {
+                    $this->takeFromStock(Medicine::whereKey($item->medicine_id), $quantity);
+                    $this->takeFromStock(BatchStock::where('medicine_id', $item->medicine_id)
+                        ->where('batch_number', $item->batch_number), $quantity);
+                }
+            }
+        });
+
+        return redirect()->route('backend.admin.returns.index', array_filter(['type' => $type === 'supplier' ? $type : null]))
+            ->with('success', 'Return saved.');
     }
 
     public function show($id, $type = 'customer')
     {
-        if ($type === 'customer') {
-            $return = OrderMedicine::with(['medicine', 'order.customer'])
-                ->findOrFail($id);
-        } else {
-            $return = PurchaseItem::with(['product', 'purchase.supplier'])
-                ->findOrFail($id);
-        }
+        $return = $this->items($type)->findOrFail($id);
 
-        return view('backend.returns.show', compact('return', 'type'));
+        return view('backend.returns.show', [
+            'return' => $return,
+            'type' => $type,
+            'party' => $this->party($return, $type),
+            'value' => $return->return_quantity * $this->unitAmount($return, $type),
+        ]);
     }
 
-    public function processReturn(Request $request, $id, $type = 'customer')
+    private function items(string $type)
     {
-        $request->validate([
-            'return_quantity' => 'required|integer|min:1',
-            'return_reason' => 'required|string|max:500',
-        ]);
-
-        if ($type === 'customer') {
-            $return = OrderMedicine::findOrFail($id);
-        } else {
-            $return = PurchaseItem::findOrFail($id);
-        }
-
-        $return->update([
-            'return_quantity' => $request->return_quantity,
-            'return_reason' => $request->return_reason,
-        ]);
-
-        return redirect()->route('backend.admin.returns.index')
-            ->with('success', 'Return processed successfully');
+        return $type === 'customer'
+            ? OrderMedicine::with(['medicine', 'order.customer'])
+            : PurchaseItem::with(['medicine', 'purchase.supplier']);
     }
 
-    public function isProcessOrderReturn(Request $request, $orderId)
+    private function records(string $type)
     {
-        $request->validate([
-            'returns' => 'required|array|min:1',
-            'returns.*.order_product_id' => 'required|integer|exists:order_products,id',
-            'returns.*.quantity' => 'required|integer|min:1',
-            'returns.*.reason' => 'required|string|max:500',
-        ]);
-
-        try {
-            foreach ($request->returns as $returnItem) {
-                $orderProduct = OrderMedicine::findOrFail($returnItem['order_product_id']);
-                
-                // Validate that return quantity doesn't exceed ordered quantity
-                if ($returnItem['quantity'] > $orderProduct->quantity) {
-                    return response()->json([
-                        'success' => false,
-                        'message' => 'Return quantity exceeds ordered quantity for product: ' . $orderProduct->product->name,
-                    ], 422);
-                }
-
-                $orderProduct->update([
-                    'return_quantity' => $returnItem['quantity'],
-                    'return_reason' => $returnItem['reason'],
-                ]);
-            }
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Returns processed successfully',
-                'redirect' => route('backend.admin.returns.index'),
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error processing returns: ' . $e->getMessage(),
-            ], 500);
-        }
+        return $type === 'customer' ? Order::with('customer') : Purchase::with('supplier');
     }
 
-    /**
-     * Save a single customer return from the modal form
-     */
-    public function storeCustomerReturn(Request $request)
+    private function record(string $type, $id)
     {
-        $request->validate([
-            'order_id' => 'required|integer|exists:orders,id',
-            'order_product_id' => 'required|integer|exists:order_products,id',
-            'return_quantity' => 'required|integer|min:1',
-            'return_reason' => 'required|string|max:500',
-            'notes' => 'nullable|string|max:500',
-        ]);
-
-        try {
-            $orderProduct = OrderMedicine::findOrFail($request->order_product_id);
-            
-            // Validate that return quantity doesn't exceed ordered quantity
-            if ($request->return_quantity > $orderProduct->quantity) {
-                return response()->json([
-                    'success' => false,
-                    'message' => 'Return quantity cannot exceed ordered quantity (' . $orderProduct->quantity . ')',
-                ], 422);
-            }
-
-            // Update the order product with return information
-            $orderProduct->update([
-                'return_quantity' => $request->return_quantity,
-                'return_reason' => $request->return_reason,
-            ]);
-
-            return response()->json([
-                'success' => true,
-                'message' => 'Return recorded successfully',
-                'data' => [
-                    'id' => $orderProduct->id,
-                    'order_id' => $orderProduct->order_id,
-                    'product_id' => $orderProduct->product_id,
-                    'return_quantity' => $orderProduct->return_quantity,
-                    'return_reason' => $orderProduct->return_reason,
-                ]
-            ]);
-        } catch (\Exception $e) {
-            return response()->json([
-                'success' => false,
-                'message' => 'Error recording return: ' . $e->getMessage(),
-            ], 500);
-        }
+        return $this->records($type)
+            ->with($type === 'customer' ? 'products.medicine' : 'items.medicine')
+            ->findOrFail($id);
     }
 
+    private function party($item, string $type): string
+    {
+        return ($type === 'customer' ? $item->order?->customer?->name : $item->purchase?->supplier?->name) ?? 'N/A';
+    }
+
+    /** What was paid for one piece */
+    private function unitAmount($item, string $type): float
+    {
+        return $type === 'customer' ? $item->total / max(1, $item->quantity) : $item->purchase_price;
+    }
+
+    private function takeFromStock($query, int $quantity): void
+    {
+        $query->update(['quantity' => DB::raw("GREATEST(0, quantity - {$quantity})")]);
+    }
 }

@@ -3,7 +3,7 @@
     Shows a table on wide screens and one card per row on phones and tablets.
     Parameters: $heading, $createUrl (null hides the button), $createLabel, $searchHint,
     $columns (header cells, may hold HTML). Optional: $bulkDelete (pair with listBulkDelete below),
-    $tabs (rows of label, url, active) and $exports (adds the Excel, PDF and Print buttons).
+    $tabs (rows of label, url, active), $note (a line above the table) and $exports (adds the Excel, PDF and Print buttons).
 --}}
 <div class="list-page">
   <div class="list-head">
@@ -26,6 +26,10 @@
     <a href="{{ $url }}" @class(['active' => $active])>{{ $label }}</a>
     @endforeach
   </nav>
+  @endisset
+
+  @isset($note)
+  <p>{{ $note }}</p>
   @endisset
 
   <table id="datatables" class="list-table" data-search-hint="{{ $searchHint }}" data-title="{{ $heading }}">
@@ -74,7 +78,7 @@
     return $table.DataTable({
       processing: true,
       serverSide: true,
-      ajax: { url },
+      ajax: url ? { url } : null,
       order,
       dom: exports ? '<"list-tools"fBl>rt<"list-foot"ip>' : '<"list-tools"fl>rt<"list-foot"ip>',
       buttons: !exports ? [] : ['excel', 'pdf', 'print'].map((extend) => ({

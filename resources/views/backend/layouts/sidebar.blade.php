@@ -268,7 +268,7 @@ $route = request()->route()->getName();
             {{-- Returns Menu --}}
             <li class="nav-item">
                 <a href="{{route('backend.admin.returns.index')}}"
-                    class="nav-link {{ request()->routeIs(['backend.admin.returns.index', 'backend.admin.returns.show']) ? 'active' : '' }}">
+                    class="nav-link {{ request()->routeIs(['backend.admin.returns.index', 'backend.admin.returns.create', 'backend.admin.returns.show']) ? 'active' : '' }}">
                     <i class="nav-icon fas fa-undo"></i>
                     <p>
                         Returns
