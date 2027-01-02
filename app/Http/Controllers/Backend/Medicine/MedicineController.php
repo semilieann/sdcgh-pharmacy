@@ -128,10 +128,7 @@ class MedicineController extends Controller
     {
 
         abort_if(!auth()->user()->can('product_create'), 403);
-        $brands = Brand::whereStatus(true)->get();
-        $categories = Category::whereStatus(true)->get();
-        $units = Unit::all();
-        return view('backend.products.create', compact('brands', 'categories', 'units'));
+        return $this->form(new Medicine(['status' => 1]));
     }
 
     /**
@@ -179,11 +176,21 @@ class MedicineController extends Controller
 
         abort_if(!auth()->user()->can('product_update'), 403);
 
-        $medicine = Medicine::findOrFail($id);
-        $brands = Brand::whereStatus(true)->get();
-        $categories = Category::whereStatus(true)->get();
-        $units = Unit::all();
-        return view('backend.products.edit', compact('brands', 'categories', 'units', 'medicine'));
+        return $this->form(Medicine::with('batchStocks')->findOrFail($id));
+    }
+
+    /**
+     * The form for a new or an existing medicine. The brand and the category that it already
+     * has stay in the lists, even when they are inactive now.
+     */
+    private function form(Medicine $medicine)
+    {
+        return view('backend.products.form', [
+            'medicine' => $medicine,
+            'brands' => Brand::where('status', true)->orWhere('id', $medicine->brand_id)->orderBy('name')->pluck('name', 'id'),
+            'categories' => Category::where('status', true)->orWhere('id', $medicine->category_id)->orderBy('name')->pluck('name', 'id'),
+            'units' => Unit::orderBy('title')->get()->mapWithKeys(fn ($unit) => [$unit->id => "{$unit->title} ({$unit->short_name})"]),
+        ]);
     }
 
     /**
