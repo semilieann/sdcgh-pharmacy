@@ -19,7 +19,6 @@
         </div>
         <div class="landing-chatbot-hints">
             <button type="button" class="landing-chatbot-hint" data-hint="What are your contact details?">Contact info</button>
-            <button type="button" class="landing-chatbot-hint" data-hint="What are your opening hours?">Hours</button>
             <button type="button" class="landing-chatbot-hint" data-hint="How do I make an appointment?">Appointment</button>
         </div>
         <div class="landing-chatbot-messenger-btn-container">
@@ -105,8 +104,17 @@
             if (q.includes('appoint') || q.includes('book')) {
                 return 'To book an appointment, click the Appointment button in the top menu or call us at +63 (075) 529-2295.';
             }
-            if (q.includes('hour') || q.includes('open') || q.includes('schedule')) {
-                return 'Our hours:\n' + {{ Js::from(str_replace(' | ', "\n", readConfig('working_hour'))) }};
+            if (/hour|open|schedule|what time|oras|bukas/.test(q)) {
+                // Answer only for the department that was asked about
+                var hours = {{ Js::from(explode(' | ', readConfig('working_hour'))) }};
+                var department = [
+                    [/\blab|x-?ray/, 'Laboratory'],
+                    [/pharmac|botika|medicine|gamot/, 'Pharmacy'],
+                    [/check-?\s?up|consult|doctor|doktor/, 'Check-up'],
+                    [/emergency|\ber\b/, 'Emergency']
+                ].find(function (item) { return item[0].test(q); });
+                var line = department && hours.find(function (text) { return text.indexOf(department[1]) === 0; });
+                return line || 'Which one po: emergency, pharmacy, check-up, laboratory or x-ray?';
             }
             return null;
         }
