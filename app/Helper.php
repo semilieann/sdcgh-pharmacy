@@ -98,12 +98,25 @@ if (!function_exists('terms')) {
 if (!function_exists('writeConfig')) {
     function writeConfig($key, $value)
     {
-        config(['system.' . $key => $value]);
-        $fp = fopen(base_path() . '/config/system.php', 'w');
-        fwrite($fp, '<?php return ' . var_export(config('system'), true) . ';');
-        fclose($fp);
+        // Only changed values are stored, so the others keep following config/system.php
+        if (config('system.' . $key) === $value) {
+            return $value;
+        }
 
-        return @$value;
+        config(['system.' . $key => $value]);
+
+        try {
+            \Illuminate\Support\Facades\DB::table('site_settings')->updateOrInsert(
+                ['key' => $key],
+                ['value' => $value, 'updated_at' => now()]
+            );
+        } catch (\Illuminate\Database\QueryException $e) {
+            // The site_settings table is not there yet: keep the value in the file, until the next deployment
+            \Log::warning('Setting ' . $key . ' saved to config/system.php only: ' . $e->getMessage());
+            file_put_contents(config_path('system.php'), '<?php return ' . var_export(config('system'), true) . ';');
+        }
+
+        return $value;
     }
 }
 
@@ -125,11 +138,44 @@ if (!function_exists('assetImage')) {
         // Remove leading slash if present
         $path = ltrim($path, '/');
         
+        // Uploaded in the admin, so it is on the uploads disk and not in public/
+        if (str_starts_with($path, 'media/')) {
+            return uploadExists($path) ? uploadUrl($path) : asset('assets/images/nofav.png');
+        }
+
         if (!file_exists(public_path($path))) {
             return asset('assets/images/nofav.png');
         }
 
         return asset($path);
+    }
+}
+
+if (!function_exists('pdfImage')) {
+    /** Image source for a PDF, which cannot load pictures from a web address. */
+    function pdfImage($path)
+    {
+        $path = ltrim((string) $path, '/');
+
+        if (!str_starts_with($path, 'media/')) {
+            return public_path($path);
+        }
+
+        try {
+            $content = \Illuminate\Support\Facades\Storage::disk(uploadDisk())->get($path);
+        } catch (\Throwable $e) {
+            $content = null;
+        }
+
+        if (!$content) {
+            return '';
+        }
+
+        $type = str_ends_with(strtolower($path), '.svg')
+            ? 'image/svg+xml'
+            : (new \finfo(FILEINFO_MIME_TYPE))->buffer($content);
+
+        return 'data:' . $type . ';base64,' . base64_encode($content);
     }
 }
 

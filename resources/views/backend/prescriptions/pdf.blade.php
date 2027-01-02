@@ -164,7 +164,7 @@
         <!-- Header with Logo and Hospital Info -->
         <div class="header">
             <div class="logo">
-                <img src="{{ public_path(config('system.site_logo')) }}" alt="Logo">
+                <img src="{{ pdfImage(config('system.site_logo')) }}" alt="Logo">
             </div>
             <div class="hospital-info">
                 <h1>{{ config('system.meta_description') }}</h1>
@@ -501,7 +501,7 @@
         <!-- Header with Clinic Info -->
         <div class="header-top">
             <div class="logo">
-                <img src="{{ public_path(config('system.site_logo')) }}" alt="Hospital Logo">
+                <img src="{{ pdfImage(config('system.site_logo')) }}" alt="Hospital Logo">
             </div>
             <div class="clinic-info">
                 <h2>{{ config('system.meta_description') }}</h2>

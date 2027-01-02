@@ -9,7 +9,7 @@ class ValidImageType implements Rule
 {
     public function passes($attribute, $value)
     {
-        $allowedTypes = ['jpeg', 'png', 'gif', 'bmp', 'webp'];
+        $allowedTypes = ['jpg', 'jpeg', 'png', 'gif', 'bmp', 'webp'];
         $extension = strtolower(pathinfo($value->getClientOriginalName(), PATHINFO_EXTENSION));
 
         return in_array($extension, $allowedTypes);

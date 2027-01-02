@@ -88,9 +88,9 @@ class FileHandler
         return $deleted;
     }
 
-    public function fileUploadAndGetPath($file, $path = "/public/media/others")
+    public function fileUploadAndGetPath($file, $path = "/public/media/others", $file_name = null)
     {
-        $file_name = time() . "_" . $file->getClientOriginalName();
+        $file_name = $file_name ?? time() . "_" . $file->getClientOriginalName();
 
         // Strip leading '/public' since paths are stored relative to the disk root
         $diskPath = ltrim(preg_replace('#^/public#', '', $path), '/');

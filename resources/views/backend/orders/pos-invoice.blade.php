@@ -9,7 +9,7 @@
     {{-- Header --}}
     <div class="text-center">
       @if(readConfig('is_show_logo_invoice'))
-      <img src="{{ assetImage(readconfig('site_logo')) }}" height="30" width="70" alt="Logo"><br>
+      <img src="{{ assetImage(readconfig('site_logo')) }}" alt="Logo" style="height: 50px; width: auto; max-width: 100%;"><br>
       @endif
       @if(readConfig('is_show_site_invoice'))
       <strong style="font-size:14px;">{{ readConfig('site_name') }}</strong><br>

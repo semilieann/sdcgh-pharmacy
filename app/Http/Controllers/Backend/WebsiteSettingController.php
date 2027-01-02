@@ -6,6 +6,7 @@ use Illuminate\Http\Request;
 use App\Rules\ValidImageType;
 use App\Http\Controllers\Controller;
 use Illuminate\Support\Facades\Artisan;
+use Illuminate\Support\Facades\Storage;
 use App\Trait\FileHandler;
 
 class WebsiteSettingController extends Controller
@@ -27,60 +28,49 @@ class WebsiteSettingController extends Controller
         $request->validate([
             'site_name' => 'required',
             'site_url' => 'url',
-            'site_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg|max:2048'
+            'site_logo' => 'nullable|image|mimes:jpeg,png,jpg,gif,svg,webp|max:2048'
         ]);
 
-        // Handle logo upload first
-        if ($request->hasFile('site_logo') && $request->file('site_logo')->isValid()) {
-            try {
-                $logoDir = public_path('assets/images/logo');
-                
-                // Create directory if needed
-                if (!is_dir($logoDir)) {
-                    mkdir($logoDir, 0777, true);
-                }
-                
-                // Delete old logo
-                $oldLogo = config('system.site_logo');
-                if ($oldLogo) {
-                    $oldPath = public_path(ltrim($oldLogo, '/'));
-                    if (file_exists($oldPath)) {
-                        @unlink($oldPath);
-                    }
-                }
-                
-                // Upload new logo
-                $file = $request->file('site_logo');
-                $filename = 'logo_' . time() . '.' . $file->getClientOriginalExtension();
-                $file->move($logoDir, $filename);
-                
-                // Save path
-                $logoPath = 'assets/images/logo/' . $filename;
-                config(['system.site_logo' => $logoPath]);
-                
-            } catch (\Exception $e) {
-                return back()->with('error', 'Logo upload error: ' . $e->getMessage());
-            }
+        if ($request->hasFile('site_logo') && !$this->saveBrandingImage($request->file('site_logo'), 'site_logo')) {
+            return back()->with('error', 'The logo could not be saved. Please try again.');
         }
 
-        // Update other settings
         foreach ($request->except('_token', 'site_logo') as $key => $value) {
             if (!empty($value)) {
-                config(['system.' . $key => $value]);
+                writeConfig($key, $value);
             }
-        }
-        
-        // Write config file
-        try {
-            $configPath = config_path('system.php');
-            $configData = '<?php return ' . var_export(config('system'), true) . ';';
-            file_put_contents($configPath, $configData);
-        } catch (\Exception $e) {
-            return back()->with('error', 'Failed to save settings: ' . $e->getMessage());
         }
 
         return redirect()->route('backend.admin.settings.website.general', ['active-tab' => 'website-info'])
             ->with('success', 'Settings updated successfully!');
+    }
+
+    /**
+     * Store a logo or icon on the uploads disk, which deployments do not reset, and use it from now on
+     */
+    private function saveBrandingImage($file, string $key): bool
+    {
+        $name = $key . '_' . uniqid() . '.' . strtolower($file->getClientOriginalExtension());
+        $old = readConfig($key);
+
+        try {
+            $path = $this->fileHandler->fileUploadAndGetPath($file, '/public/media/branding', $name);
+            if (!Storage::disk(uploadDisk())->exists($path)) {
+                return false;
+            }
+        } catch (\Throwable $e) {
+            \Log::error('Could not store ' . $key . ': ' . $e->getMessage());
+            return false;
+        }
+
+        writeConfig($key, $path);
+
+        // Only an earlier upload is deleted, never a picture that comes with the site
+        if (str_starts_with((string) $old, 'media/branding/')) {
+            $this->fileHandler->secureUnlink($old);
+        }
+
+        return true;
     }
 
     public function websiteContactsUpdate(Request $request)
@@ -106,27 +96,17 @@ class WebsiteSettingController extends Controller
     public function websiteStyleSettingsUpdate(Request $request)
     {
         $request->validate([
-            'site_logo' => ['file', new ValidImageType],
-            'favicon_icon' => ['file', new ValidImageType],
-            'favicon_icon_apple' => ['file', new ValidImageType],
+            'site_logo' => ['file', 'max:2048', new ValidImageType],
+            'favicon_icon' => ['file', 'max:2048', new ValidImageType],
+            'favicon_icon_apple' => ['file', 'max:2048', new ValidImageType],
         ]);
 
         writeConfig('newsletter_subscribe', $request->newsletter_subscribe);
 
-        if ($request->hasFile("site_logo")) {
-            $this->fileHandler->securePublicUnlink(readConfig('site_logo'));
-            $site_logo = $this->fileHandler->uploadToPublic($request->file("site_logo"), "/assets/images/logo");
-            writeConfig('site_logo', $site_logo);
-        }
-        if ($request->hasFile("favicon_icon")) {
-            $this->fileHandler->securePublicUnlink(readConfig('favicon_icon'));
-            $favicon_icon = $this->fileHandler->uploadToPublic($request->file("favicon_icon"), "/assets/images/logo");
-            writeConfig('favicon_icon', $favicon_icon);
-        }
-        if ($request->hasFile("favicon_icon_apple")) {
-            $this->fileHandler->securePublicUnlink(readConfig('favicon_icon_apple'));
-            $favicon_icon_apple = $this->fileHandler->uploadToPublic($request->file("favicon_icon_apple"), "/assets/images/logo");
-            writeConfig('favicon_icon_apple', $favicon_icon_apple);
+        foreach (['site_logo', 'favicon_icon', 'favicon_icon_apple'] as $key) {
+            if ($request->hasFile($key) && !$this->saveBrandingImage($request->file($key), $key)) {
+                return back()->with('error', 'The picture could not be saved. Please try again.');
+            }
         }
         Artisan::call('config:clear');
         return to_route('backend.admin.settings.website.general', ['active-tab' => 'style-settings'])

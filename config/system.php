@@ -3,7 +3,7 @@
   'close_msg' => 'Down for maintenance',
   'site_url' => 'http://localhost/SDCGH-Pharmacy/public',
   'site_name' => 'SDCGH-Pharmacy',
-  'site_logo' => 'assets/images/branding/hospital-logo.jpg',
+  'site_logo' => 'assets/images/branding/pharmacy-logo.png',
   'app_name' => 'SDCGH-Pharmacy',
   'favicon_icon' => 'assets/images/branding/hospital-logo.jpg',
   'favicon_icon_apple' => 'assets/images/branding/hospital-logo.jpg',
