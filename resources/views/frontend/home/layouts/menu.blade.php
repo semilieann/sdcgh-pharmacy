@@ -269,7 +269,8 @@
 
 @php
     $logoPath = readConfig('site_logo');
-    $logoUrl = assetImage($logoPath);
+    // The home page has its own logo; the other pages use the one from the settings
+    $logoUrl = request()->routeIs('frontend.home') ? asset('assets/images/hospital-logo-home.png') : assetImage($logoPath);
 @endphp
 
 <nav class="sdcgh-nav" id="navbar-main">
