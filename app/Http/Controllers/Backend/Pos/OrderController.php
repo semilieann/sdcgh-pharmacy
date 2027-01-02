@@ -182,15 +182,19 @@ class OrderController extends Controller
             'user_id' => $request->user()->id,
         ]);
         $totalAmountOrder = 0;
+        $vatableAmount = 0;
         $orderDiscount = $request->order_discount;
         foreach ($carts as $cart) {
             $mainTotal = $cart->medicine->price * $cart->quantity;
             $totalAfterDiscount = $cart->medicine->discounted_price * $cart->quantity;
             $discount = $mainTotal - $totalAfterDiscount;
             
-            // Calculate final price after senior citizen discount if applicable
-            $finalTotal = $totalAfterDiscount - ($cart->item_discount * $cart->quantity);
+            // Final price, after the VAT exemption and discount of a senior citizen if applicable
+            $finalTotal = round($cart->unitPrice() * $cart->quantity, 2);
             $totalAmountOrder += $finalTotal;
+            if ($cart->item_discount_percent <= 0) {
+                $vatableAmount += $finalTotal;
+            }
             
             // Get the first available batch stock for this medicine
             $batchStock = \App\Models\BatchStock::where('medicine_id', $cart->medicine->id)
@@ -213,8 +217,9 @@ class OrderController extends Controller
             $cart->medicine->save();
         }
         $total = $totalAmountOrder - $orderDiscount;
-        // VAT = total / 112 * 12 (for display/tax purposes only)
-        $vat = ($total / 112) * 12;
+        // VAT = total / 112 * 12 (for display/tax purposes only), on the part that is not VAT exempt
+        $vatableShare = $totalAmountOrder > 0 ? $vatableAmount / $totalAmountOrder : 0;
+        $vat = ($total * $vatableShare / 112) * 12;
         // Total remains the same (subtotal - discount), VAT is just for display
         $due = $total - $request->paid;
         $order->sub_total = $totalAmountOrder;

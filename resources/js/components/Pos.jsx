@@ -143,15 +143,12 @@ export default function Pos() {
             disc = 0;
         }
         const subtotalAfterDiscount = parseFloat(total) - parseFloat(disc);
-        // VAT = subtotal / 112 * 12 (for display/tax purposes only)
-        // VAT is 0 if customer is senior (VAT exempt)
-        const vatAmount = isSenior ? 0 : (subtotalAfterDiscount / 112) * 12;
         // Total = Subtotal - Discount (same as subtotal after discount, VAT is just for display)
         const updatedTotalAmount = subtotalAfterDiscount;
         const changeAmount = parseFloat(paid1) - updatedTotalAmount;
         setUpdateTotal(updatedTotalAmount?.toFixed(2));
         setChange(changeAmount >= 0 ? changeAmount?.toFixed(2) : 0);
-    }, [orderDiscount, paid, total, isSenior]);
+    }, [orderDiscount, paid, total]);
     useEffect(() => {
         if (searchQuery) {
             setProducts([]);
@@ -329,6 +326,14 @@ export default function Pos() {
     const totalAmount = parseFloat(updateTotal || 0);
     const netOfVat = totalAmount / 1.12;
     const balance = totalAmount - (parseFloat(paid) || 0);
+    const vatRemoved = carts.reduce(
+        (sum, item) => sum + item.vat_exemption * item.quantity,
+        0
+    );
+    const seniorDiscount = carts.reduce(
+        (sum, item) => sum + item.item_discount * item.quantity,
+        0
+    );
     const itemCount = carts.reduce((sum, item) => sum + item.quantity, 0);
     const cartByProduct = new Map(carts.map((item) => [item.product_id, item]));
     const uniqueProducts = [
@@ -533,19 +538,34 @@ export default function Pos() {
                     />
 
                     <div className="pos-totals">
-                        <div className="pos-row">
-                            <span>Subtotal</span>
-                            <span>{peso(isSenior ? totalAmount : netOfVat)}</span>
-                        </div>
-                        <div className="pos-row">
-                            <span>VAT</span>
-                            <span>{peso(isSenior ? 0 : totalAmount - netOfVat)}</span>
-                        </div>
-                        {isSenior && (
-                            <div className="pos-row exempt">
-                                <span>VAT exempt sale</span>
-                                <span>{peso(totalAmount - netOfVat)}</span>
-                            </div>
+                        {isSenior ? (
+                            <>
+                                <div className="pos-row">
+                                    <span>Price with VAT</span>
+                                    <span>
+                                        {peso(total + vatRemoved + seniorDiscount)}
+                                    </span>
+                                </div>
+                                <div className="pos-row exempt">
+                                    <span>Less VAT (exempt)</span>
+                                    <span>-{peso(vatRemoved)}</span>
+                                </div>
+                                <div className="pos-row exempt">
+                                    <span>Less 20% senior discount</span>
+                                    <span>-{peso(seniorDiscount)}</span>
+                                </div>
+                            </>
+                        ) : (
+                            <>
+                                <div className="pos-row">
+                                    <span>Subtotal</span>
+                                    <span>{peso(netOfVat)}</span>
+                                </div>
+                                <div className="pos-row">
+                                    <span>VAT</span>
+                                    <span>{peso(totalAmount - netOfVat)}</span>
+                                </div>
+                            </>
                         )}
                         <div className="pos-row">
                             <label htmlFor="posDiscount">Discount</label>

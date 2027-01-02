@@ -28,12 +28,24 @@
           <td colspan="2">{{ $item->product->name }}</td>
         </tr>
         <tr>
+          @if($item->item_discount_percent > 0)
+          @php $beforeSenior = $item->sub_total - $item->discount; @endphp
+          <td>&nbsp;&nbsp;{{ $item->quantity }}x{{ number_format($beforeSenior / $item->quantity, 2) }}</td>
+          <td class="text-right">{{ number_format($beforeSenior, 2) }}</td>
+          @else
           <td>&nbsp;&nbsp;{{ $item->quantity }}x{{ $item->discounted_price }}</td>
           <td class="text-right">{{ number_format($item->total, 2) }}</td>
+          @endif
         </tr>
+        @if($item->vat_exemption > 0)
+        <tr>
+          <td>&nbsp;&nbsp;Less VAT (12%)</td>
+          <td class="text-right">-{{ number_format($item->vat_exemption, 2) }}</td>
+        </tr>
+        @endif
         @if($item->item_discount_percent > 0)
         <tr>
-          <td>&nbsp;&nbsp;Discount ({{ $item->item_discount_percent }}%)</td>
+          <td>&nbsp;&nbsp;Senior Discount ({{ (float) $item->item_discount_percent }}%)</td>
           <td class="text-right">-{{ number_format($item->item_discount, 2) }}</td>
         </tr>
         @endif
@@ -82,7 +94,13 @@
     </table>
     @endif
 
-    @if($order->vat > 0)
+    @php
+      $vatSale = $order->vat > 0 ? $order->vat / 12 * 112 : 0;
+      $vatExempt = max(0, round($order->total - $vatSale, 2));
+      // Ignore the centavo lost when the VAT was rounded
+      $vatExempt = $order->products->sum('vat_exemption') > 0 ? $vatExempt : 0;
+    @endphp
+    @if($order->vat > 0 || $vatExempt > 0)
     <hr>
     <table style="width:100%;">
       <tr>
@@ -92,12 +110,12 @@
       </tr>
       <tr>
         <td>VAT SALE</td>
-        <td class="text-right">{{ number_format($order->total - $order->vat, 2) }}</td>
+        <td class="text-right">{{ number_format($order->total - $order->vat - $vatExempt, 2) }}</td>
         <td class="text-right">{{ number_format($order->vat, 2) }}</td>
       </tr>
       <tr>
         <td>VAT EXEMPT</td>
-        <td class="text-right">0.00</td>
+        <td class="text-right">{{ number_format($vatExempt, 2) }}</td>
         <td class="text-right">0.00</td>
       </tr>
       <tr>

@@ -14,16 +14,13 @@ class CartController extends Controller
     {
         if ($request->wantsJson()) {
             $cartItems = PosCart::where('user_id', auth()->id())
-                ->with(['product', 'product.batchStocks'])
+                ->with(['product', 'product.batchStocks', 'medicine'])
                 ->latest('created_at')
                 ->get()
                 ->map(function ($item) {
-                    // Calculate row total for each item
-                    // If discount: row_total = (discounted_price - discount_per_item) * quantity
-                    // Otherwise: row_total = quantity * discounted_price
-                    $pricePerItem = $item->product->discounted_price - $item->item_discount;
-                    $item->row_total = round(($pricePerItem * $item->quantity), 2);
-                    
+                    $item->row_total = round($item->unitPrice() * $item->quantity, 2);
+                    $item->vat_exemption = $item->vatExemption();
+
                     // Add batch number info from batch stocks
                     if ($item->product->batchStocks && $item->product->batchStocks->count() > 0) {
                         $item->product->batch_number = $item->product->batchStocks->first()->batch_number;
@@ -122,18 +119,7 @@ class CartController extends Controller
             $cart->user_id = auth()->id();
             $cart->product_id = $medicine_id;
             $cart->quantity = 1;
-            $cart->item_discount_percent = $itemDiscountPercent;
-            
-            if ($itemDiscountPercent > 0) {
-                // Philippine Senior Citizen Discount:
-                // 1. Net price (VAT-exempt) = discounted_price / 1.12
-                // 2. Discount = net_price * 0.20
-                $netPrice = $medicine->discounted_price / 1.12;
-                $cart->item_discount = round($netPrice * 0.20, 2);
-            } else {
-                $cart->item_discount = 0;
-            }
-            
+            $cart->applySeniorDiscount((float) $itemDiscountPercent);
             $cart->save();
             return response()->json(['message' => 'Medicine added to cart', 'quantity' => 1], 201);
         }
@@ -203,18 +189,7 @@ class CartController extends Controller
         $cartItems = PosCart::where('user_id', auth()->id())->with('medicine')->get();
 
         foreach ($cartItems as $item) {
-            $item->item_discount_percent = $discountPercent;
-            
-            if ($discountPercent > 0) {
-                // Philippine Senior Citizen Discount:
-                // 1. Net price (VAT-exempt) = discounted_price / 1.12
-                // 2. Discount = net_price * (discount_percent / 100)
-                $netPrice = $item->medicine->discounted_price / 1.12;
-                $item->item_discount = round($netPrice * ($discountPercent / 100), 2);
-            } else {
-                $item->item_discount = 0;
-            }
-            
+            $item->applySeniorDiscount((float) $discountPercent);
             $item->save();
         }
 

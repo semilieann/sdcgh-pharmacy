@@ -45,7 +45,8 @@ export default function Cart({ carts, increment, decrement, removeFromCart }) {
                                 )}
                                 {parseFloat(item.item_discount_percent) > 0 && (
                                     <span className="pos-senior">
-                                        Senior {parseFloat(item.item_discount_percent)}%: less{" "}
+                                        Less VAT {peso(item.vat_exemption)}, senior{" "}
+                                        {parseFloat(item.item_discount_percent)}%{" "}
                                         {peso(item.item_discount)} each
                                     </span>
                                 )}
