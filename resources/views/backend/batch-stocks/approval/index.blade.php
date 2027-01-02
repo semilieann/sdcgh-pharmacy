@@ -26,14 +26,14 @@
                         </button>
                     </div>
                 </div>
-                <div class="card-body">
+                <div class="card-body table-responsive">
                     <table id="batchStocksTable" class="table table-striped table-hover">
                         <thead>
                             <tr>
                                 <th width="30">
                                     <input type="checkbox" id="checkAll" onchange="toggleSelectAll()">
                                 </th>
-                                <th>Product Name</th>
+                                <th>Medicine</th>
                                 <th>SKU</th>
                                 <th>Batch Number</th>
                                 <th>Quantity</th>
@@ -99,13 +99,9 @@
 @endsection
 
 @push('style')
-<link rel="stylesheet" href="https://cdn.datatables.net/1.10.24/css/dataTables.bootstrap4.min.css">
 @endpush
 
 @push('script')
-<script src="https://code.jquery.com/jquery-3.5.1.js"></script>
-<script src="https://cdn.datatables.net/1.10.24/js/jquery.dataTables.min.js"></script>
-<script src="https://cdn.datatables.net/1.10.24/js/dataTables.bootstrap4.min.js"></script>
 
 <script>
 let selectedBatches = [];
@@ -126,8 +122,8 @@ $(function () {
             {data: 'id', orderable: false, searchable: false, render: function(data) {
                 return '<input type="checkbox" class="batch-checkbox" value="' + data + '" onchange="updateSelected()">';
             }},
-            {data: 'product_name', name: 'product_name'},
-            {data: 'product_sku', name: 'product_sku'},
+            {data: 'medicine_name', name: 'medicine_name'},
+            {data: 'medicine_sku', name: 'medicine_sku'},
             {data: 'batch_number', name: 'batch_number'},
             {data: 'quantity', name: 'quantity'},
             {data: 'expire_date', name: 'expire_date'},
@@ -164,8 +160,8 @@ function rejectBatch(id) {
     $('#rejectModal').modal('show');
 }
 
-function approveBatchStocks() {
-    if (selectedBatches.length === 0) {
+function approveBatchStocks(ids = selectedBatches) {
+    if (ids.length === 0) {
         alert('Please select at least one batch stock');
         return;
     }
@@ -174,7 +170,7 @@ function approveBatchStocks() {
         url: "{{ route('backend.admin.batch-stocks.approvals.approve') }}",
         type: 'POST',
         data: {
-            batch_stock_ids: selectedBatches,
+            batch_stock_ids: ids,
             _token: '{{ csrf_token() }}'
         },
         success: function(response) {
@@ -190,8 +186,8 @@ function approveBatchStocks() {
     });
 }
 
-function rejectBatchStocks() {
-    if (selectedBatches.length === 0) {
+function rejectBatchStocks(ids = selectedBatches) {
+    if (ids.length === 0) {
         alert('Please select at least one batch stock');
         return;
     }
@@ -200,7 +196,7 @@ function rejectBatchStocks() {
         url: "{{ route('backend.admin.batch-stocks.approvals.reject') }}",
         type: 'POST',
         data: {
-            batch_stock_ids: selectedBatches,
+            batch_stock_ids: ids,
             _token: '{{ csrf_token() }}'
         },
         success: function(response) {

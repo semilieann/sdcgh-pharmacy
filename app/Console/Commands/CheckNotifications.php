@@ -16,7 +16,9 @@ class CheckNotifications extends Command
         $this->info('Running notification checks...');
         
         try {
-            NotificationService::runAllChecks();
+            if (!NotificationService::runAllChecks()) {
+                throw new \RuntimeException('some checks failed, see the log');
+            }
             $this->info('✓ Notification checks completed successfully.');
         } catch (\Exception $e) {
             $this->error('Error running notification checks: ' . $e->getMessage());

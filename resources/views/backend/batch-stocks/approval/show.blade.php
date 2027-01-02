@@ -19,11 +19,11 @@
                     <div class="row">
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Product Name</strong></label>
-                            <p>{{ $batchStock->product->name }}</p>
+                            <p>{{ $batchStock->medicine->name }}</p>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>SKU</strong></label>
-                            <p><code>{{ $batchStock->product->sku }}</code></p>
+                            <p><code>{{ $batchStock->medicine->sku }}</code></p>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Batch Number</strong></label>
@@ -31,7 +31,7 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Quantity</strong></label>
-                            <p>{{ $batchStock->quantity }} {{ optional($batchStock->product->unit)->short_name }}</p>
+                            <p>{{ $batchStock->quantity }} {{ optional($batchStock->medicine->unit)->short_name }}</p>
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Expiry Date</strong></label>
@@ -39,7 +39,7 @@
                         </div>
                         <div class="col-md-6 mb-3">
                             <label class="form-label"><strong>Category</strong></label>
-                            <p>{{ optional($batchStock->product->category)->name }}</p>
+                            <p>{{ optional($batchStock->medicine->category)->name }}</p>
                         </div>
                     </div>
                 </div>
@@ -62,11 +62,11 @@
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label"><strong>Purchase Date</strong></label>
-                                <p>{{ $batchStock->purchase->date->format('d M, Y') }}</p>
+                                <p>{{ \Carbon\Carbon::parse($batchStock->purchase->date)->format('d M, Y') }}</p>
                             </div>
                             <div class="col-md-6 mb-3">
                                 <label class="form-label"><strong>Purchase Total</strong></label>
-                                <p>{{ currency_symbol() }} {{ number_format($batchStock->purchase->grand_total, 2) }}</p>
+                                <p>₱{{ number_format($batchStock->purchase->grand_total, 2) }}</p>
                             </div>
                         </div>
                     @else
@@ -112,7 +112,7 @@
                         @foreach($batchStock->purchase->items as $item)
                             @if($item->id !== $batchStock->purchase_id)
                             <div class="list-group-item">
-                                <small class="d-block">{{ $item->product->name }}</small>
+                                <small class="d-block">{{ $item->medicine->name }}</small>
                                 <small class="text-muted">Qty: {{ $item->quantity }}</small>
                             </div>
                             @endif

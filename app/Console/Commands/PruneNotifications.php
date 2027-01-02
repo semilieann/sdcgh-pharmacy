@@ -16,7 +16,7 @@ class PruneNotifications extends Command
         $force = $this->option('force');
         
         // Get all notifications grouped by user + type + resource
-        $duplicates = Notification::all()
+        $duplicates = Notification::whereIn('type', Notification::ONGOING_TYPES)->get()
             ->groupBy(function ($notification) {
                 return $notification->user_id . '_' . $notification->type . '_' . 
                        ($notification->product_id ?? 'null') . '_' . 

@@ -5,13 +5,8 @@ namespace App\Services;
 use App\Models\BatchStock;
 use App\Models\Purchase;
 use App\Models\PurchaseItem;
-use App\Models\User;
-use App\Models\Notification;
 use App\Enums\PurchaseStatus;
-use App\Notifications\BatchStockAwaitingApprovalNotification;
-use App\Notifications\BatchStockApprovedNotification;
 use Illuminate\Support\Facades\DB;
-use Illuminate\Support\Facades\Notification as NotificationFacade;
 
 class BatchStockApprovalService
 {
@@ -26,18 +21,17 @@ class BatchStockApprovalService
 
         DB::beginTransaction();
         try {
-            $batchCount = 0;
-            $purchase->items()->each(function (PurchaseItem $item) use ($purchase, &$batchCount) {
+            $purchase->items()->each(function (PurchaseItem $item) use ($purchase) {
                 // Only create batch stock if batch_number is provided
                 if (empty($item->batch_number)) {
                     return;
                 }
 
                 // Update existing batch stock or create new one
-                // NOTE: Unique constraint is on [product_id, batch_number] only
+                // NOTE: Unique constraint is on [medicine_id, batch_number] only
                 BatchStock::updateOrCreate(
                     [
-                        'product_id' => $item->product_id,
+                        'medicine_id' => $item->medicine_id,
                         'batch_number' => $item->batch_number,
                     ],
                     [
@@ -50,39 +44,15 @@ class BatchStockApprovalService
                         'approved_at' => null,
                     ]
                 );
-                $batchCount++;
             });
-
-            // Create notifications for all admins
-            if ($batchCount > 0) {
-                $admins = User::whereHas('roles', function ($query) {
-                    $query->where('name', 'admin');
-                })->get();
-
-                \Log::info('Purchase approval: Found ' . $admins->count() . ' admins to notify');
-
-                foreach ($admins as $admin) {
-                    try {
-                        Notification::create([
-                            'user_id' => $admin->id,
-                            'type' => 'purchase_approval',
-                            'purchase_id' => $purchase->id,
-                            'title' => 'Batch Stock Approval Required',
-                            'message' => "Purchase #{$purchase->id} (Invoice: {$purchase->invoice_number}) has {$batchCount} batch(es) awaiting approval",
-                            'is_read' => false,
-                        ]);
-                        \Log::info("Created approval notification for admin user {$admin->id}");
-                    } catch (\Exception $e) {
-                        \Log::error("Failed to create approval notification: " . $e->getMessage());
-                    }
-                }
-            }
 
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
         }
+
+        NotificationService::safely(NotificationService::checkPendingPurchaseApprovals(...));
     }
 
     /**
@@ -108,28 +78,21 @@ class BatchStockApprovalService
                     'approved_at' => now(),
                 ]);
 
-            // Create notifications for all users for each affected purchase
-            if ($approvedCount > 0) {
-                $users = User::all();
-                foreach ($purchases as $purchaseId) {
-                    $purchase = Purchase::findOrFail($purchaseId);
-                    foreach ($users as $user) {
-                        Notification::create([
-                            'user_id' => $user->id,
-                            'type' => 'batch_approval_completed',
-                            'purchase_id' => $purchase->id,
-                            'title' => 'Batch Stock Approved',
-                            'message' => "Purchase #{$purchase->id} (Invoice: {$purchase->invoice_number}) has been approved with {$approvedCount} batch(es)",
-                            'is_read' => false,
-                        ]);
-                    }
-                }
-            }
-
             DB::commit();
         } catch (\Exception $e) {
             DB::rollBack();
             throw $e;
+        }
+
+        NotificationService::safely(NotificationService::checkPendingPurchaseApprovals(...));
+
+        foreach ($approvedCount > 0 ? Purchase::whereIn('id', $purchases)->get() : [] as $purchase) {
+            NotificationService::notify('product_view', [
+                'type' => 'batch_approval_completed',
+                'purchase_id' => $purchase->id,
+                'title' => 'Purchase approved',
+                'message' => 'The batches from purchase ' . ($purchase->invoice_number ?: "#{$purchase->id}") . ' were approved.',
+            ], $userId);
         }
     }
 
@@ -149,6 +112,8 @@ class BatchStockApprovalService
             DB::rollBack();
             throw $e;
         }
+
+        NotificationService::safely(NotificationService::checkPendingPurchaseApprovals(...));
     }
 
     /**
@@ -158,7 +123,7 @@ class BatchStockApprovalService
     {
         return BatchStock::where('purchase_id', $purchase->id)
             ->where('approval_status', 0) // Only pending
-            ->with(['product', 'approvedBy'])
+            ->with(['medicine', 'approvedBy'])
             ->get();
     }
 
@@ -168,7 +133,7 @@ class BatchStockApprovalService
     public function getAllPendingBatchStocks()
     {
         return BatchStock::where('approval_status', 0) // Pending approval
-            ->with(['product', 'purchase.supplier'])
+            ->with(['medicine', 'purchase.supplier'])
             ->latest()
             ->get();
     }

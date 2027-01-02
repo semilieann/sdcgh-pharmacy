@@ -348,8 +348,8 @@ $route = request()->route()->getName();
                     <i class="nav-icon fas fa-bell"></i>
                     <p>
                         Notifications
-                        @if(auth()->user()->notifications()->unread()->exists())
-                            <span class="badge badge-danger right">{{ auth()->user()->notifications()->unread()->count() }}</span>
+                        @if($unreadCount = auth()->user()->notifications()->unread()->count())
+                            <span class="badge badge-danger right">{{ $unreadCount }}</span>
                         @endif
                     </p>
                 </a>

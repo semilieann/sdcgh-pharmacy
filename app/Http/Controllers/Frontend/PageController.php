@@ -10,10 +10,12 @@ use App\Models\Appointment;
 use App\Models\ContactMessage;
 use App\Mail\AppointmentRequested;
 use App\Mail\ContactMessageReceived;
+use App\Services\NotificationService;
 use App\Services\StaffEmailService;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
+use Illuminate\Support\Str;
 use Illuminate\Validation\Rule;
 
 class PageController extends Controller
@@ -125,6 +127,14 @@ class PageController extends Controller
                 $saved = false;
             }
 
+            if ($saved) {
+                NotificationService::notify('appointment_view', [
+                    'type' => 'contact_message',
+                    'title' => 'New message',
+                    'message' => $details['name'] . ': ' . Str::limit($details['message'], 120),
+                ]);
+            }
+
             $sent = StaffEmailService::send(new ContactMessageReceived(
                 $details['name'],
                 $details['email'],
@@ -150,6 +160,12 @@ class PageController extends Controller
             'preferred_time' => $validated['preferred_time'],
             'prescriber_id' => $validated['doctor'] ?? null,
             'reason' => $validated['message'] ?? null,
+        ]);
+
+        NotificationService::notify('appointment_view', [
+            'type' => 'appointment',
+            'title' => 'New appointment request',
+            'message' => "{$appointment->full_name} asked for {$appointment->preferred_date->format('M d, Y')} at {$appointment->preferred_time}.",
         ]);
 
         // The request is already saved, so an email problem is logged, not shown to the patient

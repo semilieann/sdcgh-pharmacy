@@ -207,16 +207,13 @@ Route::prefix('admin')->as('backend.admin.')->middleware(['admin'])->group(funct
         return response()->json(['auth_id' => auth()->id(), 'auth_user' => auth()->user() ? auth()->user()->name : 'Not authenticated']);
     })->name('test.auth');
     
-    Route::get('/api/test-notifications', [NotificationController::class, 'testData'])->name('test.notifications');
-    
     Route::get('/notifications', [NotificationController::class, 'showNotifications'])->name('notifications.list');
-    Route::get('/api/notifications', [NotificationController::class, 'index'])->name('notifications.index');
     Route::get('/api/notifications/unread-count', [NotificationController::class, 'unreadCount'])->name('notifications.unread.count');
     Route::get('/api/notifications/unread', [NotificationController::class, 'unread'])->name('notifications.unread');
     Route::post('/api/notifications/{id}/mark-as-read', [NotificationController::class, 'markAsRead'])->name('notifications.mark-as-read');
     Route::post('/api/notifications/{id}/click', [NotificationController::class, 'handleNotificationClick'])->name('notifications.click');
     Route::post('/api/notifications/mark-all-read', [NotificationController::class, 'markAllAsRead'])->name('notifications.mark-all-read');
-    Route::delete('/api/notifications/{id}', [NotificationController::class, 'delete'])->name('notifications.delete');
+    Route::delete('/api/notifications/{id}', [NotificationController::class, 'delete'])->whereNumber('id')->name('notifications.delete');
     Route::delete('/api/notifications/delete-read', [NotificationController::class, 'deleteAllRead'])->name('notifications.delete-read');
 
     Route::get('profile', [DashboardController::class, 'profile'])->name('profile');

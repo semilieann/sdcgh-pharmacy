@@ -29,7 +29,9 @@ class CheckInventoryNotifications extends Command
         $this->info('Starting inventory notification checks...');
 
         try {
-            NotificationService::runAllChecks();
+            if (!NotificationService::runAllChecks()) {
+                throw new \RuntimeException('some checks failed, see the log');
+            }
             $this->info('Inventory notification checks completed successfully!');
             return 0;
         } catch (\Exception $e) {

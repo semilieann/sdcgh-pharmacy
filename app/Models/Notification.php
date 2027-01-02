@@ -9,10 +9,15 @@ class Notification extends Model
 {
     use HasFactory;
 
+    /**
+     * Alerts that NotificationService keeps for as long as the problem lasts
+     */
+    public const ONGOING_TYPES = ['expiring', 'out_of_stock', 'low_stock', 'purchase_approval'];
+
     protected $fillable = [
         'user_id',
         'type',
-        'medicine_id',
+        'product_id', // id in the medicines table
         'batch_stock_id',
         'purchase_id',
         'title',
@@ -36,7 +41,7 @@ class Notification extends Model
 
     public function medicine()
     {
-        return $this->belongsTo(Medicine::class, 'medicine_id');
+        return $this->belongsTo(Medicine::class, 'product_id');
     }
 
     public function batchStock()
@@ -61,11 +66,11 @@ class Notification extends Model
     }
 
     /**
-     * Eager load related models to prevent N+1 queries
+     * Leaves out the alerts that were dismissed (see dismiss)
      */
-    public function scopeWithRelations($query)
+    public function scopeVisible($query)
     {
-        return $query->with(['product:id,name,sku', 'batchStock:id,batch_number,expire_date']);
+        return $query->where(fn ($query) => $query->where('is_read', false)->orWhereNotNull('read_at'));
     }
 
     // Methods
@@ -75,5 +80,35 @@ class Notification extends Model
             'is_read' => true,
             'read_at' => now(),
         ]);
+    }
+
+    /**
+     * Delete for the user. An alert whose problem still lasts is hidden instead (read, with no
+     * read time), because the next check would bring a deleted one back. It goes once the problem is solved.
+     */
+    public function dismiss()
+    {
+        if (in_array($this->type, self::ONGOING_TYPES)) {
+            $this->update(['is_read' => true, 'read_at' => null]);
+        } else {
+            $this->delete();
+        }
+    }
+
+    /**
+     * The page where this user can deal with the notification
+     */
+    public function urlFor(User $user): string
+    {
+        $stockPage = fn ($report) => route($user->can('reports_inventory') ? $report : 'backend.admin.medicines.index');
+
+        return match ($this->type) {
+            'purchase_approval' => route('backend.admin.batch-stocks.approvals.index'),
+            'batch_approval_completed', 'expiring' => $stockPage('backend.admin.batch-stock.report'),
+            'low_stock', 'out_of_stock' => $stockPage('backend.admin.inventory.report'),
+            'appointment' => route('backend.admin.appointments.index'),
+            'contact_message' => route('backend.admin.appointments.index', ['tab' => 'questions']),
+            default => route('backend.admin.notifications.list'),
+        };
     }
 }

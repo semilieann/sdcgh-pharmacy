@@ -21,7 +21,7 @@ const NotificationBell = () => {
     const fetchUnreadNotifications = async () => {
         setIsLoading(true);
         try {
-            const response = await axios.get('/admin/api/notifications/unread?per_page=5');
+            const response = await axios.get('/admin/api/notifications/unread');
             setNotifications(response.data.data);
         } catch (error) {
             console.error('Error fetching notifications:', error);
@@ -46,13 +46,12 @@ const NotificationBell = () => {
         }
     }, [showDropdown]);
 
-    const handleMarkAsRead = async (notificationId) => {
+    const handleOpen = async (notificationId) => {
         try {
-            await axios.post(`/admin/api/notifications/${notificationId}/mark-as-read`);
-            fetchUnreadCount();
-            fetchUnreadNotifications();
+            const response = await axios.post(`/admin/api/notifications/${notificationId}/click`);
+            window.location.href = response.data.redirect_url;
         } catch (error) {
-            console.error('Error marking notification as read:', error);
+            console.error('Error opening notification:', error);
         }
     };
 
@@ -74,6 +73,12 @@ const NotificationBell = () => {
                 return <i className="fas fa-box text-danger"></i>;
             case 'low_stock':
                 return <i className="fas fa-exclamation-triangle text-info"></i>;
+            case 'purchase_approval':
+                return <i className="fas fa-clipboard-check text-success"></i>;
+            case 'appointment':
+                return <i className="fas fa-calendar-check text-primary"></i>;
+            case 'contact_message':
+                return <i className="fas fa-envelope text-primary"></i>;
             default:
                 return <i className="fas fa-bell text-primary"></i>;
         }
@@ -92,7 +97,7 @@ const NotificationBell = () => {
                 )}
             </button>
             {showDropdown && (
-                <div className="dropdown-menu dropdown-menu-lg dropdown-menu-right show" style={{ display: 'block' }}>
+                <div className="dropdown-menu dropdown-menu-lg dropdown-menu-right show" style={{ display: 'block', maxHeight: '80vh', overflowY: 'auto' }}>
                     <span className="dropdown-item dropdown-header">
                         {unreadCount} {unreadCount === 1 ? 'Notification' : 'Notifications'}
                     </span>
@@ -111,10 +116,10 @@ const NotificationBell = () => {
                             <a
                                 key={notification.id}
                                 href="#"
-                                className="dropdown-item"
+                                className="dropdown-item text-wrap"
                                 onClick={(e) => {
                                     e.preventDefault();
-                                    handleMarkAsRead(notification.id);
+                                    handleOpen(notification.id);
                                 }}
                                 style={{ padding: '10px 15px' }}
                             >
