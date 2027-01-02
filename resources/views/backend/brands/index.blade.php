@@ -3,101 +3,41 @@
 @section('title', 'Brands')
 
 @section('content')
-<div class="card">
-
-  @can('brand_create')
-  <div class="mt-n5 mb-3 d-flex justify-content-end">
-    <a href="{{ route('backend.admin.brands.create') }}" class="btn bg-gradient-primary">
-      <i class="fas fa-plus-circle"></i>
-      Add New
-    </a>
-  </div>
-  @endcan
-  <div class="card-body p-2 p-md-4 pt-0">
-    <div class="row g-4">
-      <div class="col-md-12">
-        <div class="card-body table-responsive p-0" id="table_data">
-          <table id="datatables" class="table table-hover">
-            <thead>
-              <tr>
-                <th data-orderable="false">#</th>
-                <th></th>
-                <th>Name</th>
-                <th>Generic Name</th>
-                <th>Category</th>
-                <th>Type</th>
-                <th>Suitable Age</th>
-                <th>Supplier</th>
-                <th>Status</th>
-                <th data-orderable="false">Action</th>
-              </tr>
-            </thead>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+@include('backend.layouts.list-page', [
+  'heading' => 'Brands',
+  'createUrl' => auth()->user()->can('brand_create') ? route('backend.admin.brands.create') : null,
+  'createLabel' => 'Add brand',
+  'searchHint' => 'Search brands',
+  'columns' => [
+    'Brand',
+    'Generic Name',
+    'Category',
+    'Type',
+    'Suitable Age',
+    'Supplier',
+    'Status',
+    '',
+  ],
+])
 @endsection
 
-
 @push('script')
-
-<script type="text/javascript">
+<script>
   $(function() {
-    let table = $('#datatables').DataTable({
-      processing: true,
-      serverSide: true,
-      ordering: true,
-      order: [
-        [1, 'asc']
-      ],
-      ajax: {
-        url: "{{ route('backend.admin.brands.index') }}"
+    listTable("{{ route('backend.admin.brands.index') }}", [
+      {
+        data: 'name',
+        className: 'col-main',
+        render: (value, type, row) => listCell.media(row.image, value, row.generic_name),
       },
-
-      columns: [{
-          data: 'DT_RowIndex',
-          name: 'DT_RowIndex'
-        },
-        {
-          data: 'image',
-          name: 'image'
-        },
-        {
-          data: 'name',
-          name: 'name'
-        },
-        {
-          data: 'generic_name',
-          name: 'generic_name'
-        },
-        {
-          data: 'category',
-          name: 'category'
-        },
-        {
-          data: 'type',
-          name: 'type'
-        },
-        {
-          data: 'suitable_age',
-          name: 'suitable_age'
-        },
-        {
-          data: 'supplier_name',
-          name: 'supplier_name'
-        },
-        {
-          data: 'status',
-          name: 'status'
-        },
-        {
-          data: 'action',
-          name: 'action'
-        },
-      ]
-    });
+      { data: 'generic_name', visible: false },
+      { data: 'category' },
+      { data: 'type' },
+      { data: 'suitable_age' },
+      { data: 'supplier_name' },
+      { data: 'status', render: listCell.status },
+      { data: 'action', className: 'col-action', orderable: false, searchable: false, render: null },
+    ], [[0, 'asc']]);
   });
 </script>
 @endpush

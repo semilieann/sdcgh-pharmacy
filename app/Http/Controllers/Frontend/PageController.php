@@ -7,10 +7,12 @@ use App\Models\WebsiteContent;
 use App\Models\Prescriber;
 use App\Models\Service;
 use App\Models\Appointment;
+use App\Models\ContactMessage;
 use App\Mail\AppointmentRequested;
 use App\Mail\ContactMessageReceived;
 use App\Services\StaffEmailService;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Log;
 use Illuminate\Support\Facades\Validator;
 use Illuminate\Validation\Rule;
 
@@ -93,7 +95,7 @@ class PageController extends Controller
     }
 
     /**
-     * Email a message sent from the public contact form
+     * Save and email a message sent from the public contact form
      */
     public function sendContactMessage(Request $request)
     {
@@ -119,15 +121,30 @@ class PageController extends Controller
 
         $validated = $validator->validated();
 
+        $details = [
+            'name' => $validated['contact_name'],
+            'email' => $validated['contact_email'] ?? null,
+            'phone' => $validated['contact_phone'] ?? null,
+            'message' => $validated['contact_message'],
+        ];
+
+        try {
+            ContactMessage::create($details);
+            $saved = true;
+        } catch (\Throwable $e) {
+            Log::error('Contact message not saved: ' . class_basename($e) . ' ' . $e->getCode());
+            $saved = false;
+        }
+
         $sent = StaffEmailService::send(new ContactMessageReceived(
-            $validated['contact_name'],
-            $validated['contact_email'] ?? null,
-            $validated['contact_phone'] ?? null,
-            $validated['contact_message'],
+            $details['name'],
+            $details['email'],
+            $details['phone'],
+            $details['message'],
         ));
 
-        // Messages are not stored, so the sender must know when one did not get through
-        if (!$sent) {
+        // Staff can still see it if only one of the two failed, so the sender is told only when both did
+        if (!$saved && !$sent) {
             return redirect()->to($formUrl)->withInput()->withErrors([
                 'contact_message' => 'Sorry, your message could not be sent. Please call ' . readConfig('contact_phone') . '.',
             ], 'contact');

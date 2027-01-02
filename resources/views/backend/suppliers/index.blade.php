@@ -3,82 +3,35 @@
 @section('title', 'Vendors')
 
 @section('content')
-<div class="card">
-
-  @can('supplier_create')
-  <div class="mt-n5 mb-3 d-flex justify-content-end">
-    <a href="{{ route('backend.admin.suppliers.create') }}" class="btn bg-gradient-primary">
-      <i class="fas fa-plus-circle"></i>
-      Add New
-    </a>
-  </div>
-  @endcan
-  <div class="card-body p-2 p-md-4 pt-0">
-    <div class="row g-4">
-      <div class="col-md-12">
-        <div class="card-body table-responsive p-0" id="table_data">
-          <table id="datatables" class="table table-hover">
-            <thead>
-              <tr>
-                <th data-orderable="false">#</th>
-                <th>Name</th>
-                <th>Phone</th>
-                <th>Address</th>
-                <th>Created</th>
-                <th data-orderable="false">
-                  Action
-                </th>
-              </tr>
-            </thead>
-          </table>
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+@include('backend.layouts.list-page', [
+  'heading' => 'Vendors',
+  'createUrl' => auth()->user()->can('supplier_create') ? route('backend.admin.suppliers.create') : null,
+  'createLabel' => 'Add vendor',
+  'searchHint' => 'Search name or phone',
+  'columns' => [
+    'Name',
+    'Phone',
+    'Address',
+    'Added',
+    '',
+  ],
+])
 @endsection
 
-
 @push('script')
-<script type="text/javascript">
+<script>
   $(function() {
-    let table = $('#datatables').DataTable({
-      processing: true,
-      serverSide: true,
-      ordering: true,
-      order: [
-        [1, 'asc']
-      ],
-      ajax: {
-        url: "{{ route('backend.admin.suppliers.index') }}"
+    listTable("{{ route('backend.admin.suppliers.index') }}", [
+      {
+        data: 'name',
+        className: 'col-main',
+        render: (value, type, row) => listCell.media(listCell.initial(value), value),
       },
-
-      columns: [{
-          data: 'DT_RowIndex',
-          name: 'DT_RowIndex'
-        },
-        {
-          data: 'name',
-          name: 'name'
-        },
-        {
-          data: 'phone',
-          name: 'phone'
-        },
-        {
-          data: 'address',
-          name: 'address'
-        },
-        {
-          data: 'created_at',
-          name: 'created_at'
-        },
-        {
-          data: 'action',
-          name: 'action'
-        },
-      ]
-    });
+      { data: 'phone' },
+      { data: 'address' },
+      { data: 'created_at' },
+      { data: 'action', className: 'col-action', orderable: false, searchable: false, render: null },
+    ], [[0, 'asc']]);
   });
 </script>
 @endpush

@@ -3,113 +3,58 @@
 @section('title', 'Medicines')
 
 @section('content')
-<div class="card">
-
-  @can('product_create')
-  <div class="mt-n5 mb-3 d-flex justify-content-end">
-    <button id="bulk-delete-btn" class="btn btn-danger mr-2" style="display:none;">
-      <i class="fas fa-trash"></i> Delete Selected (<span id="selected-count">0</span>)
-    </button>
-    <a href="{{ route('backend.admin.medicines.create') }}" class="btn bg-gradient-primary">
-      <i class="fas fa-plus-circle"></i>
-      Add New
-    </a>
-  </div>
-  @endcan
-  <div class="card-body p-2 p-md-4 pt-0">
-    <div class="row g-4">
-      <div class="col-md-12">
-        <div class="card-body table-responsive p-0" id="table_data">
-          <table id="datatables" class="table table-hover">
-            <thead>
-              <tr>
-                <th data-orderable="false"><input type="checkbox" id="select-all"></th>
-                <th data-orderable="false">#</th>
-                <th>Image</th>
-                <th>Name</th>
-                <th>Generic Name</th>
-                <th>Batch Number</th>
-                <th>Expiration Date</th>
-                <th>Price{{currency()->symbol??''}}</th>
-                <th>Stock</th>
-                <th>Unit</th>
-                <th>Status</th>
-                <th data-orderable="false"></th>
-              </tr>
-            </thead>
-          </table>
-          <!-- Pagination Links -->
-        </div>
-      </div>
-    </div>
-  </div>
-</div>
+@include('backend.layouts.list-page', [
+  'heading' => 'Medicines',
+  'createUrl' => auth()->user()->can('product_create') ? route('backend.admin.medicines.create') : null,
+  'createLabel' => 'Add medicine',
+  'searchHint' => 'Search medicine, generic name or batch',
+  'bulkDelete' => true,
+  'columns' => [
+    '<label><input type="checkbox" id="select-all" aria-label="Select all"><span class="select-all-text">Select all on this page</span></label>',
+    'Medicine',
+    'Generic Name',
+    'Batch',
+    'Expires',
+    'Price',
+    'Stock',
+    'Unit',
+    'Status',
+    '',
+  ],
+])
 @endsection
 
 @push('script')
-
-<script type="text/javascript">
+<script>
   $(function() {
-    let table = $('#datatables').DataTable({
-      processing: true,
-      serverSide: true,
-      ordering: true,
-      ajax: {
-        url: "{{ route('backend.admin.medicines.index') }}"
+    const table = listTable("{{ route('backend.admin.medicines.index') }}", [
+      { data: 'checkbox', className: 'col-check', orderable: false, searchable: false, render: null },
+      {
+        data: 'name',
+        className: 'col-main',
+        render: (value, type, row) => listCell.media(row.image, value, row.generic_name),
       },
-
-      columns: [{
-          data: 'checkbox',
-          name: 'checkbox',
-          orderable: false,
-          searchable: false,
+      { data: 'generic_name', visible: false },
+      { data: 'batch_number', render: (value) => listCell.text($(`<div>${value}</div>`).text()) },
+      { data: 'expire_date' },
+      {
+        data: 'price',
+        render: (value, type, row) => peso(row.discounted_price)
+          + (Number(row.discount) > 0 ? `<del>${peso(String(value).split('<del>')[1])}</del>` : ''),
+      },
+      {
+        data: 'quantity',
+        render: (value, type, row) => {
+          const unit = row.unit && row.unit !== '-' ? ` ${row.unit}` : '';
+          if (Number(value) <= 0) return listCell.tag('Out of stock', 'bad');
+          // Same limit as the low stock notifications
+          return Number(value) <= 10 ? listCell.tag(`${value}${unit} left`, 'warn') : listCell.text(`${value}${unit}`);
         },
-        {
-          data: 'DT_RowIndex',
-          name: 'DT_RowIndex'
-        },
-        {
-          data: 'image',
-          name: 'image'
-        },
-        {
-          data: 'name',
-          name: 'name'
-        },
-        {
-          data: 'generic_name',
-          name: 'generic_name'
-        },
-        {
-          data: 'batch_number',
-          name: 'batch_number'
-        },
-        {
-          data: 'expire_date',
-          name: 'expire_date'
-        },
-        {
-          data: 'price',
-          name: 'price'
-        },
-        {
-          data: 'quantity',
-          name: 'quantity'
-        },
-        {
-          data: 'unit',
-          name: 'unit'
-        },
-        {
-          data: 'status',
-          name: 'status'
-        },
-        {
-          data: 'action',
-          name: 'action'
-        },
-      ],
-    });
+      },
+      { data: 'unit', visible: false },
+      { data: 'status', render: listCell.status },
+      { data: 'action', className: 'col-action', orderable: false, searchable: false, render: null },
+    ], []);
 
     // Select all checkbox
     $('#select-all').on('click', function() {
@@ -127,6 +72,12 @@
       $('#selected-count').text(count);
       $('#bulk-delete-btn').toggle(count > 0);
     }
+
+    // A new page or search starts with nothing selected
+    table.on('draw', function() {
+      $('#select-all').prop('checked', false);
+      updateBulkDeleteBtn();
+    });
 
     $('#bulk-delete-btn').on('click', function() {
       const ids = $('.row-checkbox:checked').map(function() { return $(this).val(); }).get();
