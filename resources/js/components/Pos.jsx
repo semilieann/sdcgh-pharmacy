@@ -10,6 +10,10 @@ import WarningSound from "../sounds/beep-02.mp3";
 import playSound from "../utils/playSound";
 import peso from "../utils/peso";
 
+// The server's own message, or a plain one when the connection dropped
+const errorText = (err) =>
+    err.response?.data?.message || "No connection. Please try again.";
+
 export default function Pos() {
     const [products, setProducts] = useState([]);
     const [carts, setCarts] = useState([]);
@@ -208,7 +212,7 @@ export default function Pos() {
             })
             .catch((err) => {
                 playSound(WarningSound);
-                toast.error(err.response.data.message);
+                toast.error(errorText(err));
             });
     }
     function updateCart(action, id) {
@@ -221,7 +225,7 @@ export default function Pos() {
             })
             .catch((err) => {
                 playSound(WarningSound);
-                toast.error(err.response.data.message);
+                toast.error(errorText(err));
             });
     }
     function removeFromCart(id) {
@@ -274,7 +278,7 @@ export default function Pos() {
                     })
                     .catch((err) => {
                         playSound(WarningSound);
-                        toast.error(err.response.data.message);
+                        toast.error(errorText(err));
                     });
             } else if (result.isDenied) {
                 return;
@@ -316,7 +320,7 @@ export default function Pos() {
                         window.location.href = `orders/pos-invoice/${res?.data?.order?.id}`;
                     })
                     .catch((err) => {
-                        toast.error(err.response.data.message);
+                        toast.error(errorText(err));
                     });
             } else if (result.isDenied) {
                 return;
