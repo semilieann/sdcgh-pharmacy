@@ -272,7 +272,7 @@
 
         {{-- Brand. The public pages have their own logo; the site_logo setting is for the admin side and invoices --}}
         <a href="{{ route('frontend.home') }}" class="navbar-brand">
-            <img src="{{ asset('assets/images/hospital-logo.webp') }}" alt="Hospital Logo" class="sdcgh-nav-logo">
+            <img src="{{ asset('assets/images/hospital-logo.webp') }}?v=2" alt="Hospital Logo" class="sdcgh-nav-logo">
             <span class="sdcgh-nav-title">Sto.Niño De Casipit Hospital</span>
         </a>
 
