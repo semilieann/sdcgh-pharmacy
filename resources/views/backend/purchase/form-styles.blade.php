@@ -40,6 +40,10 @@
     font-weight: 400 !important;
   }
 
+  .buy [hidden] {
+    display: none;
+  }
+
   .buy-field > span {
     display: block;
     margin-bottom: 4px;
