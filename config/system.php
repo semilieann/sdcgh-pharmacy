@@ -30,7 +30,7 @@
   'contact_mobile' => '+1 (144) 937-1774',
   'contact_email' => 'sdgh.info.admin@gmail.com',
   'map_url' => 'https://www.google.com/maps/place/Sto.+Nino+De+Casipit+Infirmary/@16.0210471,120.226242,17z/data=!3m1!4b1!4m6!3m5!1s0x33915e6085bbc28f:0x9694a2fc26a5fbdf!8m2!3d16.0210471!4d120.2288169!16s%2Fg%2F12m9m9srk?entry=ttu&g_ep=EgoyMDI2MDMyMy4xIKXMDSoASAFQAw%3D%3D',
-  'working_hour' => 'Emergency: 24/7 | Check-up and consultation: Mon-Fri, 8:00 AM - 6:00 PM | Laboratory and X-ray: Mon-Sat, 8:00 AM - 6:00 PM | Pharmacy: 8:00 AM - 6:00 PM',
+  'working_hour' => 'Emergency: 24/7 | Pharmacy: 24/7 for walk-in, outpatient and inpatient | Check-up and consultation: Mon-Fri, 8:00 AM - 6:00 PM | Laboratory and X-ray: Mon-Sat, 8:00 AM - 6:00 PM',
   'custom_css' => '',
   'note_to_customer_invoice' => 'Thank You For Shopping With Us.Please Come Again.',
   'is_show_logo_invoice' => '1',
