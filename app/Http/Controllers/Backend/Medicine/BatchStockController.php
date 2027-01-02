@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Backend\Medicine;
 use App\Http\Controllers\Controller;
 use App\Models\BatchStock;
 use App\Models\Medicine;
+use App\Models\OrderMedicine;
 use Illuminate\Http\Request;
 
 class BatchStockController extends Controller
@@ -62,9 +63,7 @@ class BatchStockController extends Controller
             $medicine->batchStocks()->create($validated);
         }
 
-        // Update medicine total quantity
-        $totalQuantity = $medicine->batchStocks()->sum('quantity');
-        $medicine->update(['quantity' => $totalQuantity]);
+        $this->changeStock($medicine, $validated['quantity']);
 
         return redirect()->route('backend.admin.medicines.batch-stocks.index', $medicine->id)
             ->with('success', 'Batch stock added successfully!');
@@ -99,11 +98,10 @@ class BatchStockController extends Controller
         $medicine = Medicine::findOrFail($medicineId);
         $batchStock = $medicine->batchStocks()->findOrFail($batchStockId);
         
+        $change = $validated['quantity'] - $batchStock->quantity;
         $batchStock->update($validated);
 
-        // Update medicine total quantity
-        $totalQuantity = $medicine->batchStocks()->sum('quantity');
-        $medicine->update(['quantity' => $totalQuantity]);
+        $this->changeStock($medicine, $change);
 
         return redirect()->route('backend.admin.medicines.batch-stocks.index', $medicine->id)
             ->with('success', 'Batch stock updated successfully!');
@@ -119,12 +117,21 @@ class BatchStockController extends Controller
         $medicine = Medicine::findOrFail($medicineId);
         $batchStock = $medicine->batchStocks()->findOrFail($batchStockId);
         
+        // Only what is left of the batch goes away: its sold items already left the stock
+        $left = $batchStock->quantity - OrderMedicine::where('batch_stock_id', $batchStock->id)->sum('quantity');
         $batchStock->delete();
 
-        // Update medicine total quantity
-        $totalQuantity = $medicine->batchStocks()->sum('quantity');
-        $medicine->update(['quantity' => $totalQuantity]);
+        $this->changeStock($medicine, -max(0, $left));
 
         return redirect()->back()->with('success', 'Batch stock deleted successfully!');
+    }
+
+    /**
+     * Add to or take from the medicine's stock. Batches keep the quantity received, so setting
+     * the stock to their total would bring back everything already sold.
+     */
+    private function changeStock(Medicine $medicine, int $change): void
+    {
+        $medicine->update(['quantity' => max(0, $medicine->quantity + $change)]);
     }
 }

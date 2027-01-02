@@ -86,7 +86,7 @@ class ReportController extends Controller
     abort_if(!auth()->user()->can('reports_inventory'), 403);
  
     if ($request->ajax()) {
-        $medicines = Medicine::with(['batchStocks', 'unit'])
+        $medicines = Medicine::with('unit')
             ->latest()
             ->get();
  
@@ -110,10 +110,10 @@ class ReportController extends Controller
                 return $displayPrice;
             })
             ->addColumn('quantity', function ($medicine) {
-                $quantity = $medicine->batchStocks->sum('quantity');
+                // The stock the POS sells from. Batches keep the quantity received, so their total never goes down.
                 $unit = optional($medicine->unit)->short_name;
  
-                return $quantity . ($unit ? ' ' . $unit : '');
+                return $medicine->quantity . ($unit ? ' ' . $unit : '');
             })
             ->rawColumns(['price'])
             ->toJson();
