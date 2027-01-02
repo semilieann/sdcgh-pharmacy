@@ -47,7 +47,7 @@ class OrderController extends Controller
                     })->filter()->unique()->implode(', ');
                     return $batchNumbers ?: 'N/A';
                 })
-                ->addColumn('discount', fn($data) => number_format($data->discount, 2, '.', ''))
+                ->addColumn('discount', fn($data) => number_format($data->total_discount, 2, '.', ''))
                 ->addColumn('total', fn($data) => number_format($data->total, 2, '.', ''))
                 ->addColumn('status', function($data) {
                     // Check if order has any returns

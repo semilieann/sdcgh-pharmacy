@@ -3,7 +3,8 @@
     Shows a table on wide screens and one card per row on phones and tablets.
     Parameters: $heading, $createUrl (null hides the button), $createLabel, $searchHint,
     $columns (header cells, may hold HTML). Optional: $bulkDelete (pair with listBulkDelete below),
-    $tabs (rows of label, url, active), $note (a line above the table) and $exports (adds the Excel, PDF and Print buttons).
+    $tabs (rows of label, url, active), $note (a line above the table), $above (a view to
+    show above the table) and $exports (adds the Excel, PDF and Print buttons).
 --}}
 <div class="list-page">
   <div class="list-head">
@@ -26,6 +27,10 @@
     <a href="{{ $url }}" @class(['active' => $active])>{{ $label }}</a>
     @endforeach
   </nav>
+  @endisset
+
+  @isset($above)
+  @include($above)
   @endisset
 
   @isset($note)

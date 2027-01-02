@@ -73,5 +73,33 @@ class Order extends Model
     {
         return $this->products()->sum('quantity');
     }
-   
+
+    /** Price of all items before any discount */
+    public function getRegularTotalAttribute(): float
+    {
+        return round($this->products->sum('sub_total') ?: $this->sub_total, 2);
+    }
+
+    /** Medicine, senior citizen (VAT exemption included) and order discounts together */
+    public function getTotalDiscountAttribute(): float
+    {
+        return round($this->regular_total - $this->total, 2);
+    }
+
+    public function getReturnedTotalAttribute(): float
+    {
+        return round($this->products->sum(fn ($item) => $item->return_quantity * $item->total / max(1, $item->quantity)), 2);
+    }
+
+    /** paid holds the cash handed over, so the change is taken out here */
+    public function getAmountPaidAttribute(): float
+    {
+        return min($this->paid, $this->total);
+    }
+
+    /** due is negative when change was given */
+    public function getAmountDueAttribute(): float
+    {
+        return max($this->due, 0);
+    }
 }

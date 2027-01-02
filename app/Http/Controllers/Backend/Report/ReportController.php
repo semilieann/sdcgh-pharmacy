@@ -18,69 +18,73 @@ class ReportController extends Controller
 
     public function saleReport(Request $request)
     {
+        abort_if(!auth()->user()->can('reports_sales'), 403);
 
-        abort_if(!auth()->user()->can(abilities: 'reports_sales'), 403);
-        // Get user input or set default values
-        $start_date_input = $request->input('start_date', Carbon::today()->subDays(29)->format('Y-m-d'));
-        $end_date_input = $request->input('end_date', Carbon::today()->format('Y-m-d'));
+        $sales = $this->sales($request, ['customer', 'products.batchStock']);
 
-        // Parse and set start date
-        $start_date = Carbon::createFromFormat('Y-m-d', $start_date_input) ?: Carbon::today()->subDays(29)->startOfDay();
-        $start_date = $start_date->startOfDay();
+        $rows = $sales['orders']->map(fn ($order) => [
+            'customer' => $order->customer->name ?? '-',
+            'invoice' => $order->invoice_number ?? '-',
+            'id' => $order->id,
+            'date' => $order->created_at->format('M d, Y'),
+            'time' => $order->created_at->timestamp,
+            'items' => $order->products->sum('quantity'),
+            'batches' => $order->products->pluck('batchStock.batch_number')->filter()->unique()->implode(', ') ?: '-',
+            'regular' => $order->regular_total,
+            'discount' => $order->total_discount,
+            'total' => $order->total,
+            'returned' => $order->returned_total,
+            'paid' => $order->amount_paid,
+            'due' => $order->amount_due,
+        ]);
 
-        // Parse and set end date
-        $end_date = Carbon::createFromFormat('Y-m-d', $end_date_input) ?: Carbon::today()->endOfDay();
-        $end_date = $end_date->endOfDay();
-        // Retrieve orders within the date range with batch stock and product relationships
-        $orders = Order::whereBetween('created_at', [$start_date, $end_date])
-            ->with(['customer', 'products.batchStock', 'products.product.batchStocks'])
-            ->get();
-
-        // Calculate totals
-        $data = [
-            'orders' => $orders,
-            'sub_total' => $orders->sum('sub_total'),
-            'discount' => $orders->sum('discount'),
-            'paid' => $orders->sum('paid'),
-            'due' => $orders->sum('due'),
-            'total' => $orders->sum('total'),
-            'start_date' => $start_date->format('M d, Y'),
-            'end_date' => $end_date->format('M d, Y'),
-        ];
-
-        return view('backend.reports.sale-report', $data);
+        return view('backend.reports.sale-report', $sales + ['rows' => $rows]);
     }
+
     public function saleSummery(Request $request)
     {
-
         abort_if(!auth()->user()->can('reports_summary'), 403);
-        // Get user input or set default values
-        $start_date_input = $request->input('start_date', Carbon::today()->subDays(29)->format('Y-m-d'));
-        $end_date_input = $request->input('end_date', Carbon::today()->format('Y-m-d'));
 
-        // Parse and set start date
-        $start_date = Carbon::createFromFormat('Y-m-d', $start_date_input) ?: Carbon::today()->subDays(29)->startOfDay();
-        $start_date = $start_date->startOfDay();
-
-        // Parse and set end date
-        $end_date = Carbon::createFromFormat('Y-m-d', $end_date_input) ?: Carbon::today()->endOfDay();
-        $end_date = $end_date->endOfDay();
-        // Retrieve orders within the date range
-        $orders = Order::whereBetween('created_at', [$start_date, $end_date])->get();
-
-        // Calculate totals
-        $data = [
-            'sub_total' => $orders->sum('sub_total'),
-            'discount' => $orders->sum('discount'),
-            'paid' => $orders->sum('paid'),
-            'due' => $orders->sum('due'),
-            'total' => $orders->sum('total'),
-            'start_date' => $start_date->format('M d, Y'),
-            'end_date' => $end_date->format('M d, Y'),
-        ];
-
-        return view('backend.reports.sale-summery', $data);
+        return view('backend.reports.sale-summery', $this->sales($request, ['products']));
     }
+
+    /**
+     * Sales from start_date to end_date (the last 30 days by default) with their totals
+     */
+    private function sales(Request $request, array $with): array
+    {
+        $date = fn ($key, $default) => Carbon::hasFormat((string) $request->query($key), 'Y-m-d')
+            ? Carbon::createFromFormat('Y-m-d', $request->query($key)) : $default;
+        $start = $date('start_date', Carbon::today()->subDays(29));
+        $end = $date('end_date', Carbon::today());
+        if ($start->gt($end)) {
+            [$start, $end] = [$end, $start];
+        }
+
+        $orders = Order::with($with)
+            ->whereBetween('created_at', [$start->copy()->startOfDay(), $end->copy()->endOfDay()])
+            ->get();
+        $total = $orders->sum('total');
+        $returned = $orders->sum('returned_total');
+
+        return [
+            'orders' => $orders,
+            'start' => $start,
+            'end' => $end,
+            'net' => $total - $returned,
+            'totals' => [
+                'Before discounts' => $orders->sum('regular_total'),
+                'Discounts' => -$orders->sum('total_discount'),
+                'Total sold' => $total,
+                'Returned items' => -$returned,
+            ],
+            'payments' => [
+                'Customers paid' => $orders->sum('amount_paid'),
+                'Still to be paid' => $orders->sum('amount_due'),
+            ],
+        ];
+    }
+
    public function inventoryReport(Request $request)
 {
     abort_if(!auth()->user()->can('reports_inventory'), 403);
